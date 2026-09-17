@@ -19,7 +19,7 @@ export default function ResumePage() {
         <div><span>Profile</span><p>Computer Science student focused on full-stack applications, AI tooling, and developer infrastructure. I build production-minded projects and care about maintainable systems.</p></div>
         <div><span>Core skills</span><p>TypeScript, JavaScript, React, Node.js, Python, Java, SQL, Git, Docker, Linux.</p></div>
         <div><span>Contact</span><a href="mailto:hello@valensco.me">hello@valensco.me</a></div>
-        <div><span>Links</span><p><a href="https://github.com/ValenscoA" target="_blank" rel="noopener noreferrer">GitHub</a> · <a href="https://www.linkedin.com/in/valensco-aurelius-56606b331/" target="_blank" rel="noopener noreferrer">LinkedIn</a></p></div>
+        <div><span>Links</span><p><a href="https://github.com/ValenscoA" target="_blank" rel="noopener noreferrer">GitHub</a> · <a href="https://www.linkedin.com/in/valenscoa/" target="_blank" rel="noopener noreferrer">LinkedIn</a></p></div>
       </div>
     </main>
   );

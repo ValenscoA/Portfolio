@@ -531,7 +531,7 @@ export default function Portfolio() {
           <div className={styles.contactLinks} aria-label="Contact links">
             <a href="mailto:hello@valensco.me">hello@valensco.me</a>
             <a href={githubUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
-            <a href="https://www.linkedin.com/in/valensco-aurelius-56606b331/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <a href="https://www.linkedin.com/in/valenscoa/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
             <a href="https://valensco.me" target="_blank" rel="noopener noreferrer">Portfolio</a>
             <a href={resumeUrl} target="_blank" rel="noopener noreferrer">Resume</a>
           </div>
@@ -540,7 +540,7 @@ export default function Portfolio() {
           <span>Valensco Aurelius<br />© 2026 Valensco Aurelius.<br />Built with Next.js, Motion and TypeScript.</span>
           <div>
             <a href={githubUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
-            <a href="https://www.linkedin.com/in/valensco-aurelius-56606b331/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <a href="https://www.linkedin.com/in/valenscoa/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
             <a href="mailto:hello@valensco.me">Email</a>
             <a href={resumeUrl} target="_blank" rel="noopener noreferrer">Resume</a>
           </div>
