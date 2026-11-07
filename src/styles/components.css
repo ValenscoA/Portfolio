@@ -1,0 +1,998 @@
+/* Hero */
+.c-hero {
+  grid-column: span 7;
+  grid-row: span 2;
+  min-height: 372px;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  color: var(--muted);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 11px;
+}
+
+/* The availability mark on the hero pill. Green because it reports a state
+   (open to offers), and this is the only place on the page a colour carries
+   meaning instead of identity; see --ok in tokens.css. Size, not colour, is
+   what makes it a dot rather than a badge. */
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ok);
+  flex: none;
+}
+
+.hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* The name, in Bricolage Grotesque at 700.
+   The face carries an optical-size axis, so it is asked for a display-sized
+   cut here: that tightens the joins and sharpens the terminals as the name
+   grows, which is the behaviour a heading wants and a body face should not
+   imitate. Tracking is pulled in slightly because Bricolage is wide by
+   default at this size; line-height stays tight for its compact metric. */
+.c-hero h1 {
+  font-family: var(--font-name);
+  font-weight: 700;
+  font-optical-sizing: auto;
+  font-size: clamp(2.3rem, 1.5rem + 2.8vw, 3.55rem);
+  line-height: 1.06;
+  letter-spacing: -.025em;
+  color: var(--ink);
+  max-width: 16ch;
+}
+
+.hero-lead {
+  color: var(--muted);
+  font-size: clamp(1rem, .95rem + .3vw, 1.125rem);
+  line-height: 1.6;
+  max-width: 52ch;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Identity card */
+.c-id {
+  grid-column: span 5;
+  grid-row: span 2;
+  /* Same construction as a base pane, with the cooler identity tint and the
+     same two always-on glints. The glints have to be repeated here because
+     this rule sets background-image from scratch. */
+  background-image:
+    linear-gradient(
+      168deg,
+      var(--panel-id-tint-top) 0%,
+      var(--panel-id-tint-bottom) 55%,
+      var(--panel-id-tint-bottom) 100%
+    ),
+    radial-gradient(46% 26% at 92% 112%, var(--panel-glint) 0%, transparent 62%),
+    linear-gradient(180deg, var(--panel-glint) 0%, transparent 4%);
+  border-color: var(--panel-id-line);
+  color: var(--mint-ink);
+  justify-content: space-between;
+  gap: 18px;
+}
+
+/* Same glass, cooler light: only the specular changes, so the pane reads as
+   one material catching a different part of the room.
+   The pool is the same element the base pane uses, so this card tracks the
+   cursor too instead of being pinned top-left, and it is hidden until the
+   pointer arrives. The radius is smaller than the base pane's because this card
+   is narrower and the pool would otherwise spill over the wireframe image.
+
+   Only the radius and the colour are overridden here. Size, position and the
+   transform all come from .card-light, so this pane keeps the compositor-only
+   movement instead of re-rasterising on every pointer sample. */
+.c-id .card-light {
+  --light-r: var(--light-r-id, 7rem);
+  background: radial-gradient(
+    circle closest-side,
+    var(--panel-id-specular) 0%,
+    transparent 100%
+  );
+}
+
+/* Identity media. The wireframe mesh replaces the initials placeholder, so
+   the pane now opens on an image rather than set type. Each theme supplies
+   its own 16:9 crop, so the frame is identical in either mode and switching
+   themes does not move anything. */
+.id-media {
+  position: relative;
+  flex: 1 1 auto;
+  aspect-ratio: 16 / 9;
+  min-height: 176px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--id-media-bg);
+  display: grid;
+  place-items: center;
+}
+
+.id-media-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  /* Theme-owned: the dark crop is ink-on-black and needs a lift, the light
+     crop is high-key and needs its tones pulled apart. */
+  filter: var(--id-media-filter);
+}
+
+.id-media-tag {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--id-tag-fg);
+  /* The mesh lines run right under this label, so it carries its own glow in
+     the opposite direction to the artwork behind it. */
+  text-shadow: var(--id-tag-shadow);
+}
+
+.c-id .eyebrow { color: var(--mint-ink); opacity: .7; }
+
+/* The cover is served through a <picture>; `display: contents` keeps the image
+   absolutely positioned against .id-media exactly as it was before. */
+.id-media picture { display: contents; }
+
+.id-name {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 1.85rem);
+  line-height: 1.12;
+  letter-spacing: -.02em;
+  margin-top: 4px;
+}
+
+.id-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+  margin-top: 14px;
+}
+.id-meta div { display: grid; gap: 2px; }
+.id-meta dt {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  opacity: .65;
+}
+.id-meta dd { font-size: 13.5px; line-height: 1.4; }
+
+/* Now.
+   The label sits beside its entry rather than above it. Stacked, the three
+   one-word labels (BUILDING, LEARNING, STATUS) each claimed a full line and
+   left the text column narrow enough to wrap the notes onto three lines; beside
+   it, the same content fits in a much shorter card. Measured on this grid:
+   343px stacked, 267px stated this way — and it is the Now card, not Toolkit,
+   that sets the row height, so both cards shrink. */
+.c-now { grid-column: span 5; }
+
+.now-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.now-item {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  column-gap: 10px;
+  row-gap: 1px;
+  align-items: baseline;
+}
+.now-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding-top: 2px;
+}
+/* The label occupies the first cell, so the title and note take the second and
+   stack under each other inside it. */
+.now-item strong,
+.now-item .now-note { grid-column: 2; }
+.now-item strong { font-size: 14.5px; font-weight: 500; }
+.now-note { font-size: 13px; color: var(--muted); line-height: 1.4; }
+
+/* Skills.
+   The groups are flattened into ONE grid (`display: contents` on each group div)
+   instead of each being its own two-column grid. Per-group grids cannot size a
+   column to the widest label across all four, so a fixed column width either
+   wrapped "BACKEND & DATA" and "TOOLS & HARDWARE" onto two lines — which is what
+   made the card uneven and hard to read — or left dead space for the short
+   labels. As a single grid the label column sizes to the widest label once, every
+   label stays on one line, and all four tag rows share one left edge. */
+.c-skills { grid-column: span 7; }
+
+.skill-grid {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 14px;
+  row-gap: 9px;
+  align-content: start;
+  align-items: center;
+}
+.skill-grid > div { display: contents; }
+.skill-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0;
+  white-space: nowrap;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.tags li {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* Section heading */
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 24px;
+  margin-bottom: 16px;
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.7rem, 1.35rem + 1.4vw, 2.35rem);
+  line-height: 1.1;
+  letter-spacing: -.02em;
+  margin-top: 4px;
+}
+
+/* Work */
+.work-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 14px;
+}
+
+[hidden] { display: none !important; }
+
+/* Project cards */
+.c-project {
+  grid-column: span 6;
+  padding: 14px 14px 20px;
+  gap: 18px;
+}
+.preview--image { padding: 0; }
+/* The WebP source sits in a <picture>, which is a wrapper the layout should not
+   see: it takes the slot the <img> used to take. */
+.preview--image picture {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.preview--image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.preview--contain {
+  background: var(--ink-tile);
+  padding: 22px;
+}
+.preview--contain img { object-fit: contain; }
+
+.preview {
+  aspect-ratio: 16 / 10;
+  border-radius: 16px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+  min-width: 0;
+}
+
+/* Relay and Note Manager draw a mock, not a screenshot. At the shared 16:10 the
+   two mocks filled the top third and left ~150px of empty pane beneath their
+   last row, which read as a rendering fault rather than as space — measured
+   natural content height is 151px against a 300px box.
+
+   So these two hug their content instead of a ratio. `aspect-ratio: auto` is
+   what frees them; the min-height keeps the pane from collapsing to a strip on
+   a narrow column, where the mock reflows to more lines. The screenshot-backed
+   cards keep 16:10, because their images are cropped to it. */
+.preview--short {
+  aspect-ratio: auto;
+  height: auto;
+  min-height: 176px;
+}
+
+.mk-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.mk-pill {
+  background: var(--accent-soft);
+  color: var(--accent);
+  padding: 3px 7px;
+  border-radius: 6px;
+  font-size: 9.5px;
+  white-space: nowrap;
+}
+.mk-pill--mute { background: var(--surface); color: var(--muted); }
+
+.mk-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 68px;
+  flex: 1 1 auto;
+}
+.mk-chart span {
+  flex: 1;
+  height: var(--h, 50%);
+  min-height: 6px;
+  border-radius: 4px 4px 2px 2px;
+  background: var(--line);
+}
+.mk-chart span.is-on { background: var(--accent); }
+
+.mk-rows { display: flex; flex-direction: column; gap: 6px; }
+
+.mk-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 8px;
+  min-height: 26px;
+}
+
+.mk-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex: none; }
+.mk-bar { height: 5px; border-radius: 99px; background: var(--line); flex: 1; }
+.mk-amt { font-family: var(--font-mono); font-size: 9.5px; color: var(--muted); white-space: nowrap; }
+
+.preview--code {
+  background: var(--ink-tile);
+  border-color: var(--ink-tile-line);
+}
+.preview--code .mk-head { color: var(--ink-tile-muted); }
+.preview--code .mk-pill { background: var(--code-pill-bg); color: var(--code-pill-fg); }
+
+.mk-code {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.75;
+  color: var(--code-fg);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.tok-kw { color: var(--code-kw); }
+.tok-fn { color: var(--code-fn); }
+
+.mk-steps {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ink-tile-muted);
+}
+.mk-sep { width: 12px; height: 1px; background: var(--code-rule); }
+
+.mk-avatar {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.mk-lines { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
+.mk-lines i { display: block; height: 4px; border-radius: 99px; background: var(--line); }
+.mk-lines i:first-child { width: 62%; }
+.mk-lines i:last-child { width: 42%; opacity: .7; }
+
+.mk-state {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  padding: 3px 6px;
+  border-radius: 5px;
+  background: var(--surface-2);
+  color: var(--muted);
+  white-space: nowrap;
+  flex: none;
+}
+.mk-state.is-live { background: var(--accent); color: var(--accent-ink); }
+
+.mk-notes {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.mk-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+}
+.mk-text i {
+  display: block;
+  height: 5px;
+  border-radius: 99px;
+  background: var(--line);
+  width: var(--w, 80%);
+}
+.mk-note-list { display: flex; flex-direction: column; gap: 6px; }
+.mk-note-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px;
+}
+.mk-note-row .mk-lines { flex: 1; }
+
+.mk-relay {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  flex: 1 1 auto;
+}
+.mk-relay-col {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+  padding: 9px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.mk-relay-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: .05em;
+  color: var(--muted);
+}
+.mk-relay-top .mk-state { margin-left: auto; }
+.mk-relay-col .mk-text { justify-content: flex-start; flex: 1; }
+
+.mk-island-stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.mk-island {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  align-self: center;
+  min-width: 82%;
+  padding: 9px 13px;
+  border-radius: 999px;
+  background: var(--ink-tile);
+  color: var(--tile-label);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 8px 16px rgba(0, 0, 0, 0.28);
+}
+.mk-island-art {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.18);
+  flex: none;
+}
+.mk-island-copy { display: flex; flex-direction: column; min-width: 0; }
+.mk-island-copy strong {
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--tile-label);
+}
+.mk-island-copy span { font-size: 8px; color: rgba(255, 255, 255, 0.62); }
+.mk-island-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+  margin-left: auto;
+  flex: none;
+}
+.mk-island-bars i { width: 2px; border-radius: 99px; background: var(--tile-label); }
+.mk-island-bars i:nth-child(1) { height: 6px; }
+.mk-island-bars i:nth-child(2) { height: 12px; }
+.mk-island-bars i:nth-child(3) { height: 8px; }
+.mk-island-panel { display: flex; flex-direction: column; gap: 6px; }
+
+.project-body {
+  padding-inline: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.project-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.project-head h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.55rem;
+  letter-spacing: -.02em;
+  line-height: 1.1;
+}
+.project-year {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--muted);
+  letter-spacing: .08em;
+}
+
+.project-desc {
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+.link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  padding: 6px 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--accent);
+  --icon-size: .9em;
+}
+.link-btn:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1.5px;
+}
+
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+}
+
+.link-quiet {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 6px 0;
+  transition: color .15s ease;
+}
+.link-quiet:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.dialog-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+
+/* Experience */
+.c-exp { grid-column: span 7; }
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.tl-item {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  gap: 14px;
+  padding-block: 16px;
+  border-top: 1px solid var(--line);
+}
+.tl-item:first-child { border-top: 0; padding-top: 0; }
+.tl-year {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: .06em;
+  color: var(--muted);
+  padding-top: 3px;
+}
+.tl-body h3 { font-size: 15px; font-weight: 600; margin-bottom: 4px; line-height: 1.35; }
+.tl-body p { font-size: 14px; color: var(--muted); line-height: 1.55; }
+
+/* Writing */
+.c-writing { grid-column: span 5; }
+
+.write-list {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.write-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 14px;
+  padding-block: 14px;
+  border-top: 1px solid var(--line);
+}
+.write-item:first-child { border-top: 0; padding-top: 0; }
+.write-date {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: .06em;
+  color: var(--muted);
+  padding-top: 4px;
+}
+.write-title { font-size: 15px; font-weight: 500; line-height: 1.45; }
+.write-note { grid-column: 2; font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+/* Contact */
+.c-contact {
+  grid-column: span 12;
+  background: var(--contact-bg);
+  border-color: transparent;
+  color: var(--contact-fg);
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: clamp(22px, 4vw, 52px);
+  align-items: end;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .12),
+    var(--panel-shadow);
+}
+.c-contact .eyebrow { color: var(--contact-muted); }
+
+.contact-copy { display: flex; flex-direction: column; gap: 12px; }
+
+.contact-title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.9rem, 1.2rem + 2vw, 3.1rem);
+  line-height: 1.04;
+  letter-spacing: -.025em;
+  color: var(--contact-fg);
+  max-width: 18ch;
+}
+
+.contact-note {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--contact-muted);
+  max-width: 44ch;
+}
+
+.contact-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  /* The card bottom-aligns its columns, which left the button and links sitting
+     below the heading with a visible drop. Centring this column against the
+     copy lifts it without a hand-tuned offset; the stacked mobile layout opts
+     back out with `align-items: start`. */
+  align-self: center;
+}
+
+.contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+}
+
+.contact-link {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--contact-muted);
+  text-decoration: none;
+  /* Vertical padding only: it lifts the hit area to 24px (the minimum a pointer
+     target wants) without changing the horizontal gap between the three links.
+     Measured clickable height before: 23px. */
+  padding: 5px 0;
+  transition: color .15s ease;
+}
+/* Same treatment as .link-quiet in the work cards: colour shift plus an
+   underline, so the two rows of quiet links on the page read as one family.
+   The colour shift alone was too easy to miss on this inverted surface. */
+.contact-link:hover,
+.contact-link:focus-visible {
+  color: var(--contact-fg);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1.5px;
+}
+
+.contact-loc {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--contact-muted);
+}
+
+.c-contact :focus-visible { outline-color: var(--contact-fg); }
+
+/* The contact card is the inverse surface, so its button is the inverse chip:
+   light on near-black in the light theme, dark on near-white in the dark
+   theme. Without this the button kept the page-level chip and sank into the
+   card in light mode. */
+.c-contact .btn {
+  border-color: var(--contact-btn-edge);
+  background:
+    radial-gradient(85% 130% at 50% 46%, var(--contact-btn-lift) 0%, var(--contact-btn-lift-fade) 72%),
+    linear-gradient(180deg,
+      var(--contact-btn-tint-top) 0%,
+      var(--contact-btn-tint-mid) 55%,
+      var(--contact-btn-tint-bottom) 100%);
+  color: var(--contact-btn-label);
+  box-shadow:
+    inset 0 1px 0 var(--contact-btn-rim-top),
+    inset 0 -1px 0 var(--contact-btn-rim-bottom),
+    inset 1px 0 0 var(--contact-btn-rim-side),
+    inset -1px 0 0 var(--contact-btn-rim-side),
+    0 8px 18px var(--contact-btn-drop);
+}
+
+/* The chip already lifts on hover, but a lift is a subtle cue on a large solid
+   button and says nothing about what the control DOES. Underlining the label on
+   hover borrows the one affordance every visitor already reads as "this is
+   clickable". The underline is drawn on the label only, so it does not run under
+   the copy icon or the gap beside it.
+
+   It fades in rather than snapping: `text-decoration` cannot be transitioned,
+   so the rule is a background-image sized 0% → 100%, which animates on the
+   compositor and eases in with the chip's own lift. */
+.c-contact .btn-label {
+  /* The label is an address, not a verb, so it takes the mono face the card's
+     other addresses use instead of the display face the chip defaults to. */
+  font-family: var(--font-mono);
+  font-size: clamp(.9rem, .86rem + .3vw, 1rem);
+  letter-spacing: -.01em;
+  overflow-wrap: anywhere;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1px;
+  transition: background-size .18s ease;
+  /* The rule sits below the baseline, clear of the descender in "p", and the
+     label gets a little bottom padding so the line is not cramped against the
+     text. Without this the underline clipped the tail of the "p" in "Copy". */
+  padding-bottom: 4px;
+  margin-bottom: -3px;
+}
+.c-contact .btn:hover .btn-label,
+.c-contact .btn:focus-visible .btn-label {
+  background-size: 100% 1px;
+}
+
+/* Footer */
+.site-footer {
+  border-top: 1px solid var(--line);
+  padding-block: 22px;
+}
+.footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.footer-inner p { margin: 0; }
+
+/* Toast */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 60;
+  transform: translate(-50%, 16px);
+  background: var(--ink);
+  color: var(--canvas);
+  font-size: 13.5px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  opacity: 0;
+  pointer-events: none;
+  max-width: calc(100vw - 32px);
+  text-align: center;
+  transition: opacity .2s ease, transform .2s ease;
+}
+.toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+/* Dialog */
+dialog {
+  width: min(600px, calc(100vw - 32px));
+  max-height: min(84vh, 760px);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 40px 80px -40px rgba(6, 9, 12, .6);
+  overflow: auto;
+}
+dialog::backdrop { background: rgba(0, 0, 0, .6); }
+
+.dialog-inner {
+  padding: clamp(20px, 3.5vw, 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dialog-title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 2rem;
+  line-height: 1.1;
+  letter-spacing: -.02em;
+}
+
+.dialog-summary {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.dialog-sub {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.dialog-points {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+.dialog-points li::marker { color: var(--accent); }
+
+/* Loading screen.
+   A full-screen field of falling glyphs covers the first paint, then fades once
+   the document and its assets are in. It is opaque and monochrome on purpose:
+   the rain is the page's own texture, and a tinted or translucent version would
+   read as a different site briefly interrupting this one. `--loader-bg` is read
+   by the canvas too (the trail is painted by redrawing this colour at low
+   alpha), so the two cannot drift apart. */
+.loader {
+  --loader-bg: #060607;
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  background: var(--loader-bg);
+  transition: opacity .55s ease;
+}
+.loader.is-exiting { opacity: 0; pointer-events: none; }
+
+.loader-rain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* No dimming pool behind the wordmark here: the pixel art is drawn on this
+   same canvas, and a shade layered above it would be shading the thing it is
+   supposed to protect. The art's cells are drawn at full white; the rain's
+   heads and trails are held well below that in Loader.jsx instead. */

@@ -1,0 +1,54 @@
+/* Rendering tiers.
+   Loaded last so it can lower costs the rest of the sheet has already set up.
+   The tier is written to <html data-quality> by the boot script in index.html
+   and refined by src/quality.js from measured frame time; "high" is the page as
+   designed, and both of these exist only for machines that cannot draw it.
+
+   The rule they follow: remove the thing that costs frames, not the thing that
+   carries meaning. Blur becomes an opaque pane, the grain tile goes, the dot
+   field stops, the pointer ring stays native. Text, spacing, colour and every
+   control stay exactly where they were, so nothing reflows and nothing has to be
+   relearned. */
+
+/* A smaller blur radius is most of the saving on a GPU that is merely slow:
+   backdrop blur cost scales with radius, and 16px of blur is still glass. */
+html[data-quality="medium"] {
+  --panel-blur: 16px;
+  --panel-saturate: 140%;
+}
+
+html[data-quality="low"] {
+  /* The grain tile is the cheapest thing to lose on a software rasteriser:
+     a full-viewport texture blended per paint, for a texture nobody can name. */
+  --grain: none;
+  /* Smooth scrolling repaints the whole viewport per step; instant jumps do not. */
+  scroll-behavior: auto;
+}
+
+/* Without a blur there is nothing to refract, so the pane keeps the two glints
+   (they are what stops it reading as a flat block) and loses the translucent
+   tint: at 30% over an unblurred field the grain and the dot field would show
+   straight through the glass, which reads as no glass at all and takes the label
+   contrast with it. This mirrors the @supports fallback in base.css. */
+html[data-quality="low"] .card,
+html[data-quality="low"] .c-id {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background-image:
+    radial-gradient(46% 26% at 92% 112%, var(--panel-glint) 0%, transparent 62%),
+    linear-gradient(180deg, var(--panel-glint) 0%, transparent 4%);
+  background-color: var(--panel-haze);
+}
+html[data-quality="low"] .c-id { background-color: var(--panel-id-haze); }
+
+/* The interior hairline is a masked, composited ring per pane: pure decoration,
+   and one of the more expensive static paints on the page. */
+html[data-quality="low"] .card::after { display: none; }
+
+/* Both pointer effects are already not attached at this tier; these rules cover
+   the case where the page was demoted while one of them was running. */
+html[data-quality="low"] .card-light,
+html[data-quality="low"] .cursor-ring,
+html[data-quality="low"] .particles { display: none; }
+
+html[data-quality="low"] .card:hover { transform: none; }

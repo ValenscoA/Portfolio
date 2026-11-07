@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Valensco Aurelius — Computer Science Portfolio</title>
+<meta name="description" content="Portfolio of Valensco Aurelius, a Computer Science student at Sunway University building full-stack applications, AI tooling, and developer infrastructure.">
+<!-- The boot screen is dark and covers the first paint, but it lives in the JS
+     bundle; until that arrives the browser would otherwise paint its default
+     white. Body paints over this with the theme's canvas colour once the sheet
+     loads, so light theme is unaffected. -->
+<style>html { background: #060607; }</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400&family=Bricolage+Grotesque:opsz,wght@12..96,400..700&display=swap" rel="stylesheet">
+<script>
+(function () {
+  var root = document.documentElement;
+
+  var stored = null;
+  try { stored = localStorage.getItem('va-theme'); } catch (e) {}
+  root.setAttribute('data-theme', stored === 'light' ? 'light' : 'dark');
+
+  // Rendering tier, resolved before the first paint so nothing flashes: the
+  // glass is worth its cost on a machine that can draw it, and is the first
+  // thing to go on one that cannot. `quality.js` refines this from measured
+  // frame time once the page is running; these opening heuristics only keep a
+  // weak device from paying for effects while that measurement accumulates.
+  var tier = 'high';
+  try {
+    var override = new URLSearchParams(location.search).get('quality');
+    var saved = JSON.parse(localStorage.getItem('va-quality') || 'null');
+    if (override === 'high' || override === 'medium' || override === 'low') {
+      // An explicit choice in the URL wins for this visit only. It is
+      // deliberately not remembered: a link carrying ?quality=low would then
+      // silently pin a visitor's page to the cheap look for a week.
+      tier = override;
+    } else if (saved && Date.now() - saved.at < 3 * 864e5 && saved.tier) {
+      tier = saved.tier;
+    } else {
+      var cores = navigator.hardwareConcurrency || 4;
+      // deviceMemory is Chromium-only. Treating "unknown" as "4GB" put every
+      // Firefox and Safari visitor on the middle tier for no reason, so the
+      // memory test only applies where the browser actually reports it.
+      var memory = navigator.deviceMemory || 0;
+      var mobile = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+      var highDpi = (window.devicePixelRatio || 1) >= 3;
+      var thrifty = !!(navigator.connection && navigator.connection.saveData);
+      if (cores <= 2 || (memory && memory <= 2) || thrifty) tier = 'low';
+      else if ((memory && memory <= 4) || (cores <= 4 && (mobile || highDpi))) tier = 'medium';
+    }
+  } catch (e) {}
+  root.setAttribute('data-quality', tier);
+})();
+</script>
+</head>
+<body id="top">
+<div id="root"></div>
+<script type="module" src="/src/main.jsx"></script>
+</body>
+</html>
