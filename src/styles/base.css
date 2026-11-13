@@ -317,6 +317,8 @@ input, textarea, select, [contenteditable]:not([contenteditable="false"]) {
 .nav::-webkit-scrollbar { display: none; }
 
 .nav a {
+  position: relative;
+  isolation: isolate;
   font-size: 14px;
   color: var(--muted);
   text-decoration: none;
@@ -326,7 +328,23 @@ input, textarea, select, [contenteditable]:not([contenteditable="false"]) {
   transition: background-color .18s ease, color .18s ease;
 }
 .nav a:hover { color: var(--ink); background: var(--surface-2); }
-.nav a[aria-current] { color: var(--ink); background: var(--surface); }
+.nav a[aria-current] { color: var(--ink); background: transparent; }
+.nav a[aria-current]:hover { background: transparent; }
+
+.nav-pill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  pointer-events: none;
+}
+
+.nav-label {
+  position: relative;
+  z-index: 1;
+}
 
 .icon-btn {
   width: 40px;
@@ -573,6 +591,15 @@ main { padding-block: clamp(20px, 3vw, 36px) clamp(48px, 7vw, 96px); }
     inset 0 2px 6px var(--btn-drop),
     inset 0 -1px 0 var(--btn-rim-bottom),
     0 6px 14px var(--btn-drop);
+}
+
+.btn .icon,
+.link-btn .icon {
+  transition: transform .18s cubic-bezier(.22, .61, .36, 1);
+}
+.btn:hover .icon,
+.link-btn:hover .icon {
+  transform: translateX(3px);
 }
 
 /* Secondary: no fill, so the primary stays the only solid chip on the pane.

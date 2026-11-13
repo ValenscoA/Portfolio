@@ -29,12 +29,13 @@
   .header-inner { gap: 6px 12px; }
   .header-tools { flex-basis: 100%; justify-content: space-between; }
   .nav { order: 2; width: 100%; }
-  .icon-btn { order: 1; }
+  .icon-btn, .theme-switch { order: 1; }
   .nav a { padding: 8px 10px; font-size: 13.5px; }
   .id-meta { grid-template-columns: 1fr; gap: 8px; }
   .tl-item { grid-template-columns: 1fr; gap: 4px; }
-  .write-item { grid-template-columns: 1fr; gap: 2px; }
+  .write-trigger { grid-template-columns: 1fr; gap: 2px; }
   .write-note { grid-column: 1; }
+  .write-details { padding-left: 16px; }
   .mk-notes { grid-template-columns: 1fr; }
   .mk-notes .mk-text { display: none; }
 
@@ -51,7 +52,7 @@
     grid-template-columns: minmax(0, 1fr);
     row-gap: 2px;
   }
-  .now-item strong,
+  .now-item .now-head,
   .now-item .now-note { grid-column: 1; }
   .now-label { padding-top: 0; }
 

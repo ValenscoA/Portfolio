@@ -72,9 +72,11 @@ const TIERS = {
   low: { fps: 10, dpr: 1, cell: 24, speed: [6, 14] },
 };
 
-export default function Loader() {
+export default function Loader({ onReveal }) {
   const canvasRef = useRef(null);
   const [phase, setPhase] = useState('loading');
+  const onRevealRef = useRef(onReveal);
+  onRevealRef.current = onReveal;
 
   // Dismissal is time-boxed in both directions: at least FLOOR_MS of rain and
   // writing, at most CEILING_MS of it, then the overlay fades on a fixed exit.
@@ -99,6 +101,7 @@ export default function Loader() {
       timers.forEach((id) => clearTimeout(id));
       timers.clear();
       setPhase('exiting');
+      onRevealRef.current?.();
       // The exit is a fade, not motion, so it can be near-instant for anyone
       // who asked the system to reduce motion.
       if (calm) setPhase('done');

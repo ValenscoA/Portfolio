@@ -1,5 +1,10 @@
 import { ArrowIcon } from './Icons.jsx';
 import CardLight from './CardLight.jsx';
+import BorderBeam from './ui/BorderBeam.jsx';
+import GitHubStarButton from './ui/GitHubStarButton.jsx';
+import GlitchText from './ui/GlitchText.jsx';
+import TiltSurface from './ui/TiltSurface.jsx';
+import { useBlurFade } from './ui/useBlurFade.js';
 
 const chartHeights = [38, 62, 50, 84, 58, 100, 70];
 const chartOn = [1, 3, 5];
@@ -80,17 +85,23 @@ function RelayPreview() {
         <span className="mk-pill">Local-first</span>
       </div>
       <div className="mk-relay">
-        {['model-a', 'model-b'].map((model, index) => (
+        {[
+          ['model-a', '48 tok/s'],
+          ['model-b', '36 tok/s'],
+        ].map(([model, speed], index) => (
           <div className="mk-relay-col" key={model}>
             <div className="mk-relay-top">
-              <span className="mk-dot" />
+              <span className="mk-dot mk-dot--pulse" />
               <span>{model}</span>
-              <span className="mk-state">{index === 0 ? '1.2s' : '1.6s'}</span>
+              <span className="mk-state is-live">{speed}</span>
             </div>
             <div className="mk-text">
               <i style={{ '--w': '92%' }} />
               <i style={{ '--w': '74%' }} />
-              <i style={{ '--w': '84%' }} />
+              <span className="mk-stream-line">
+                <i style={{ '--w': index === 0 ? '84%' : '62%' }} />
+                <span className="mk-caret" />
+              </span>
             </div>
           </div>
         ))}
@@ -104,12 +115,15 @@ function NotesPreview() {
     <div className="preview preview--short" aria-hidden="true">
       <div className="mk-head">
         <span>Note Manager &middot; notes</span>
-        <span className="mk-pill">Live demo</span>
+        <span className="mk-pill">
+          <span className="mk-pill-dot" />
+          SQLite &middot; synced
+        </span>
       </div>
       <div className="mk-notes">
         <div className="mk-note-list">
           {[0, 1, 2].map((row) => (
-            <div className="mk-note-row" key={row}>
+            <div className={`mk-note-row${row === 0 ? ' is-active' : ''}`} key={row}>
               <span className="mk-dot" />
               <div className="mk-lines"><i /><i /></div>
             </div>
@@ -132,14 +146,30 @@ const previews = {
   notes: NotesPreview,
 };
 
-export default function ProjectCard({ project, innerRef, onOpenCase }) {
+export default function ProjectCard({ project, innerRef, revealDelay = 0, onOpenCase }) {
   const Preview = previews[project.preview];
+  const reveal = useBlurFade({ delay: revealDelay });
+
+  const setRefs = (node) => {
+    reveal.ref.current = node;
+    if (typeof innerRef === 'function') innerRef(node);
+    else if (innerRef) innerRef.current = node;
+  };
 
   return (
-    <article className="card c-project" ref={innerRef}>
+    <article
+      className={`card c-project ${reveal.className}`.trim()}
+      ref={setRefs}
+      style={reveal.style}
+      onAnimationEnd={reveal.onAnimationEnd}
+    >
       <CardLight />
+      <BorderBeam variant="card" hoverOnly />
       {project.image ? (
-        <div className={`preview preview--image${project.imageFit === 'contain' ? ' preview--contain' : ''}`}>
+        <TiltSurface
+          className={`preview preview--image${project.imageFit === 'contain' ? ' preview--contain' : ''}`}
+          maxTilt={3}
+        >
           <picture>
             <source type="image/webp" srcSet={project.imageWebp} />
             <img
@@ -152,13 +182,16 @@ export default function ProjectCard({ project, innerRef, onOpenCase }) {
               style={project.imagePosition ? { objectPosition: project.imagePosition } : undefined}
             />
           </picture>
-        </div>
+          {project.badge ? <span className="preview-badge">{project.badge}</span> : null}
+        </TiltSurface>
       ) : (
-        <Preview />
+        <TiltSurface maxTilt={2.5}>
+          <Preview />
+        </TiltSurface>
       )}
       <div className="project-body">
         <div className="project-head">
-          <h3>{project.title}</h3>
+          <h3><GlitchText text={project.title} /></h3>
           <span className="project-year">{project.year}</span>
         </div>
         <p className="project-desc">{project.description}</p>
@@ -180,9 +213,12 @@ export default function ProjectCard({ project, innerRef, onOpenCase }) {
               target="_blank"
               rel="noreferrer noopener"
             >
-              {link.label}
+              <GlitchText text={link.label} />
             </a>
           ))}
+          {project.repo && (
+            <GitHubStarButton repo={project.repo} initialStars={project.stars} />
+          )}
         </div>
       </div>
     </article>

@@ -52,3 +52,85 @@ html[data-quality="low"] .cursor-ring,
 html[data-quality="low"] .particles { display: none; }
 
 html[data-quality="low"] .card:hover { transform: none; }
+
+html[data-quality="low"] .ui-border-beam,
+html[data-quality="low"] .ui-blur-fade {
+  animation: none !important;
+  opacity: 1;
+  translate: none;
+}
+
+html[data-quality="low"] .ui-border-beam { display: none; }
+
+html[data-quality="low"] .dot-pulse::after,
+html[data-quality="low"] .mk-dot--pulse,
+html[data-quality="low"] .mk-caret {
+  animation: none;
+}
+html[data-quality="low"] .dot-pulse::after,
+html[data-quality="low"] .gh-star-burst { display: none; }
+html[data-quality="low"] .ui-tilt { transform: none !important; transition: none; }
+html[data-quality="low"] .theme-switch-thumb,
+html[data-quality="low"] .theme-switch-thumb-icon,
+html[data-quality="low"] .theme-switch-celestial,
+html[data-quality="low"] .theme-switch-clouds,
+html[data-quality="low"] .theme-switch-stars,
+html[data-quality="low"] .theme-switch-seg-pill,
+html[data-quality="low"] .theme-switch-hw-thumb {
+  transition: none !important;
+}
+html[data-quality="low"] .preview-badge {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+html[data-quality="low"] .ui-shiny-text {
+  animation: none;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: var(--muted);
+}
+
+html[data-quality="low"] dialog,
+html[data-quality="low"] dialog::backdrop {
+  transition: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+html[data-quality="low"] .ui-glitch::before,
+html[data-quality="low"] .ui-glitch::after {
+  display: none !important;
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-border-beam,
+  .dot-pulse::after,
+  .gh-star-burst { display: none; }
+  .ui-glitch::before,
+  .ui-glitch::after {
+    display: none !important;
+    animation: none !important;
+  }
+  .ui-shiny-text {
+    animation: none;
+    background: none;
+    -webkit-text-fill-color: currentColor;
+    color: var(--muted);
+  }
+  .ui-blur-fade {
+    opacity: 1;
+    translate: none;
+  }
+  .ui-tilt { transform: none !important; }
+  .theme-switch-thumb,
+  .theme-switch-thumb-icon,
+  .theme-switch-celestial,
+  .theme-switch-clouds,
+  .theme-switch-stars,
+  .theme-switch-seg-pill,
+  .theme-switch-hw-thumb {
+    transition: none !important;
+  }
+}

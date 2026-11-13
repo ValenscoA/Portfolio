@@ -57,3 +57,11 @@ export function CopyIcon() {
     </Glyph>
   );
 }
+
+export function ChevronIcon() {
+  return (
+    <Glyph>
+      <path d="M6 9l6 6 6-6" />
+    </Glyph>
+  );
+}

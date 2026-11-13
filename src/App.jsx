@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { LazyMotion, MotionConfig, domAnimation } from 'motion/react';
 import Header from './components/Header.jsx';
 import HeroCard from './components/HeroCard.jsx';
 import IdentityCard from './components/IdentityCard.jsx';
@@ -13,6 +14,8 @@ import CaseDialog from './components/CaseDialog.jsx';
 import Toast from './components/Toast.jsx';
 import Particles from './components/Particles.jsx';
 import Loader from './components/Loader.jsx';
+import { SwitchShowcase } from './components/ui/ThemeSwitch.jsx';
+import { useMotionPrefs } from './components/ui/motion-prefs.js';
 import { boardOrder, cases, profile } from './data/portfolio.js';
 
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -57,6 +60,8 @@ export default function App() {
   const [theme, setTheme] = useState(initialTheme);
   const [openCaseId, setOpenCaseId] = useState(null);
   const [toast, setToast] = useState({ message: '', visible: false });
+  const [revealed, setRevealed] = useState(false);
+  const { calm } = useMotionPrefs();
 
   const mainRef = useRef(null);
   const blockEls = useRef({});
@@ -179,15 +184,19 @@ export default function App() {
   }, [showToast]);
 
   const closeCase = useCallback(() => setOpenCaseId(null), []);
+  const handleReveal = useCallback(() => setRevealed(true), []);
 
   const caseStudy = openCaseId ? cases[openCaseId] ?? null : null;
+  const showSwitchShowcase =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('switch-showcase') === '1';
 
   const blocks = {
     about: (
       <section className="board" id="about" data-od-id="section-about" key="about" ref={(element) => { blockEls.current.about = element; }}>
         <div className="bento">
-          <HeroCard onShowBoard={selectBoard} />
-          <IdentityCard theme={theme} />
+          <HeroCard onShowBoard={selectBoard} revealed={revealed} />
+          <IdentityCard theme={theme} revealed={revealed} />
           <NowCard />
           <SkillsCard />
         </div>
@@ -216,22 +225,25 @@ export default function App() {
   };
 
   return (
-    <>
-      <Loader />
-      <Particles />
-      <a className="skip" href="#main">Skip to content</a>
-      <Header
-        activeBoard={order[0]}
-        onSelectBoard={selectBoard}
-        theme={theme}
-        onToggleTheme={toggleTheme}
-      />
-      <main className="wrap" id="main" ref={mainRef}>
-        {order.map((id) => blocks[id])}
-      </main>
-      <Footer />
-      <CaseDialog caseStudy={caseStudy} onClose={closeCase} />
-      <Toast message={toast.message} visible={toast.visible} />
-    </>
+    <LazyMotion features={domAnimation} strict>
+      <MotionConfig reducedMotion={calm ? 'always' : 'user'}>
+        <Loader onReveal={handleReveal} />
+        <Particles />
+        <a className="skip" href="#main">Skip to content</a>
+        <Header
+          activeBoard={order[0]}
+          onSelectBoard={selectBoard}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+        />
+        <main className="wrap" id="main" ref={mainRef}>
+          {order.map((id) => blocks[id])}
+        </main>
+        <Footer />
+        <CaseDialog caseStudy={caseStudy} onClose={closeCase} />
+        <Toast message={toast.message} visible={toast.visible} />
+        {showSwitchShowcase && <SwitchShowcase />}
+      </MotionConfig>
+    </LazyMotion>
   );
 }

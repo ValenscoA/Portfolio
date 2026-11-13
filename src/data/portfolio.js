@@ -14,6 +14,12 @@ export const profile = {
   eyebrow: 'Portfolio · Malaysia',
   availability: 'Open to internships',
   lead: 'Computer Science student at Sunway University. I build full-stack applications and AI tooling.',
+  heroRoles: [
+    'Full-stack applications',
+    'Local-first AI tooling',
+    'macOS & desktop systems',
+    'Developer infrastructure',
+  ],
   email: 'hello@valensco.me',
   github: 'https://github.com/ValenscoA',
   linkedin: 'https://www.linkedin.com/in/valenscoa/',
@@ -46,16 +52,19 @@ export const nowItems = [
   {
     label: 'Building',
     title: 'Kove',
+    tag: 'Swift · AppKit',
     note: 'A notch-native macOS panel that ships in public.',
   },
   {
     label: 'Learning',
     title: 'Rust and systems',
+    tag: 'Rust · SQLite',
     note: 'Moving past the renderer: SSE from a Rust backend, SQLite history, keys in the OS vault.',
   },
   {
     label: 'Status',
     title: 'Open to internship opportunities',
+    tag: '2026 Cohort',
     note: 'Full-stack or AI tooling.',
   },
 ];
@@ -79,11 +88,22 @@ export const skillGroups = [
   },
 ];
 
+export const projectCategories = [
+  { id: 'all', label: 'All' },
+  { id: 'ai', label: 'AI & CLI' },
+  { id: 'desktop', label: 'Desktop' },
+  { id: 'web', label: 'Full-Stack' },
+];
+
 export const projects = [
   {
     id: 'dsh-carbon',
     title: 'dsh-carbon',
     year: '2026',
+    repo: 'ValenscoA/dsh-carbon',
+    stars: 3,
+    category: 'ai',
+    badge: 'npm · 65 tests',
     preview: 'carbon',
     image: carbonShot,
     imageWebp: carbonShotWebp,
@@ -103,6 +123,10 @@ export const projects = [
     id: 'kove',
     title: 'Kove',
     year: '2026',
+    repo: 'ValenscoA/Kove',
+    stars: 5,
+    category: 'desktop',
+    badge: 'macOS · Universal DMG',
     preview: 'kove',
     image: koveShot,
     imageWebp: koveShotWebp,
@@ -122,6 +146,10 @@ export const projects = [
     id: 'relay-ai',
     title: 'Relay',
     year: '2026',
+    repo: 'ValenscoA/relay-ai',
+    stars: 1,
+    category: 'ai',
+    badge: 'Tauri 2 · Rust SSE',
     preview: 'relay',
     description:
       'A local-first desktop workspace for chatting with and comparing OpenAI-compatible models: React inside Tauri, streaming from Rust, SQLite history, keys in the OS vault.',
@@ -134,6 +162,10 @@ export const projects = [
     id: 'notemanager',
     title: 'Note Manager',
     year: '2026',
+    repo: 'ValenscoA/notemanager',
+    stars: 0,
+    category: 'web',
+    badge: 'Vue 3 · Express 5',
     preview: 'notes',
     description:
       'A notes workspace built as an internship pre-task: a Vue frontend over an Express API, SQLite persistence, search, themes, and honest loading and error states.',
@@ -232,17 +264,32 @@ export const experience = [
 export const writing = [
   {
     date: '2026',
+    readTime: '3 min',
     title: 'dsh-carbon: a range, not a number',
     note: 'How the emissions estimate is sourced, and where it deliberately stops.',
+    details: [
+      'Separates published inference factors from unmeasured sessions instead of filling gaps with guessed averages.',
+      'Renders both a terminal table and a static web panel from one shared data model and pixel-art map.',
+    ],
   },
   {
     date: '2026',
+    readTime: '4 min',
     title: 'Keeping provider traffic out of the WebView',
     note: "Relay's threat model: HTTPS only, redirects denied, private ranges blocked.",
+    details: [
+      'Terminates all OpenAI-compatible SSE streams in Rust so API keys never enter browser-accessible JS memory.',
+      'Validates resolved host IPs before dialing to block loopback and private-network SSRF vectors.',
+    ],
   },
   {
     date: '2026',
+    readTime: '2 min',
     title: 'Loading, empty, and error states',
     note: 'Treating the three states everyone skips as part of the feature.',
+    details: [
+      'Keeps layout geometry stable across async transitions so skeletons and empty prompts never cause CLS.',
+      'Surfaces actionable recovery actions alongside normalized JSON API errors.',
+    ],
   },
 ];

@@ -7,6 +7,7 @@ import { currentTier, onTierChange, watchFrameHealth } from './quality.js';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/components.css';
+import './styles/ui.css';
 import './styles/responsive.css';
 import './styles/quality.css';
 

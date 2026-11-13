@@ -1,8 +1,12 @@
 import { profile } from '../data/portfolio.js';
 import { ArrowIcon } from './Icons.jsx';
 import CardLight from './CardLight.jsx';
+import AnimatedShinyText from './ui/AnimatedShinyText.jsx';
+import BlurText from './ui/BlurText.jsx';
+import Magnet from './ui/Magnet.jsx';
+import WordRotate from './ui/WordRotate.jsx';
 
-export default function HeroCard({ onShowBoard }) {
+export default function HeroCard({ onShowBoard, revealed = true }) {
   // Both hero buttons are section jumps, so they share one handler rather than
   // one carrying the "rise to the top" behaviour and the other only scrolling.
   // They stay real anchors: middle-click, ctrl-click, "open in new tab" and a
@@ -21,19 +25,27 @@ export default function HeroCard({ onShowBoard }) {
       <div className="hero-top">
         <p className="eyebrow">{profile.eyebrow}</p>
         <p className="pill">
-          <span className="dot" aria-hidden="true" />
-          {profile.availability}
+          <span className="dot dot-pulse" aria-hidden="true" />
+          <AnimatedShinyText>{profile.availability}</AnimatedShinyText>
         </p>
       </div>
       <div className="hero-copy">
-        <h1 id="hero-title">{profile.name}</h1>
+        <h1 id="hero-title">
+          <BlurText text={profile.name} active={revealed} />
+        </h1>
+        <div className="hero-role-row">
+          <span className="hero-role-prefix">Focus</span>
+          <WordRotate words={profile.heroRoles} />
+        </div>
         <p className="hero-lead">{profile.lead}</p>
       </div>
       <div className="hero-actions">
-        <a className="btn" href="#work" onClick={jump('work')}>
-          View selected work
-          <ArrowIcon />
-        </a>
+        <Magnet>
+          <a className="btn" href="#work" onClick={jump('work')}>
+            View selected work
+            <ArrowIcon />
+          </a>
+        </Magnet>
         <a className="btn btn--quiet" href="#contact" onClick={jump('contact')}>
           Get in touch
         </a>
