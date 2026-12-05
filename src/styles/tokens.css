@@ -5,48 +5,57 @@
   --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, "Courier New", monospace;
   --font-name: var(--font-display);
 
-  /* Crisp neutral light palette + cobalt mosaic accent token */
-  --canvas: #FAFAFA;
-  --surface: #FFFFFF;
-  --surface-alt: #F5F5F5;
-  --surface-hover: #EFEFEF;
-  --surface-2: #EAEAEA;
-  --ink: #0A0A0A;
-  --muted: #525252;
-  --subtle: #737373;
-  --line: #E5E5E5;
-  --line-strong: #CCCCCC;
-  --hatch-line: rgba(0, 0, 0, 0.055);
+  /* Warm cream light palette + cobalt mosaic accent token */
+  --canvas: #FAF7F0;
+  --surface: #FFFCF6;
+  --surface-alt: #F4F0E6;
+  --surface-hover: #EFEADC;
+  --surface-2: #E9E2D3;
+  --ink: #14110B;
+  --muted: #5A5345;
+  --subtle: #6C6353;
+  --line: #E2DACA;
+  --line-strong: #CEC5B2;
+  --hatch-line: rgba(70, 56, 30, 0.07);
+
+  /* Faint blueprint grid behind the page paper */
+  --wire-line: rgba(70, 56, 30, 0.028);
+  --wire-line-strong: rgba(70, 56, 30, 0.06);
+  /* RGB only: the grid builds its own alpha ramp for the cursor glow */
+  --wire-glow-rgb: 46, 34, 12;
+  --wire-glow-alpha: 0.3;
+  --wire-cell: 32px;
+  --wire-major: 160px;
   --cobalt: #0047EB;
-  --accent: #0A0A0A;
-  --accent-ink: #FFFFFF;
-  --accent-soft: #EAEAEA;
-  --accent-fill: #0A0A0A;
-  --accent-fill-ink: #FFFFFF;
-  --accent-fill-hover: #262626;
+  --accent: #14110B;
+  --accent-ink: #FAF7F0;
+  --accent-soft: #E9E2D3;
+  --accent-fill: #14110B;
+  --accent-fill-ink: #FAF7F0;
+  --accent-fill-hover: #2E2820;
 
   /* 5-level electric cobalt GitHub contribution heatmap */
-  --heat-0: #EDEDED;
+  --heat-0: #EAE3D4;
   --heat-1: #B4CCFF;
   --heat-2: #6699FF;
   --heat-3: #1A63FF;
   --heat-4: #0039BF;
 
   --card-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.04),
-    0 10px 24px -18px rgba(0, 0, 0, 0.14);
+    0 1px 2px rgba(60, 45, 20, 0.05),
+    0 10px 24px -18px rgba(60, 45, 20, 0.16);
   --card-shadow-hover:
-    0 2px 6px rgba(0, 0, 0, 0.06),
-    0 16px 32px -18px rgba(0, 0, 0, 0.22);
+    0 2px 6px rgba(60, 45, 20, 0.07),
+    0 16px 32px -18px rgba(60, 45, 20, 0.24);
 
   /* Label for tiles that stay dark in BOTH themes (macOS mock, code previews). */
   --tile-label: #FFFFFF;
 
   /* Solid matte primary button */
-  --btn-bg: #0A0A0A;
-  --btn-bg-hover: #262626;
-  --btn-edge: rgba(10, 10, 10, 0.14);
-  --btn-label: #FFFFFF;
+  --btn-bg: #14110B;
+  --btn-bg-hover: #2E2820;
+  --btn-edge: rgba(20, 17, 11, 0.14);
+  --btn-label: #FAF7F0;
   --btn-drop: rgba(0, 0, 0, 0.16);
   --btn-drop-hover: rgba(0, 0, 0, 0.24);
 
@@ -55,14 +64,14 @@
   --btn-quiet-hover: var(--surface-2);
 
   /* Cover wireframe */
-  --id-media-bg: #F2F2F2;
+  --id-media-bg: #F0EADC;
   --id-media-filter: brightness(.55) contrast(2.2) brightness(1.62);
-  --id-tag-fg: rgba(10, 10, 10, .76);
+  --id-tag-fg: rgba(20, 17, 11, .76);
   --id-tag-shadow: 0 1px 5px rgba(255, 255, 255, .95), 0 0 2px rgba(255, 255, 255, .9);
 
   /* Monochrome glitch shadows */
-  --glitch-a: rgba(10, 10, 10, 0.35);
-  --glitch-b: rgba(115, 115, 115, 0.45);
+  --glitch-a: rgba(20, 17, 11, 0.35);
+  --glitch-b: rgba(108, 99, 83, 0.45);
 
   --code-fg: #E0E0E0;
   --code-kw: #FFFFFF;
@@ -71,8 +80,8 @@
   --code-pill-fg: #CCCCCC;
   --code-rule: #2A2A2A;
 
-  --mint-ink: #0A0A0A;
-  --mint-grid: rgba(10, 10, 10, 0.09);
+  --mint-ink: #14110B;
+  --mint-grid: rgba(20, 17, 11, 0.09);
 
   --ink-tile: #0D0D0D;
   --ink-tile-line: #1F1F1F;
@@ -95,7 +104,7 @@
   /* Semantic availability indicator */
   --ok: #15803D;
   --ok-ring: rgba(21, 128, 61, 0.16);
-  --shadow: 0 18px 40px -30px rgba(0, 0, 0, 0.45);
+  --shadow: 0 18px 40px -30px rgba(60, 45, 20, 0.5);
 }
 
 [data-theme="dark"] {
@@ -111,6 +120,11 @@
   --line: #222222;
   --line-strong: #363636;
   --hatch-line: rgba(255, 255, 255, 0.055);
+
+  --wire-line: rgba(255, 255, 255, 0.016);
+  --wire-line-strong: rgba(255, 255, 255, 0.038);
+  --wire-glow-rgb: 255, 255, 255;
+  --wire-glow-alpha: 0.34;
   --cobalt: #1A63FF;
   --accent: #FAFAFA;
   --accent-ink: #080808;

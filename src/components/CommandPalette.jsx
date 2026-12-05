@@ -171,20 +171,6 @@ export default function CommandPalette({
     <AnimatePresence>
       {open && (
         <m.div
-          key="cmd-siri-edge"
-          className="cmd-siri-edge"
-          aria-hidden="true"
-          initial={{ opacity: 0, scale: calm ? 1 : 1.03 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: calm ? 1 : 1.02 }}
-          transition={{ duration: calm ? 0.08 : 0.42, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <div className="cmd-siri-edge-ring" />
-          <div className="cmd-siri-edge-bloom" />
-        </m.div>
-      )}
-      {open && (
-        <m.div
           key="cmd-backdrop"
           className="cmd-backdrop"
           role="dialog"

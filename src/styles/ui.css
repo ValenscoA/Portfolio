@@ -308,8 +308,8 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 5px;
-  background: linear-gradient(180deg, #ffffff 0%, #e4e4e7 100%);
-  border: 1px solid rgba(0, 0, 0, .15);
+  background: linear-gradient(180deg, #FFFDF8 0%, #EDE6D7 100%);
+  border: 1px solid rgba(60, 45, 20, .18);
   box-shadow: 0 1px 2px rgba(0, 0, 0, .2);
   transform: translateX(0);
   transition: transform .3s cubic-bezier(.22, 1, .36, 1), background .24s ease;
@@ -592,73 +592,7 @@
   }
 }
 
-/* Command Palette (solid matte overlay + Siri luminous edge wake) */
-@keyframes siri-spin {
-  from { transform: translate(-50%, -50%) rotate(0deg); }
-  to { transform: translate(-50%, -50%) rotate(360deg); }
-}
-
-@keyframes siri-aura-wake {
-  0% { opacity: 0; }
-  35% { opacity: 1; }
-  100% { opacity: 0.52; }
-}
-
-.cmd-siri-edge {
-  position: fixed;
-  inset: 0;
-  z-index: 79;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.cmd-siri-edge-ring {
-  position: absolute;
-  inset: 0;
-  padding: 3px;
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
-}
-
-.cmd-siri-edge-ring::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: max(150vw, 150vh);
-  height: max(150vw, 150vh);
-  background: conic-gradient(
-    from 0deg,
-    #0052FF,
-    #38BDF8,
-    #818CF8,
-    #C084FC,
-    #3B82FF,
-    #0052FF
-  );
-  opacity: 0.9;
-  animation: siri-spin 4.8s linear infinite;
-}
-
-.cmd-siri-edge-bloom {
-  position: absolute;
-  inset: 0;
-  box-shadow:
-    inset 0 0 54px 6px rgba(0, 82, 255, .36),
-    inset 0 0 110px 14px rgba(56, 189, 248, .16),
-    inset 0 0 140px 10px rgba(192, 132, 252, .12);
-  animation: siri-aura-wake 0.85s cubic-bezier(.22, 1, .36, 1) forwards;
-}
-
-[data-theme="light"] .cmd-siri-edge-bloom {
-  box-shadow:
-    inset 0 0 46px 4px rgba(0, 71, 235, .22),
-    inset 0 0 92px 10px rgba(56, 189, 248, .12),
-    inset 0 0 120px 8px rgba(129, 140, 248, .10);
-}
-
+/* Command Palette (solid matte overlay, no edge treatment) */
 .cmd-backdrop {
   position: fixed;
   inset: 0;
@@ -676,40 +610,12 @@
 .cmd-panel-shell {
   position: relative;
   width: min(560px, 100%);
-  padding: 1.5px;
-  border-radius: 19.5px;
-  overflow: hidden;
-  box-shadow:
-    0 28px 68px -20px rgba(0, 0, 0, .72),
-    0 0 44px -12px rgba(26, 99, 255, .44),
-    0 0 18px -6px rgba(56, 189, 248, .26);
+  border-radius: 18px;
+  box-shadow: 0 28px 68px -20px rgba(0, 0, 0, .72);
 }
 
 [data-theme="light"] .cmd-panel-shell {
-  box-shadow:
-    0 28px 64px -20px rgba(0, 0, 0, .28),
-    0 0 36px -10px rgba(0, 71, 235, .28),
-    0 0 16px -6px rgba(56, 189, 248, .18);
-}
-
-.cmd-panel-shell::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 160%;
-  aspect-ratio: 1;
-  background: conic-gradient(
-    from 0deg,
-    #0052FF,
-    #38BDF8,
-    #818CF8,
-    #C084FC,
-    #3B82FF,
-    #0052FF
-  );
-  animation: siri-spin 4.2s linear infinite;
-  pointer-events: none;
+  box-shadow: 0 28px 64px -20px rgba(0, 0, 0, .28);
 }
 
 .cmd-panel {

@@ -1159,7 +1159,18 @@
   padding-bottom: 16px;
   position: relative;
   overflow: hidden;
-  background: var(--canvas);
+  /* Dissolve in rather than cut the grid off at a straight line: the footer is
+     full-bleed and opaque where .rail is a 740px column, so a solid background
+     starting at its top edge produced a hard seam across both gutters.
+     Four stops ease the ramp (a two-stop gradient still reads as a line where
+     it lands) and 260px gives it enough run to disappear unnoticed. */
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--canvas) 0%, transparent) 0,
+    color-mix(in srgb, var(--canvas) 42%, transparent) 64px,
+    color-mix(in srgb, var(--canvas) 80%, transparent) 152px,
+    var(--canvas) 260px
+  );
 }
 
 .footer-meta {
@@ -1274,6 +1285,12 @@
   height: clamp(190px, 26vw, 310px);
   display: block;
   color: var(--cobalt);
+  /* The dot field starts on its own first row, which drew a hard horizontal
+     edge where the solid band above it ended. Fading the top of the canvas
+     lets the dots arrive instead of appearing. The mask is on the canvas
+     rather than the wrapper so it costs nothing beyond the existing paint. */
+  mask-image: linear-gradient(to bottom, transparent 0, #000 96px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 96px);
 }
 
 .footer-halftone canvas {

@@ -39,15 +39,6 @@ html[data-quality="low"] .footer-dock {
   transition: none;
 }
 
-html[data-quality="low"] .cmd-siri-edge {
-  display: none;
-}
-
-html[data-quality="low"] .cmd-panel-shell::before {
-  animation: none;
-  background: var(--cobalt);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .dot-pulse::after { display: none; }
   .theme-switch-thumb,
@@ -58,12 +49,5 @@ html[data-quality="low"] .cmd-panel-shell::before {
   .theme-switch-seg-pill,
   .theme-switch-hw-thumb {
     transition: none !important;
-  }
-  .cmd-siri-edge {
-    display: none;
-  }
-  .cmd-panel-shell::before {
-    animation: none;
-    background: var(--cobalt);
   }
 }
