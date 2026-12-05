@@ -1,76 +1,5 @@
 import { ArrowIcon } from './Icons.jsx';
 
-const chartHeights = [38, 62, 50, 84, 58, 100, 70];
-const chartOn = [1, 3, 5];
-
-function CarbonPreview() {
-  return (
-    <div className="preview" aria-hidden="true">
-      <div className="mk-head">
-        <span>Session &middot; estimate</span>
-        <span className="mk-pill">&asymp; 239 g</span>
-      </div>
-      <div className="mk-chart">
-        {chartHeights.map((height, index) => (
-          <span
-            key={index}
-            className={chartOn.includes(index) ? 'is-on' : undefined}
-            style={{ '--h': `${height}%` }}
-          />
-        ))}
-      </div>
-      <div className="mk-rows">
-        {[
-          ['cache · 8.06M', 94],
-          ['output · 113k', 14],
-          ['input · 215k', 24],
-        ].map(([label, width]) => (
-          <div className="mk-row" key={label}>
-            <span className="mk-dot" />
-            <span className="mk-bar" style={{ flex: '0 0 auto', width: `${width}%` }} />
-            <span className="mk-amt">{label}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function KovePreview() {
-  return (
-    <div className="preview preview--island" aria-hidden="true">
-      <div className="mk-head">
-        <span>Kove &middot; macOS</span>
-        <span className="mk-pill">Notch</span>
-      </div>
-      <div className="mk-island-stage">
-        <div className="mk-island">
-          <span className="mk-island-art" />
-          <span className="mk-island-copy">
-            <strong>Apple Music</strong>
-            <span>Kove &middot; now playing</span>
-          </span>
-          <span className="mk-island-bars">
-            <i /><i /><i />
-          </span>
-        </div>
-        <div className="mk-island-panel">
-          <div className="mk-row">
-            <span className="mk-avatar">CC</span>
-            <div className="mk-lines"><i /><i /></div>
-            <span className="mk-state is-live">5h</span>
-          </div>
-          <div className="mk-row">
-            <span className="mk-avatar">WK</span>
-            <div className="mk-lines"><i /><i /></div>
-            <span className="mk-state">week</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function RelayPreview() {
   return (
     <div className="preview" aria-hidden="true">
@@ -168,15 +97,12 @@ function NotesPreview() {
 }
 
 const previews = {
-  carbon: CarbonPreview,
-  kove: KovePreview,
   relay: RelayPreview,
   notes: NotesPreview,
 };
 
 export function ProjectPreview({ project, interactive = true }) {
   if (!project) return null;
-  const Preview = previews[project.preview];
 
   if (project.image) {
     return (
@@ -197,7 +123,8 @@ export function ProjectPreview({ project, interactive = true }) {
     );
   }
 
-  return <Preview />;
+  const Preview = previews[project.preview];
+  return Preview ? <Preview /> : null;
 }
 
 export default function ProjectCard({ project, onOpenCase }) {

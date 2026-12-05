@@ -11,31 +11,15 @@ export const profile = {
   name: 'Valensco Aurelius',
   wordmark: 'valensco.me',
   initials: 'VA',
-  eyebrow: 'Portfolio · Malaysia',
   availability: 'Open to internships',
   lead: '3rd year Computer Science student at Sunway University. I build full-stack applications and AI tooling.',
-  heroRoles: [
-    'Full-stack applications',
-    'Local-first AI tooling',
-    'macOS & desktop systems',
-    'Developer infrastructure',
-  ],
   email: 'hello@valensco.me',
   github: 'https://github.com/ValenscoA',
   linkedin: 'https://www.linkedin.com/in/valenscoa/',
   x: 'https://x.com/valvalrel',
   resume: 'https://valensco.me/resume',
   site: 'https://valensco.me',
-  locationShort: 'MY · UTC+8',
   location: 'Malaysia · UTC+8',
-  idEyebrow: 'At a glance',
-  idTitle: 'Computer Science student at Sunway University',
-  idMeta: [
-    { label: 'University', value: 'Sunway University' },
-    { label: 'Studying', value: 'Computer Science' },
-    { label: 'GitHub', value: '@ValenscoA' },
-    { label: 'Focus', value: 'Full-stack & AI' },
-  ],
   contactTitle: "Let's build something together.",
   contactNote:
     "I'm open to internship opportunities, collaboration and projects.",
@@ -47,8 +31,6 @@ export const navItems = [
   { id: 'writing', label: 'Writing' },
   { id: 'contact', label: 'Contact' },
 ];
-
-export const boardOrder = ['about', 'work', 'writing', 'contact'];
 
 export const nowItems = [
   {
@@ -90,26 +72,6 @@ export const skillGroups = [
   },
 ];
 
-export const SKILL_ALIASES = {
-  React: ['React', 'React 19'],
-  'Vue 3': ['Vue 3'],
-  'Node.js': ['Node.js'],
-  JavaScript: ['JavaScript'],
-  Swift: ['Swift'],
-  SwiftUI: ['SwiftUI'],
-  Rust: ['Rust'],
-  Tauri: ['Tauri 2'],
-  SQLite: ['SQLite'],
-  Express: ['Express 5'],
-  Docker: ['Docker'],
-};
-
-export function matchesProjectSkill(project, skill) {
-  if (!skill) return true;
-  const names = SKILL_ALIASES[skill] ?? [skill];
-  return project.stack.some((tech) => names.includes(tech));
-}
-
 export const projectCategories = [
   { id: 'all', label: 'All' },
   { id: 'ai', label: 'AI & CLI' },
@@ -122,8 +84,6 @@ export const projects = [
     id: 'dsh-carbon',
     title: 'dsh-carbon',
     year: '2026',
-    repo: 'ValenscoA/dsh-carbon',
-    stars: 3,
     category: 'ai',
     badge: 'npm · 65 tests',
     preview: 'carbon',
@@ -145,8 +105,6 @@ export const projects = [
     id: 'kove',
     title: 'Kove',
     year: '2026',
-    repo: 'ValenscoA/Kove',
-    stars: 5,
     category: 'desktop',
     badge: 'macOS · Universal DMG',
     preview: 'kove',
@@ -168,8 +126,6 @@ export const projects = [
     id: 'relay-ai',
     title: 'Relay',
     year: '2026',
-    repo: 'ValenscoA/relay-ai',
-    stars: 1,
     category: 'ai',
     badge: 'Tauri 2 · Rust SSE',
     preview: 'relay',
@@ -184,8 +140,6 @@ export const projects = [
     id: 'notemanager',
     title: 'Note Manager',
     year: '2026',
-    repo: 'ValenscoA/notemanager',
-    stars: 0,
     category: 'web',
     badge: 'Vue 3 · Express 5',
     preview: 'notes',
@@ -286,7 +240,6 @@ export const experience = [
 export const writing = [
   {
     date: '2026',
-    readTime: '3 min',
     title: 'dsh-carbon: a range, not a number',
     note: 'How the emissions estimate is sourced, and where it deliberately stops.',
     details: [
@@ -296,7 +249,6 @@ export const writing = [
   },
   {
     date: '2026',
-    readTime: '4 min',
     title: 'Keeping provider traffic out of the WebView',
     note: "Relay's threat model: HTTPS only, redirects denied, private ranges blocked.",
     details: [
@@ -306,7 +258,6 @@ export const writing = [
   },
   {
     date: '2026',
-    readTime: '2 min',
     title: 'Loading, empty, and error states',
     note: 'Treating the three states everyone skips as part of the feature.',
     details: [

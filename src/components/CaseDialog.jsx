@@ -89,8 +89,11 @@ export default function CaseDialog({
               <ProjectPreview project={project} interactive={false} />
             </div>
           )}
+          <p className="sr-only" aria-live="polite">
+            {`Viewing ${caseStudy.title}, case study ${caseIndex + 1} of ${caseCount}`}
+          </p>
           <p className="dialog-summary">{caseStudy.summary}</p>
-          <p className="dialog-sub">What I did</p>
+          <h3 className="dialog-sub">What I did</h3>
           <ul className="dialog-points">
             {caseStudy.points.map((point) => (
               <li key={point}>{point}</li>

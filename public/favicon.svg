@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <style>
+    .bg { fill: #FAF7F0; }
+    .ring { stroke: #E2DACA; }
+    .fg { fill: #14110B; }
+    .accent { fill: #0047EB; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #080808; }
+      .ring { stroke: #222222; }
+      .fg { fill: #FAFAFA; }
+      .accent { fill: #1A63FF; }
+    }
+  </style>
+  <rect class="bg" x="1" y="1" width="62" height="62" rx="14"/>
+  <rect class="ring" x="1" y="1" width="62" height="62" rx="14" stroke-width="2"/>
+  <path class="fg" d="M12.5 21H18.2L23.5 36.2L28.8 21H34.2L26.1 43H20.6L12.5 21Z"/>
+  <path class="fg" d="M39.3 21H44.9L52.8 43H47.2L45.6 38.2H38.5L36.9 43H31.5L39.3 21ZM39.9 33.8H44.2L42.1 26.8L39.9 33.8Z"/>
+  <rect class="accent" x="48" y="12" width="5" height="5" rx="1"/>
+</svg>

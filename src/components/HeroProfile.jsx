@@ -3,6 +3,7 @@ import { nowItems, profile } from '../data/portfolio.js';
 import { ArrowIcon, CopyIcon } from './Icons.jsx';
 import PixelMosaicBanner from './PixelMosaicBanner.jsx';
 import avatarImg from '../assets/avatar.jpg';
+import avatarWebp from '../assets/avatar.webp';
 
 export default function HeroProfile({ theme, onCopyEmail, onJumpSection }) {
   const [avatarFailed, setAvatarFailed] = useState(false);
@@ -24,16 +25,19 @@ export default function HeroProfile({ theme, onCopyEmail, onJumpSection }) {
             {avatarFailed ? (
               <span aria-hidden="true">{profile.initials}</span>
             ) : (
-              <img
-                className="hero-avatar-img"
-                src={avatarImg}
-                alt={profile.name}
-                width="64"
-                height="64"
-                fetchPriority="high"
-                decoding="async"
-                onError={() => setAvatarFailed(true)}
-              />
+              <picture>
+                <source type="image/webp" srcSet={avatarWebp} />
+                <img
+                  className="hero-avatar-img"
+                  src={avatarImg}
+                  alt={profile.name}
+                  width="64"
+                  height="64"
+                  fetchPriority="high"
+                  decoding="async"
+                  onError={() => setAvatarFailed(true)}
+                />
+              </picture>
             )}
             <span className="hero-avatar-dot" aria-hidden="true" />
           </div>

@@ -18,9 +18,6 @@ import { cases, navItems, profile, projects } from './data/portfolio.js';
 import { currentTier } from './quality.js';
 
 const CommandPalette = lazy(() => import('./components/CommandPalette.jsx'));
-const SwitchShowcase = lazy(() =>
-  import('./components/ui/ThemeSwitch.jsx').then((mod) => ({ default: mod.SwitchShowcase })),
-);
 
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const caseOrder = projects.map((project) => project.id);
@@ -294,10 +291,6 @@ export default function App() {
     setOpenCaseId(caseOrder[nextIndex]);
   }, [openCaseIndex]);
 
-  const showSwitchShowcase =
-    typeof window !== 'undefined' &&
-    new URLSearchParams(window.location.search).get('switch-showcase') === '1';
-
   return (
     <LazyMotion features={domAnimation} strict>
       <MotionConfig reducedMotion={calm ? 'always' : 'user'}>
@@ -308,11 +301,11 @@ export default function App() {
           theme={theme}
           onToggleTheme={toggleTheme}
         />
-        <main className="rail" id="main">
+        <main className="rail" id="main" tabIndex={-1}>
           <section
             className="rail-section"
             id="about"
-            data-od-id="section-about"
+            aria-labelledby="hero-title"
             ref={(el) => { sectionEls.current.about = el; }}
           >
             <HeroProfile
@@ -324,7 +317,7 @@ export default function App() {
 
           <SectionDivider />
 
-          <section className="rail-section" id="activity">
+          <section className="rail-section" id="activity" aria-labelledby="activity-heading">
             <GitHubHeatmap />
           </section>
 
@@ -333,7 +326,7 @@ export default function App() {
           <section
             className="rail-section"
             id="work"
-            data-od-id="section-work"
+            aria-labelledby="work-heading"
             ref={(el) => { sectionEls.current.work = el; }}
           >
             <WorkSection onOpenCase={setOpenCaseId} />
@@ -341,16 +334,24 @@ export default function App() {
 
           <SectionDivider />
 
+          <section className="rail-section" id="experience" aria-labelledby="experience-heading">
+            <ExperienceCard />
+          </section>
+
+          <SectionDivider />
+
+          <section className="rail-section" id="skills" aria-labelledby="skills-heading">
+            <SkillsCard />
+          </section>
+
+          <SectionDivider />
+
           <section
             className="rail-section"
             id="writing"
-            data-od-id="section-writing"
+            aria-labelledby="writing-heading"
             ref={(el) => { sectionEls.current.writing = el; }}
           >
-            <ExperienceCard />
-            <SectionDivider />
-            <SkillsCard />
-            <SectionDivider />
             <WritingCard />
           </section>
 
@@ -359,7 +360,7 @@ export default function App() {
           <section
             className="rail-section"
             id="contact"
-            data-od-id="section-contact"
+            aria-labelledby="contact-heading"
             ref={(el) => { sectionEls.current.contact = el; }}
           >
             <ContactCard onCopy={handleCopyEmail} />
@@ -370,13 +371,12 @@ export default function App() {
         <Footer
           theme={theme}
           onOpenCommandPalette={openCommandPalette}
-          onCopyEmail={handleCopyEmail}
           onSelectBoard={scrollToSection}
         />
         <FloatingDock
           onOpenCommandPalette={openCommandPalette}
           onCopyEmail={handleCopyEmail}
-          hidden={cmdOpen}
+          hidden={cmdOpen || Boolean(openCaseId)}
         />
         <CaseDialog
           project={openProject}
@@ -399,7 +399,6 @@ export default function App() {
               onCopyEmail={handleCopyEmail}
             />
           )}
-          {showSwitchShowcase && <SwitchShowcase />}
         </Suspense>
         <Toast message={toast.message} visible={toast.visible} />
       </MotionConfig>

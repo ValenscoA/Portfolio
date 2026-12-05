@@ -10,8 +10,6 @@ html[data-quality="medium"] .footer-dock-caret {
 html[data-quality="medium"] .dot-pulse::after { display: none; }
 
 html[data-quality="low"] {
-  --card-shadow: none;
-  --card-shadow-hover: none;
   scroll-behavior: auto;
 }
 
@@ -23,12 +21,6 @@ html[data-quality="low"] .footer-dock-caret {
 }
 html[data-quality="low"] .dot-pulse::after { display: none; }
 
-html[data-quality="low"] .theme-switch-thumb,
-html[data-quality="low"] .theme-switch-thumb-icon,
-html[data-quality="low"] .theme-switch-celestial,
-html[data-quality="low"] .theme-switch-clouds,
-html[data-quality="low"] .theme-switch-stars,
-html[data-quality="low"] .theme-switch-seg-pill,
 html[data-quality="low"] .theme-switch-hw-thumb {
   transition: none !important;
 }
@@ -41,12 +33,6 @@ html[data-quality="low"] .footer-dock {
 
 @media (prefers-reduced-motion: reduce) {
   .dot-pulse::after { display: none; }
-  .theme-switch-thumb,
-  .theme-switch-thumb-icon,
-  .theme-switch-celestial,
-  .theme-switch-clouds,
-  .theme-switch-stars,
-  .theme-switch-seg-pill,
   .theme-switch-hw-thumb {
     transition: none !important;
   }

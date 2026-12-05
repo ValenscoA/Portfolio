@@ -5,8 +5,7 @@ export default function ContactCard({ onCopy }) {
   return (
     <div className="rail-band c-contact">
       <div className="contact-copy">
-        <p className="eyebrow">Contact</p>
-        <h2 className="contact-title">{profile.contactTitle}</h2>
+        <h2 className="contact-title" id="contact-heading">{profile.contactTitle}</h2>
         <p className="contact-note">{profile.contactNote}</p>
       </div>
       <div className="contact-side">

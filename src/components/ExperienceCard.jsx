@@ -3,10 +3,7 @@ import { experience } from '../data/portfolio.js';
 export default function ExperienceCard() {
   return (
     <div className="rail-band c-exp">
-      <div>
-        <p className="eyebrow">Track record</p>
-        <h2 className="card-title" style={{ marginTop: 6 }}>Studying and shipping</h2>
-      </div>
+      <h2 className="card-title" id="experience-heading">Studying and shipping</h2>
       <ol className="timeline">
         {experience.map((item, index) => (
           <li className="tl-item" key={item.role}>

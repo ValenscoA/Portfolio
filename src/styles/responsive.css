@@ -20,7 +20,18 @@
   }
 }
 
+@media (max-width: 680px) {
+  .heatmap-scroll {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
+  }
+}
+
 @media (max-width: 640px) {
+  :root {
+    --header-offset: 144px;
+  }
+
   .header-inner { gap: 6px 12px; }
   .header-tools { flex-basis: 100%; flex-wrap: wrap; justify-content: space-between; }
   .nav { order: 2; width: 100%; }
@@ -55,6 +66,7 @@
   .footer-row { justify-content: center; text-align: center; }
   .footer-nav, .footer-externals { justify-content: center; }
   .footer-halftone { height: 175px; }
+  .site-footer { padding-bottom: 84px; }
 
   .skill-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -72,11 +84,79 @@
   }
 }
 
+@media (pointer: coarse) {
+  .brand,
+  .nav a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .footer-link,
+  .hero-meta-row a,
+  .link-quiet,
+  .work-filter-btn,
+  .dialog-nav-btn,
+  .footer-dock-search,
+  .footer-dock-kbd-btn {
+    min-height: 44px;
+  }
+
+  .footer-dock-icon,
+  .cmd-esc-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .footer-dock-actions {
+    gap: 2px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after {
-    animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: .01ms !important;
+  html {
+    scroll-behavior: auto;
+  }
+
+  .dot-pulse::after,
+  .mk-dot--pulse,
+  .mk-caret,
+  .footer-dock-caret {
+    animation: none;
+  }
+
+  .btn:hover,
+  .btn:hover .icon,
+  .link-btn:hover .icon,
+  .c-project:hover .preview--image img {
+    transform: none;
+  }
+
+  .write-chevron {
+    transition: color .12s ease;
+  }
+
+  .footer-dock,
+  .toast,
+  dialog,
+  dialog::backdrop {
+    transition: opacity .12s ease, background-color .12s ease, border-color .12s ease;
+  }
+
+  .footer-dock.is-hidden,
+  .toast,
+  .toast.is-on,
+  dialog,
+  dialog[open] {
+    transform: translateX(-50%);
+  }
+
+  dialog,
+  dialog[open] {
+    transform: none;
+  }
+
+  .write-panel {
+    transition: opacity .12s ease, visibility .12s;
   }
 }

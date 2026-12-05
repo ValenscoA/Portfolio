@@ -39,249 +39,19 @@
   border-color: var(--line-strong);
 }
 
-/* Variant 1 (default): Monochrome Frosted-Glass Track Switch */
-.theme-switch--glass {
-  width: 64px;
-  height: 34px;
-  padding: 3px;
-  background: var(--surface);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .08);
-}
-
-[data-theme="dark"] .theme-switch--glass,
-.theme-switch--glass.is-dark {
-  background: rgba(255, 255, 255, .06);
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, .45);
-}
-
-.theme-switch--glass:hover {
-  background: var(--surface-2);
-}
-
-.theme-switch-track-icons {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 9px;
-  pointer-events: none;
-}
-
-.theme-switch-slot {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--subtle);
-  opacity: .72;
-  transition: opacity .22s ease;
-}
-
-.theme-switch--glass.is-light .theme-switch-slot--sun { opacity: 0; }
-.theme-switch--glass.is-dark .theme-switch-slot--moon { opacity: 0; }
-
-.theme-switch-thumb {
-  position: relative;
-  z-index: 1;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--ink);
-  color: var(--canvas);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, .24), 0 0 0 1px rgba(255, 255, 255, .12);
-  transform: translateX(0);
-  transition:
-    transform .34s cubic-bezier(.22, 1, .36, 1),
-    background-color .24s ease,
-    color .24s ease;
-}
-
-.theme-switch--glass.is-dark .theme-switch-thumb {
-  transform: translateX(30px);
-  background: #f4f4f5;
-  color: #111114;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, .45);
-}
-
-.theme-switch-thumb-icon {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  transition: opacity .22s ease, transform .34s cubic-bezier(.22, 1, .36, 1);
-}
-
-.theme-switch--glass.is-light .theme-switch-thumb-icon--sun {
-  opacity: 1;
-  transform: rotate(0deg) scale(1);
-}
-.theme-switch--glass.is-light .theme-switch-thumb-icon--moon {
-  opacity: 0;
-  transform: rotate(-45deg) scale(0.65);
-}
-
-.theme-switch--glass.is-dark .theme-switch-thumb-icon--sun {
-  opacity: 0;
-  transform: rotate(45deg) scale(0.65);
-}
-.theme-switch--glass.is-dark .theme-switch-thumb-icon--moon {
-  opacity: 1;
-  transform: rotate(0deg) scale(1);
-}
-
-/* Variant 2: Day / Night Sky Scenery Switch (toggles.dev / Uiverse style) */
-.theme-switch--scenery {
-  width: 66px;
-  height: 34px;
-  padding: 4px;
-  overflow: hidden;
-  border-color: rgba(15, 23, 42, .14);
-  background: linear-gradient(135deg, #60a5fa 0%, #38bdf8 100%);
-  box-shadow: inset 0 2px 5px rgba(0, 0, 0, .18);
-}
-
-.theme-switch--scenery.is-dark {
-  border-color: rgba(255, 255, 255, .16);
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, .55);
-}
-
-.theme-switch-sky {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.theme-switch-clouds {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  color: #ffffff;
-  transition: transform .36s cubic-bezier(.22, 1, .36, 1), opacity .28s ease;
-}
-
-.theme-switch--scenery.is-dark .theme-switch-clouds {
-  transform: translateY(14px);
-  opacity: 0;
-}
-
-.theme-switch-stars {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  color: #f8fafc;
-  opacity: 0;
-  transform: translateY(-10px);
-  transition: transform .36s cubic-bezier(.22, 1, .36, 1), opacity .28s ease;
-}
-
-.theme-switch--scenery.is-dark .theme-switch-stars {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.theme-switch-celestial {
-  position: relative;
-  z-index: 1;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: #fde047;
-  box-shadow: 0 0 8px rgba(253, 224, 71, .65), inset -2px -2px 4px rgba(234, 179, 8, .5);
-  transform: translateX(0);
-  transition:
-    transform .36s cubic-bezier(.22, 1, .36, 1),
-    background-color .28s ease,
-    box-shadow .28s ease;
-}
-
-.theme-switch--scenery.is-dark .theme-switch-celestial {
-  transform: translateX(32px);
-  background: #e2e8f0;
-  box-shadow: 0 0 8px rgba(226, 232, 240, .4), inset -3px -2px 4px rgba(148, 163, 184, .65);
-}
-
-.theme-switch-crater {
-  position: absolute;
-  border-radius: 50%;
-  background: #94a3b8;
-  opacity: 0;
-  transition: opacity .25s ease;
-}
-
-.theme-switch--scenery.is-dark .theme-switch-crater {
-  opacity: .55;
-}
-
-.theme-switch-crater--1 { width: 5px; height: 5px; top: 5px; left: 7px; }
-.theme-switch-crater--2 { width: 7px; height: 7px; top: 12px; left: 12px; }
-.theme-switch-crater--3 { width: 3.5px; height: 3.5px; top: 15px; left: 5px; }
-
-/* Variant 3: Dual-Segment Pill Switch (Vercel / Geist UI style) */
-.theme-switch--segmented {
-  height: 34px;
-  padding: 3px;
-  gap: 2px;
-  background: var(--surface);
-  color: var(--muted);
-}
-
-.theme-switch-seg-pill {
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: calc(50% - 3px);
-  height: calc(100% - 6px);
-  border-radius: 999px;
-  background: var(--ink);
-  transition: transform .32s cubic-bezier(.22, 1, .36, 1);
-}
-
-.theme-switch--segmented.is-dark .theme-switch-seg-pill {
-  transform: translateX(100%);
-  background: #f4f4f5;
-}
-
-.theme-switch-seg-item {
-  position: relative;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  min-width: 60px;
-  height: 100%;
-  padding: 0 10px;
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: .01em;
-  transition: color .24s ease;
-}
-
-.theme-switch--segmented.is-light .theme-switch-seg-item--light { color: var(--canvas); }
-.theme-switch--segmented.is-dark .theme-switch-seg-item--dark { color: #111114; }
-.theme-switch--segmented.is-light .theme-switch-seg-item--dark,
-.theme-switch--segmented.is-dark .theme-switch-seg-item--light {
-  color: var(--muted);
-}
-
-/* Variant 4: Tactile Hardware Rocker Switch (Braun / Teenage Engineering style) */
+/* Tactile Hardware Rocker Switch (Braun / Teenage Engineering style) */
 .theme-switch--hardware {
   width: 64px;
   height: 32px;
   padding: 3px;
   border-radius: 8px;
-  background: var(--surface-2);
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, .14);
+  background: var(--switch-track);
+  box-shadow: var(--switch-track-shadow);
 }
-
-.theme-switch--hardware.is-dark {
-  background: #141417;
-  box-shadow: inset 0 2px 5px rgba(0, 0, 0, .65);
+.theme-switch--hardware::after {
+  content: "";
+  position: absolute;
+  inset: -6px -4px;
 }
 
 .theme-switch-hw-labels {
@@ -308,18 +78,15 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 5px;
-  background: linear-gradient(180deg, #FFFDF8 0%, #EDE6D7 100%);
-  border: 1px solid rgba(60, 45, 20, .18);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, .2);
+  background: linear-gradient(180deg, var(--switch-thumb-top) 0%, var(--switch-thumb-bottom) 100%);
+  border: 1px solid var(--switch-thumb-edge);
+  box-shadow: var(--switch-thumb-shadow);
   transform: translateX(0);
   transition: transform .3s cubic-bezier(.22, 1, .36, 1), background .24s ease;
 }
 
 .theme-switch--hardware.is-dark .theme-switch-hw-thumb {
   transform: translateX(28px);
-  background: linear-gradient(180deg, #323238 0%, #232328 100%);
-  border-color: rgba(255, 255, 255, .14);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, .55);
 }
 
 .theme-switch-hw-grips {
@@ -330,164 +97,16 @@
     currentColor 0 1px,
     transparent 1px 3px
   );
-  color: rgba(0, 0, 0, .28);
-}
-
-.theme-switch--hardware.is-dark .theme-switch-hw-grips {
-  color: rgba(255, 255, 255, .28);
+  color: var(--switch-grip);
 }
 
 .theme-switch-hw-led {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #f59e0b;
-  box-shadow: 0 0 6px rgba(245, 158, 11, .75);
+  background: var(--switch-led);
+  box-shadow: 0 0 6px var(--switch-led-glow);
   transition: background-color .24s ease, box-shadow .24s ease;
-}
-
-.theme-switch--hardware.is-dark .theme-switch-hw-led {
-  background: #f8fafc;
-  box-shadow: 0 0 6px rgba(248, 250, 252, .85);
-}
-
-/* Switch Showcase overlay for side-by-side comparison screenshots (?switch-showcase=1) */
-.switch-showcase-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 900;
-  display: grid;
-  place-items: center;
-  padding: 24px;
-  background: rgba(9, 9, 11, .88);
-}
-
-.switch-showcase-panel {
-  width: min(860px, 100%);
-  border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, .14);
-  background: #111114;
-  color: #f4f4f5;
-  padding: 24px 26px;
-  box-shadow: 0 28px 80px rgba(0, 0, 0, .6);
-}
-
-.switch-showcase-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, .1);
-}
-
-.switch-showcase-kicker {
-  margin: 0 0 4px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: .1em;
-  color: #a1a1aa;
-}
-
-.switch-showcase-title {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: -.02em;
-}
-
-.switch-showcase-meta {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: #a1a1aa;
-}
-
-.switch-showcase-grid {
-  display: grid;
-  gap: 12px;
-  margin-top: 16px;
-}
-
-.switch-showcase-row {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: 20px;
-  padding: 14px 16px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, .03);
-  border: 1px solid rgba(255, 255, 255, .08);
-}
-
-.switch-showcase-name {
-  font-size: 14.5px;
-  font-weight: 600;
-  color: #fafafa;
-}
-
-.switch-showcase-source {
-  margin-top: 2px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: #a1a1aa;
-}
-
-.switch-showcase-note {
-  margin: 6px 0 0;
-  font-size: 12.5px;
-  color: #d4d4d8;
-  line-height: 1.45;
-}
-
-.switch-showcase-states {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.switch-showcase-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 7px;
-  padding: 10px 14px;
-  border-radius: 11px;
-  min-width: 112px;
-}
-
-.switch-showcase-state--light {
-  --canvas: #f4f4f5;
-  --ink: #111114;
-  --muted: #52525b;
-  --subtle: #71717a;
-  --surface: rgba(0, 0, 0, .06);
-  --surface-2: rgba(0, 0, 0, .1);
-  --line: rgba(0, 0, 0, .14);
-  --line-strong: rgba(0, 0, 0, .28);
-  background: #f4f4f5;
-  color: #111114;
-}
-
-.switch-showcase-state--dark {
-  --canvas: #0c0c0f;
-  --ink: #f4f4f5;
-  --muted: #a1a1aa;
-  --subtle: #71717a;
-  --surface: rgba(255, 255, 255, .06);
-  --surface-2: rgba(255, 255, 255, .1);
-  --line: rgba(255, 255, 255, .14);
-  --line-strong: rgba(255, 255, 255, .28);
-  background: #0c0c0f;
-  color: #f4f4f5;
-  border: 1px solid rgba(255, 255, 255, .1);
-}
-
-.switch-showcase-badge {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: .08em;
-  opacity: .72;
 }
 
 /* Raised tactile keycap (VantaUI Core Kbd) */
@@ -600,22 +219,14 @@
   display: grid;
   place-items: start center;
   padding: min(14vh, 110px) 16px 24px;
-  background: rgba(0, 0, 0, .64);
-}
-
-[data-theme="light"] .cmd-backdrop {
-  background: rgba(0, 0, 0, .42);
+  background: var(--scrim);
 }
 
 .cmd-panel-shell {
   position: relative;
   width: min(560px, 100%);
   border-radius: 18px;
-  box-shadow: 0 28px 68px -20px rgba(0, 0, 0, .72);
-}
-
-[data-theme="light"] .cmd-panel-shell {
-  box-shadow: 0 28px 64px -20px rgba(0, 0, 0, .28);
+  box-shadow: var(--panel-shadow);
 }
 
 .cmd-panel {
@@ -658,6 +269,9 @@
 .cmd-esc-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
   padding: 0;
   border: 0;
   background: transparent;

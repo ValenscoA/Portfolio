@@ -1,21 +1,41 @@
 import { useEffect, useRef } from 'react';
 import { useMotionPrefs } from './ui/motion-prefs.js';
 
-const DARK_STOPS = [
-  [0.0, 8, 8, 8],
+const DARK_RAMP = [
   [0.22, 2, 14, 58],
   [0.5, 0, 36, 148],
   [0.78, 0, 68, 232],
   [1.0, 18, 108, 255],
 ];
 
-const LIGHT_STOPS = [
-  [0.0, 250, 250, 250],
+const LIGHT_RAMP = [
   [0.25, 216, 230, 255],
   [0.55, 122, 168, 255],
   [0.82, 26, 99, 255],
   [1.0, 0, 71, 235],
 ];
+
+function parseColorRgb(raw, fallback) {
+  const value = raw.trim();
+  if (/^#[0-9a-f]{6}$/i.test(value)) {
+    return [
+      parseInt(value.slice(1, 3), 16),
+      parseInt(value.slice(3, 5), 16),
+      parseInt(value.slice(5, 7), 16),
+    ];
+  }
+  const match = value.match(/rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+  if (match) {
+    return [Number(match[1]), Number(match[2]), Number(match[3])];
+  }
+  return fallback;
+}
+
+function readCanvasStop(theme) {
+  const fallback = theme === 'light' ? [250, 247, 240] : [8, 8, 8];
+  const raw = getComputedStyle(document.documentElement).getPropertyValue('--canvas');
+  return [0.0, ...parseColorRgb(raw, fallback)];
+}
 
 function hashCell(c, r) {
   let h = (c * 374761393 + r * 668265263) ^ 0x5bf03635;
@@ -53,7 +73,7 @@ export default function PixelMosaicBanner({ theme }) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return undefined;
 
-    const stops = theme === 'light' ? LIGHT_STOPS : DARK_STOPS;
+    const stops = [readCanvasStop(theme), ...(theme === 'light' ? LIGHT_RAMP : DARK_RAMP)];
     const finePointer =
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -64,6 +84,7 @@ export default function PixelMosaicBanner({ theme }) {
     let cols = 0;
     let rows = 0;
     let cachedRect = null;
+    let raf = 0;
     const hovered = { c: -1, r: -1 };
 
     const draw = () => {
@@ -104,6 +125,14 @@ export default function PixelMosaicBanner({ theme }) {
       }
     };
 
+    const scheduleDraw = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        draw();
+      });
+    };
+
     const canHover = finePointer && !calm && tier !== 'low';
 
     const onPointerEnter = () => {
@@ -120,7 +149,7 @@ export default function PixelMosaicBanner({ theme }) {
       if (nextC === hovered.c && nextR === hovered.r) return;
       hovered.c = nextC;
       hovered.r = nextR;
-      draw();
+      scheduleDraw();
     };
 
     const onPointerLeave = () => {
@@ -128,7 +157,7 @@ export default function PixelMosaicBanner({ theme }) {
       if (hovered.c === -1 && hovered.r === -1) return;
       hovered.c = -1;
       hovered.r = -1;
-      draw();
+      scheduleDraw();
     };
 
     const invalidateRect = () => {
@@ -147,6 +176,7 @@ export default function PixelMosaicBanner({ theme }) {
     window.addEventListener('scroll', invalidateRect, { passive: true });
 
     return () => {
+      if (raf) cancelAnimationFrame(raf);
       resizeObserver?.disconnect();
       wrap.removeEventListener('pointerenter', onPointerEnter);
       wrap.removeEventListener('pointermove', onPointerMove);

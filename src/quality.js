@@ -1,10 +1,8 @@
-// Rendering tier: how much of the glass is worth drawing on this machine.
+// Rendering tier: how much canvas animation and ambient motion to run.
 //
-// The page's identity is glass, grain and a light that follows the pointer, and
-// all three are expensive in a way that does not show on a fast GPU: a pane
-// with backdrop-filter has to re-blur whatever moves behind it, and the grain
-// layer has to re-blend. On a weak device that is the difference between
-// scrolling smoothly and watching it stutter.
+// The page's interactive canvas layers — the bending blueprint grid, the
+// hero pixel mosaic, and the footer halftone dot physics — plus continuous
+// CSS pulse animations can strain weaker GPUs during scroll or pointer sweeps.
 //
 // The tier is decided twice. `index.html` sets a first guess from hardware
 // hints before the first paint, so nothing flashes into a cheaper look. This
@@ -13,7 +11,7 @@
 // tab's neighbour). A downgrade is remembered for three days — long enough that
 // a weak device is not re-learning itself on every visit, short enough that a
 // laptop which was busy for a few minutes is not stuck with the cheap look for
-// a week.
+// three days.
 //
 // Upgrades are deliberately not automatic. Changing the look under someone's
 // hand mid-scroll is worse than a page that stays slightly cheap.

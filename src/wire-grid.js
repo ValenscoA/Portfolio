@@ -112,6 +112,8 @@ export function attachWireGrid() {
   let width = 0;
   let height = 0;
   let dpr = 1;
+  let railLeft = 0;
+  let railRight = 0;
   let raf = 0;
   let running = false;
   let lastDrawAt = 0;
@@ -127,12 +129,25 @@ export function attachWireGrid() {
 
   const interactive = () => fine.matches && !calm.matches && currentTier() !== 'low';
 
+  const updateRailBounds = () => {
+    const rail = document.querySelector('.rail');
+    if (!rail) {
+      railLeft = 0;
+      railRight = 0;
+      return;
+    }
+    const rect = rail.getBoundingClientRect();
+    railLeft = rect.left;
+    railRight = rect.right;
+  };
+
   const resize = () => {
     width = window.innerWidth;
     height = window.innerHeight;
     dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
     canvas.width = Math.max(1, Math.round(width * dpr));
     canvas.height = Math.max(1, Math.round(height * dpr));
+    updateRailBounds();
   };
 
   const out = [0, 0];
@@ -217,6 +232,7 @@ export function attachWireGrid() {
   };
 
   const strokeGrid = (seconds) => {
+    if (railRight <= railLeft) updateRailBounds();
     const cell = tokens.cell;
     const cols = Math.ceil(width / cell) + 1;
     const rows = Math.ceil(height / cell) + 1;
@@ -230,6 +246,7 @@ export function attachWireGrid() {
 
     for (let i = 0; i < cols; i += 1) {
       const x = i * cell;
+      if (railRight > railLeft && x > railLeft + 2 && x < railRight - 2) continue;
       ctx.strokeStyle = i % tokens.majorEvery === 0 ? tokens.major : tokens.minor;
       ctx.beginPath();
       let px = 0;
@@ -260,12 +277,19 @@ export function attachWireGrid() {
       let px = 0;
       let py = 0;
       let first = true;
+      let justJumped = false;
       for (let x = 0; x <= width + SAMPLE; x += SAMPLE) {
+        if (railRight > railLeft && x > railLeft + 2 && x < railRight - 2) {
+          const jumpX = Math.floor((railRight - 2) / SAMPLE) * SAMPLE;
+          if (jumpX > x) x = jumpX;
+          justJumped = true;
+          continue;
+        }
         displacement(x, y, seconds, out);
         const dx = (x + out[0]) * dpr + nudge;
         const dy = (y + out[1]) * dpr + nudge;
         ctx.lineTo(dx, dy);
-        if (!first) {
+        if (!first && !justJumped) {
           const lit = lightAt(x, y);
           if (lit > 0.01) {
             recordSegment(px, py, dx, dy, Math.min(GLOW_BUCKETS - 1, Math.round(lit * (GLOW_BUCKETS - 1))));
@@ -274,6 +298,7 @@ export function attachWireGrid() {
         px = dx;
         py = dy;
         first = false;
+        justJumped = false;
       }
       ctx.stroke();
     }
@@ -297,10 +322,10 @@ export function attachWireGrid() {
         ctx.moveTo(segs[i * 4], segs[i * 4 + 1]);
         ctx.lineTo(segs[i * 4 + 2], segs[i * 4 + 3]);
       }
-      ctx.lineWidth = 5;
+      ctx.lineWidth = 5 * dpr;
       ctx.strokeStyle = `rgba(${tokens.glowRgb}, ${(alpha * 0.07).toFixed(3)})`;
       ctx.stroke();
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1.5 * dpr;
       ctx.strokeStyle = `rgba(${tokens.glowRgb}, ${(alpha * 0.55).toFixed(3)})`;
       ctx.stroke();
     }
@@ -358,6 +383,15 @@ export function attachWireGrid() {
 
   const onMove = (event) => {
     if (!interactive()) return;
+    if (railRight <= railLeft) updateRailBounds();
+    const occluded =
+      railRight > railLeft &&
+      event.clientX > railLeft + GRAVITY_RADIUS &&
+      event.clientX < railRight - GRAVITY_RADIUS;
+    if (occluded && ripples.length === 0) {
+      if (pointer.active) onLeave();
+      return;
+    }
     const now = performance.now();
     pointer.x = event.clientX;
     pointer.y = event.clientY;

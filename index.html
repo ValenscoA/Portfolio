@@ -6,6 +6,17 @@
 <meta name="color-scheme" content="light dark">
 <title>Valensco Aurelius — Computer Science Portfolio</title>
 <meta name="description" content="Portfolio of Valensco Aurelius, a Computer Science student at Sunway University building full-stack applications, AI tooling, and developer infrastructure.">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="canonical" href="https://valensco.me/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="valensco.me">
+<meta property="og:url" content="https://valensco.me/">
+<meta property="og:title" content="Valensco Aurelius — Computer Science Portfolio">
+<meta property="og:description" content="Portfolio of Valensco Aurelius, a Computer Science student at Sunway University building full-stack applications, AI tooling, and developer infrastructure.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Valensco Aurelius — Computer Science Portfolio">
+<meta name="twitter:description" content="Portfolio of Valensco Aurelius, a Computer Science student at Sunway University building full-stack applications, AI tooling, and developer infrastructure.">
 <!-- Default paint before JS/CSS arrive; light theme overrides immediately via
      data-theme set in the inline boot script below so reloads never flash. -->
 <style>html { background: #080808; } html[data-theme="light"] { background: #FAF7F0; }</style>
@@ -18,13 +29,15 @@
 
   var stored = null;
   try { stored = localStorage.getItem('va-theme'); } catch (e) {}
-  root.setAttribute('data-theme', stored === 'light' ? 'light' : 'dark');
+  var theme = (stored === 'light' || stored === 'dark')
+    ? stored
+    : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  root.setAttribute('data-theme', theme);
 
   // Rendering tier, resolved before the first paint so nothing flashes: the
-  // glass is worth its cost on a machine that can draw it, and is the first
-  // thing to go on one that cannot. `quality.js` refines this from measured
-  // frame time once the page is running; these opening heuristics only keep a
-  // weak device from paying for effects while that measurement accumulates.
+  // animated canvases and motion effects are worth their cost on a capable
+  // GPU, and are the first thing to step down on one that struggles.
+  // `quality.js` refines this from measured frame time once running.
   var tier = 'high';
   try {
     var override = new URLSearchParams(location.search).get('quality');

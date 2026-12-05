@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { profile } from '../data/portfolio.js';
 
 const USERNAME = 'ValenscoA';
@@ -18,42 +18,21 @@ function formatDateLabel(iso) {
   }
 }
 
-function buildFallbackDays() {
+function buildEmptyDays() {
   const totalDays = WEEKS * DAYS_PER_WEEK;
   const end = new Date();
   end.setUTCHours(0, 0, 0, 0);
-  // Align end to Saturday so columns represent Sunday..Saturday cleanly
   const padToSaturday = (6 - end.getUTCDay() + 7) % 7;
   const gridEnd = new Date(end.getTime() + padToSaturday * 864e5);
 
   const days = [];
   for (let i = totalDays - 1; i >= 0; i -= 1) {
     const d = new Date(gridEnd.getTime() - i * 864e5);
-    const iso = d.toISOString().slice(0, 10);
-    if (d > end) {
-      days.push({ date: iso, count: 0, level: 0 });
-      continue;
-    }
-    // Deterministic seeded wave pattern matching realistic coding bursts
-    const hash = Math.abs(Math.sin(i * 12.9898 + 78.233) * 43758.5453) % 1;
-    const recentBoost = i < 90 ? 0.16 : 0;
-    const score = hash + recentBoost;
-    let level = 0;
-    let count = 0;
-    if (score > 0.94) {
-      level = 4;
-      count = 8 + Math.floor(hash * 5);
-    } else if (score > 0.82) {
-      level = 3;
-      count = 5 + Math.floor(hash * 3);
-    } else if (score > 0.68) {
-      level = 2;
-      count = 2 + Math.floor(hash * 3);
-    } else if (score > 0.5) {
-      level = 1;
-      count = 1;
-    }
-    days.push({ date: iso, count, level });
+    days.push({
+      date: d.toISOString().slice(0, 10),
+      count: 0,
+      level: 0,
+    });
   }
   return days;
 }
@@ -83,10 +62,17 @@ function groupIntoWeeks(contributions) {
 
 export default function GitHubHeatmap() {
   const [payload, setPayload] = useState(() => readCachedContributions());
+  const [status, setStatus] = useState(() => (readCachedContributions() ? 'live' : 'loading'));
   const [hovered, setHovered] = useState(null);
+  const [activeCell, setActiveCell] = useState({ row: 0, col: 0 });
+  const cellRefs = useRef(new Map());
 
   useEffect(() => {
-    if (payload) return undefined;
+    if (payload) {
+      setStatus('live');
+      return undefined;
+    }
+
     const controller = new AbortController();
 
     fetch(`https://github-contributions-api.jogruber.de/v4/${USERNAME}?y=last`, {
@@ -101,24 +87,48 @@ export default function GitHubHeatmap() {
             live: true,
           };
           setPayload(normalized);
+          setStatus('live');
           try {
             sessionStorage.setItem(CACHE_KEY, JSON.stringify(normalized));
           } catch {
             /* storage may be unavailable */
           }
+        } else {
+          setStatus('unavailable');
         }
       })
-      .catch(() => {
-        /* use deterministic fallback when offline or rate-limited */
+      .catch((error) => {
+        if (error?.name !== 'AbortError') {
+          setStatus('unavailable');
+        }
       });
 
     return () => controller.abort();
   }, [payload]);
 
-  const fallback = useMemo(() => buildFallbackDays(), []);
-  const isLive = Boolean(payload?.live);
-  const days = payload?.contributions ?? fallback;
+  const emptyDays = useMemo(() => buildEmptyDays(), []);
+  const isLive = status === 'live' && Boolean(payload?.live);
+  const days = isLive ? payload.contributions : emptyDays;
   const weeks = useMemo(() => groupIntoWeeks(days), [days]);
+
+  const rows = useMemo(() => {
+    const matrix = Array.from({ length: DAYS_PER_WEEK }, () => []);
+    weeks.forEach((week, colIndex) => {
+      for (let rowIndex = 0; rowIndex < DAYS_PER_WEEK; rowIndex += 1) {
+        if (week[rowIndex]) {
+          matrix[rowIndex].push({ day: week[rowIndex], col: colIndex, row: rowIndex });
+        }
+      }
+    });
+    return matrix;
+  }, [weeks]);
+
+  useEffect(() => {
+    if (!isLive || weeks.length === 0) return;
+    const lastCol = weeks.length - 1;
+    const lastRow = Math.max(0, (weeks[lastCol]?.length ?? 1) - 1);
+    setActiveCell({ row: lastRow, col: lastCol });
+  }, [isLive, weeks]);
 
   const monthMarkers = useMemo(() => {
     const labels = [];
@@ -137,20 +147,64 @@ export default function GitHubHeatmap() {
     return labels;
   }, [weeks]);
 
+  const focusCell = useCallback((nextRow, nextCol) => {
+    const targetDay = weeks[nextCol]?.[nextRow];
+    if (!targetDay) return;
+    setActiveCell({ row: nextRow, col: nextCol });
+    setHovered(targetDay);
+    const el = cellRefs.current.get(`${nextRow}:${nextCol}`);
+    el?.focus();
+  }, [weeks]);
+
+  const handleCellKeyDown = useCallback((event, row, col) => {
+    if (!isLive) return;
+    const maxCol = weeks.length - 1;
+    let nextRow = row;
+    let nextCol = col;
+
+    switch (event.key) {
+      case 'ArrowRight':
+        nextCol = Math.min(maxCol, col + 1);
+        break;
+      case 'ArrowLeft':
+        nextCol = Math.max(0, col - 1);
+        break;
+      case 'ArrowDown':
+        nextRow = Math.min(DAYS_PER_WEEK - 1, row + 1);
+        break;
+      case 'ArrowUp':
+        nextRow = Math.max(0, row - 1);
+        break;
+      case 'Home':
+        nextCol = 0;
+        if (event.ctrlKey) nextRow = 0;
+        break;
+      case 'End':
+        nextCol = maxCol;
+        if (event.ctrlKey) nextRow = DAYS_PER_WEEK - 1;
+        break;
+      default:
+        return;
+    }
+
+    if (!weeks[nextCol]?.[nextRow]) return;
+    event.preventDefault();
+    focusCell(nextRow, nextCol);
+  }, [focusCell, isLive, weeks]);
+
   const totalCount = payload?.total ?? 0;
-  const summaryText = hovered
-    ? `${hovered.count} contribution${hovered.count === 1 ? '' : 's'} on ${formatDateLabel(hovered.date)}`
-    : isLive
-      ? `${totalCount.toLocaleString()} contributions in the last year`
-      : `Recent activity · @${USERNAME}`;
+  const summaryText = !isLive
+    ? status === 'loading'
+      ? 'Loading GitHub activity...'
+      : `Live GitHub activity unavailable · @${USERNAME}`
+    : hovered
+      ? `${hovered.count} contribution${hovered.count === 1 ? '' : 's'} on ${formatDateLabel(hovered.date)}`
+      : `${totalCount.toLocaleString()} contributions in the last year`;
 
   return (
     <div className="rail-band heatmap-band">
       <div className="heatmap-head">
-        <div>
-          <p className="eyebrow">Activity</p>
-          <h2 className="card-title" style={{ marginTop: 4 }}>GitHub contributions</h2>
-        </div>
+        <h2 className="card-title" id="activity-heading">GitHub contributions</h2>
         <a
           className="link-quiet"
           href={profile.github}
@@ -173,30 +227,60 @@ export default function GitHubHeatmap() {
               </span>
             ))}
           </div>
-          <div
-            className="heatmap-grid"
-            role="grid"
-            aria-label={`GitHub contribution graph for ${USERNAME}`}
-            onMouseLeave={() => setHovered(null)}
-          >
-            {weeks.map((week, wIdx) => (
-              <div className="heatmap-col" role="row" key={week[0]?.date ?? wIdx}>
-                {week.map((day) => (
-                  <button
-                    key={day.date}
-                    type="button"
-                    role="gridcell"
-                    className="heatmap-cell"
-                    data-level={day.level ?? 0}
-                    aria-label={`${day.count} contribution${day.count === 1 ? '' : 's'} on ${formatDateLabel(day.date)}`}
-                    onMouseEnter={() => setHovered(day)}
-                    onFocus={() => setHovered(day)}
-                    onBlur={() => setHovered(null)}
-                  />
-                ))}
-              </div>
-            ))}
-          </div>
+
+          {isLive ? (
+            <div
+              className="heatmap-grid"
+              role="grid"
+              aria-labelledby="activity-heading"
+              onMouseLeave={() => setHovered(null)}
+            >
+              {rows.map((rowCells, rowIdx) => (
+                <div className="heatmap-row" role="row" key={rowIdx}>
+                  {rowCells.map(({ day, col, row }) => {
+                    const isCurrent = activeCell.row === row && activeCell.col === col;
+                    return (
+                      <button
+                        key={day.date}
+                        ref={(node) => {
+                          const key = `${row}:${col}`;
+                          if (node) cellRefs.current.set(key, node);
+                          else cellRefs.current.delete(key);
+                        }}
+                        type="button"
+                        role="gridcell"
+                        tabIndex={isCurrent ? 0 : -1}
+                        className="heatmap-cell"
+                        data-level={day.level ?? 0}
+                        aria-label={`${day.count} contribution${day.count === 1 ? '' : 's'} on ${formatDateLabel(day.date)}`}
+                        onMouseEnter={() => setHovered(day)}
+                        onFocus={() => {
+                          setActiveCell({ row, col });
+                          setHovered(day);
+                        }}
+                        onBlur={() => setHovered(null)}
+                        onKeyDown={(event) => handleCellKeyDown(event, row, col)}
+                      />
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="heatmap-grid heatmap-grid--placeholder" aria-hidden="true">
+              {rows.map((rowCells, rowIdx) => (
+                <div className="heatmap-row" key={rowIdx}>
+                  {rowCells.map(({ day }) => (
+                    <span
+                      key={day.date}
+                      className="heatmap-cell"
+                      data-level="0"
+                    />
+                  ))}
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 

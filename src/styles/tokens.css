@@ -4,11 +4,11 @@
   --font-ui: "Space Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, "Courier New", monospace;
   --font-name: var(--font-display);
+  --header-offset: 64px;
 
   /* Warm cream light palette + cobalt mosaic accent token */
   --canvas: #FAF7F0;
   --surface: #FFFCF6;
-  --surface-alt: #F4F0E6;
   --surface-hover: #EFEADC;
   --surface-2: #E9E2D3;
   --ink: #14110B;
@@ -30,9 +30,6 @@
   --accent: #14110B;
   --accent-ink: #FAF7F0;
   --accent-soft: #E9E2D3;
-  --accent-fill: #14110B;
-  --accent-fill-ink: #FAF7F0;
-  --accent-fill-hover: #2E2820;
 
   /* 5-level electric cobalt GitHub contribution heatmap */
   --heat-0: #EAE3D4;
@@ -41,15 +38,10 @@
   --heat-3: #1A63FF;
   --heat-4: #0039BF;
 
-  --card-shadow:
-    0 1px 2px rgba(60, 45, 20, 0.05),
-    0 10px 24px -18px rgba(60, 45, 20, 0.16);
-  --card-shadow-hover:
-    0 2px 6px rgba(60, 45, 20, 0.07),
-    0 16px 32px -18px rgba(60, 45, 20, 0.24);
-
-  /* Label for tiles that stay dark in BOTH themes (macOS mock, code previews). */
-  --tile-label: #FFFFFF;
+  /* Overlays and shadows */
+  --scrim: rgba(0, 0, 0, 0.42);
+  --panel-shadow: 0 28px 64px -20px rgba(0, 0, 0, 0.28);
+  --dock-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.22);
 
   /* Solid matte primary button */
   --btn-bg: #14110B;
@@ -63,60 +55,34 @@
   --btn-quiet-edge: var(--line-strong);
   --btn-quiet-hover: var(--surface-2);
 
-  /* Cover wireframe */
-  --id-media-bg: #F0EADC;
-  --id-media-filter: brightness(.55) contrast(2.2) brightness(1.62);
-  --id-tag-fg: rgba(20, 17, 11, .76);
-  --id-tag-shadow: 0 1px 5px rgba(255, 255, 255, .95), 0 0 2px rgba(255, 255, 255, .9);
+  /* Hardware rocker theme switch */
+  --switch-track: var(--surface-2);
+  --switch-track-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.14);
+  --switch-thumb-top: #FFFDF8;
+  --switch-thumb-bottom: #EDE6D7;
+  --switch-thumb-edge: rgba(60, 45, 20, 0.18);
+  --switch-thumb-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --switch-grip: rgba(0, 0, 0, 0.28);
+  --switch-led: #F59E0B;
+  --switch-led-glow: rgba(245, 158, 11, 0.75);
 
-  /* Monochrome glitch shadows */
-  --glitch-a: rgba(20, 17, 11, 0.35);
-  --glitch-b: rgba(108, 99, 83, 0.45);
-
-  --code-fg: #E0E0E0;
-  --code-kw: #FFFFFF;
-  --code-fn: #B4B4B4;
-  --code-pill-bg: #222222;
-  --code-pill-fg: #CCCCCC;
-  --code-rule: #2A2A2A;
-
-  --mint-ink: #14110B;
-  --mint-grid: rgba(20, 17, 11, 0.09);
-
+  /* Dark tile backing for contain-fit preview screenshots */
   --ink-tile: #0D0D0D;
-  --ink-tile-line: #1F1F1F;
-  --ink-tile-fg: #E6E6E6;
-  --ink-tile-muted: #9A9A9A;
-  --code-accent: #D4D4D4;
-
-  --contact-bg: #0D0D0D;
-  --contact-fg: #FFFFFF;
-  --contact-muted: rgba(255, 255, 255, .74);
-
-  /* Inverse button inside the dark contact band */
-  --contact-btn-bg: #FAFAFA;
-  --contact-btn-bg-hover: #FFFFFF;
-  --contact-btn-edge: rgba(255, 255, 255, 0.16);
-  --contact-btn-label: #0A0A0A;
-  --contact-btn-drop: rgba(0, 0, 0, 0.42);
-  --contact-btn-drop-hover: rgba(0, 0, 0, 0.54);
 
   /* Semantic availability indicator */
   --ok: #15803D;
   --ok-ring: rgba(21, 128, 61, 0.16);
-  --shadow: 0 18px 40px -30px rgba(60, 45, 20, 0.5);
 }
 
 [data-theme="dark"] {
   /* Pure neutral obsidian black/gray palette + cobalt mosaic/halftone token */
   --canvas: #080808;
   --surface: #111111;
-  --surface-alt: #131313;
   --surface-hover: #171717;
   --surface-2: #1A1A1A;
   --ink: #FAFAFA;
   --muted: #A1A1A1;
-  --subtle: #737373;
+  --subtle: #8E8E8E;
   --line: #222222;
   --line-strong: #363636;
   --hatch-line: rgba(255, 255, 255, 0.055);
@@ -129,9 +95,6 @@
   --accent: #FAFAFA;
   --accent-ink: #080808;
   --accent-soft: #222222;
-  --accent-fill: #FAFAFA;
-  --accent-fill-ink: #080808;
-  --accent-fill-hover: #E5E5E5;
 
   /* 5-level cobalt mosaic GitHub contribution heatmap */
   --heat-0: #161616;
@@ -140,32 +103,12 @@
   --heat-3: #004BE0;
   --heat-4: #2E7BFF;
 
-  --card-shadow: 0 16px 36px -26px rgba(0, 0, 0, 0.82);
-  --card-shadow-hover: 0 22px 46px -24px rgba(0, 0, 0, 0.92);
-
-  --mint-ink: #FAFAFA;
-  --mint-grid: rgba(255, 255, 255, 0.08);
-
-  --ink-tile: #0D0D0D;
-  --ink-tile-line: #1F1F1F;
-  --ink-tile-fg: #E6E6E6;
-  --ink-tile-muted: #9A9A9A;
-  --code-accent: #D4D4D4;
-
-  --contact-bg: #FAFAFA;
-  --contact-fg: #0A0A0A;
-  --contact-muted: rgba(10, 10, 10, .68);
-
-  --contact-btn-bg: #0A0A0A;
-  --contact-btn-bg-hover: #262626;
-  --contact-btn-edge: rgba(0, 0, 0, 0.14);
-  --contact-btn-label: #FFFFFF;
-  --contact-btn-drop: rgba(0, 0, 0, 0.24);
-  --contact-btn-drop-hover: rgba(0, 0, 0, 0.34);
+  --scrim: rgba(0, 0, 0, 0.64);
+  --panel-shadow: 0 28px 68px -20px rgba(0, 0, 0, 0.72);
+  --dock-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.55);
 
   --ok: #4ADE80;
   --ok-ring: rgba(74, 222, 128, 0.18);
-  --shadow: 0 20px 44px -30px rgba(0, 0, 0, 0.9);
 
   --btn-bg: #FAFAFA;
   --btn-bg-hover: #FFFFFF;
@@ -177,11 +120,15 @@
   --btn-quiet-edge: var(--line-strong);
   --btn-quiet-hover: var(--surface-2);
 
-  --id-media-bg: #0A0A0A;
-  --id-media-filter: contrast(1.1) brightness(1.12);
-  --id-tag-fg: rgba(250, 250, 250, .78);
-  --id-tag-shadow: 0 1px 6px rgba(0, 0, 0, .9), 0 0 2px rgba(0, 0, 0, .8);
+  --switch-track: #141417;
+  --switch-track-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.65);
+  --switch-thumb-top: #323238;
+  --switch-thumb-bottom: #232328;
+  --switch-thumb-edge: rgba(255, 255, 255, 0.14);
+  --switch-thumb-shadow: 0 2px 4px rgba(0, 0, 0, 0.55);
+  --switch-grip: rgba(255, 255, 255, 0.28);
+  --switch-led: #F8FAFC;
+  --switch-led-glow: rgba(248, 250, 252, 0.85);
 
-  --glitch-a: rgba(255, 255, 255, 0.65);
-  --glitch-b: rgba(161, 161, 161, 0.75);
+  --ink-tile: #0D0D0D;
 }

@@ -1,5 +1,75 @@
 import { Children, Fragment, useEffect, useState } from 'react';
 
+const heldKeys = new Set();
+const subscribers = new Set();
+let listening = false;
+
+function notifySubscribers() {
+  for (const notify of subscribers) notify();
+}
+
+function onKeyDown(event) {
+  if (!event.key) return;
+  const key = event.key.toLowerCase();
+  if (heldKeys.has(key)) return;
+  heldKeys.add(key);
+  notifySubscribers();
+}
+
+function onKeyUp(event) {
+  if (!event.key) return;
+  const key = event.key.toLowerCase();
+  if (!heldKeys.delete(key)) return;
+  notifySubscribers();
+}
+
+function onClear() {
+  if (heldKeys.size === 0) return;
+  heldKeys.clear();
+  notifySubscribers();
+}
+
+function onVisibilityChange() {
+  if (document.hidden) onClear();
+}
+
+function attachGlobalListeners() {
+  if (listening || typeof window === 'undefined') return;
+  listening = true;
+  window.addEventListener('keydown', onKeyDown);
+  window.addEventListener('keyup', onKeyUp);
+  window.addEventListener('blur', onClear);
+  document.addEventListener('visibilitychange', onVisibilityChange);
+}
+
+function detachGlobalListeners() {
+  if (!listening || typeof window === 'undefined') return;
+  listening = false;
+  window.removeEventListener('keydown', onKeyDown);
+  window.removeEventListener('keyup', onKeyUp);
+  window.removeEventListener('blur', onClear);
+  document.removeEventListener('visibilitychange', onVisibilityChange);
+}
+
+function subscribeKeyState(targets, onChange) {
+  const check = () => {
+    const isPressed = targets.some((key) => heldKeys.has(key));
+    onChange(isPressed);
+  };
+
+  subscribers.add(check);
+  if (subscribers.size === 1) attachGlobalListeners();
+  check();
+
+  return () => {
+    subscribers.delete(check);
+    if (subscribers.size === 0) {
+      heldKeys.clear();
+      detachGlobalListeners();
+    }
+  };
+}
+
 /**
  * Raised tactile keycap (ported from VantaUI Core Kbd).
  * Depresses smoothly when `listenKey` is held anywhere on the page or when `pressed` is true.
@@ -26,30 +96,7 @@ export function Kbd({
     }
 
     const targets = listenSignature.split('\0');
-    const matches = (event) => targets.includes(event.key.toLowerCase());
-
-    const handleDown = (event) => {
-      if (matches(event)) setHeld(true);
-    };
-    const handleUp = (event) => {
-      if (matches(event)) setHeld(false);
-    };
-    const release = () => setHeld(false);
-    const handleVisibility = () => {
-      if (document.hidden) setHeld(false);
-    };
-
-    window.addEventListener('keydown', handleDown);
-    window.addEventListener('keyup', handleUp);
-    window.addEventListener('blur', release);
-    document.addEventListener('visibilitychange', handleVisibility);
-
-    return () => {
-      window.removeEventListener('keydown', handleDown);
-      window.removeEventListener('keyup', handleUp);
-      window.removeEventListener('blur', release);
-      document.removeEventListener('visibilitychange', handleVisibility);
-    };
+    return subscribeKeyState(targets, setHeld);
   }, [listenSignature, pressedProp]);
 
   const pressed = pressedProp ?? held;

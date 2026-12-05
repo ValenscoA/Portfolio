@@ -519,7 +519,6 @@ export function FloatingDock({ onOpenCommandPalette, onCopyEmail, hidden = false
 export default function Footer({
   theme,
   onOpenCommandPalette,
-  onCopyEmail,
   onSelectBoard,
 }) {
   const jump = (id) => (event) => {

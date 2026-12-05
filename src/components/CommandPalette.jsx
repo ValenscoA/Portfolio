@@ -17,6 +17,12 @@ export default function CommandPalette({
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef(null);
+  const escBtnRef = useRef(null);
+  const panelRef = useRef(null);
+  const optionRefs = useRef(new Map());
+  const previousFocusRef = useRef(null);
+  const skipRestoreRef = useRef(false);
+  const wasOpenRef = useRef(false);
   const { calm } = useMotionPrefs();
 
   const items = useMemo(() => {
@@ -26,6 +32,7 @@ export default function CommandPalette({
       label: item.label,
       meta: 'Jump',
       keywords: `section board ${item.label}`,
+      restoreFocus: false,
       run: () => onSelectBoard(item.id),
     }));
 
@@ -35,6 +42,7 @@ export default function CommandPalette({
       label: project.title,
       meta: project.badge ?? project.year,
       keywords: `${project.title} ${project.stack.join(' ')} ${project.description}`,
+      restoreFocus: false,
       run: () => onOpenCase(project.id),
     }));
 
@@ -45,6 +53,7 @@ export default function CommandPalette({
         label: theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme',
         meta: theme === 'dark' ? 'Light' : 'Dark',
         keywords: 'theme mode dark light toggle appearance',
+        restoreFocus: true,
         run: onToggleTheme,
       },
       {
@@ -53,6 +62,7 @@ export default function CommandPalette({
         label: `Copy email (${profile.email})`,
         meta: 'Copy',
         keywords: `email mail contact copy ${profile.email}`,
+        restoreFocus: true,
         run: onCopyEmail,
       },
       {
@@ -61,6 +71,7 @@ export default function CommandPalette({
         label: 'Open GitHub (@ValenscoA)',
         meta: 'External ↗',
         keywords: 'github profile code repositories',
+        restoreFocus: true,
         run: () => window.open(profile.github, '_blank', 'noopener,noreferrer'),
       },
       {
@@ -69,6 +80,7 @@ export default function CommandPalette({
         label: 'Open LinkedIn',
         meta: 'External ↗',
         keywords: 'linkedin social profile',
+        restoreFocus: true,
         run: () => window.open(profile.linkedin, '_blank', 'noopener,noreferrer'),
       },
       {
@@ -77,6 +89,7 @@ export default function CommandPalette({
         label: 'Open X (@valvalrel)',
         meta: 'External ↗',
         keywords: 'x twitter social profile',
+        restoreFocus: true,
         run: () => window.open(profile.x, '_blank', 'noopener,noreferrer'),
       },
       {
@@ -85,6 +98,7 @@ export default function CommandPalette({
         label: 'Open Resume',
         meta: 'External ↗',
         keywords: 'resume cv pdf',
+        restoreFocus: true,
         run: () => window.open(profile.resume, '_blank', 'noopener,noreferrer'),
       },
     ];
@@ -118,27 +132,58 @@ export default function CommandPalette({
     return groups;
   }, [filtered]);
 
+  const clampedActiveIndex =
+    filtered.length > 0 ? Math.min(activeIndex, filtered.length - 1) : -1;
+  const activeItem = clampedActiveIndex >= 0 ? filtered[clampedActiveIndex] : null;
+
   useEffect(() => {
-    if (!open) return undefined;
-    setQuery('');
-    setActiveIndex(0);
+    if (open) {
+      wasOpenRef.current = true;
+      skipRestoreRef.current = false;
+      previousFocusRef.current =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
 
-    const prevOverflow = document.documentElement.style.overflow;
-    document.documentElement.style.overflow = 'hidden';
+      setQuery('');
+      setActiveIndex(0);
 
-    const focusTimer = setTimeout(() => {
-      inputRef.current?.focus();
-    }, 10);
+      const prevOverflow = document.documentElement.style.overflow;
+      document.documentElement.style.overflow = 'hidden';
 
-    return () => {
-      clearTimeout(focusTimer);
-      document.documentElement.style.overflow = prevOverflow;
-    };
+      const focusTimer = setTimeout(() => {
+        inputRef.current?.focus();
+      }, 10);
+
+      return () => {
+        clearTimeout(focusTimer);
+        document.documentElement.style.overflow = prevOverflow;
+      };
+    }
+
+    if (wasOpenRef.current) {
+      wasOpenRef.current = false;
+      const shouldRestore = !skipRestoreRef.current;
+      skipRestoreRef.current = false;
+      const target = previousFocusRef.current;
+      previousFocusRef.current = null;
+      if (shouldRestore && target && target.isConnected) {
+        requestAnimationFrame(() => {
+          target.focus({ preventScroll: true });
+        });
+      }
+    }
+
+    return undefined;
   }, [open]);
 
   useEffect(() => {
     setActiveIndex(0);
   }, [query]);
+
+  useEffect(() => {
+    if (!open || !activeItem) return;
+    const el = optionRefs.current.get(activeItem.id);
+    el?.scrollIntoView({ block: 'nearest' });
+  }, [activeItem, open]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -149,23 +194,39 @@ export default function CommandPalette({
         onClose();
         return;
       }
+
+      if (event.key === 'Tab') {
+        const focusables = [inputRef.current, escBtnRef.current].filter(Boolean);
+        if (focusables.length === 0) return;
+        event.preventDefault();
+        const currentIdx = focusables.indexOf(document.activeElement);
+        if (event.shiftKey) {
+          const prev = currentIdx <= 0 ? focusables[focusables.length - 1] : focusables[currentIdx - 1];
+          prev.focus();
+        } else {
+          const next = currentIdx === -1 || currentIdx >= focusables.length - 1 ? focusables[0] : focusables[currentIdx + 1];
+          next.focus();
+        }
+        return;
+      }
+
       if (event.key === 'ArrowDown') {
         event.preventDefault();
         setActiveIndex((cur) => (filtered.length ? (cur + 1) % filtered.length : 0));
       } else if (event.key === 'ArrowUp') {
         event.preventDefault();
         setActiveIndex((cur) => (filtered.length ? (cur - 1 + filtered.length) % filtered.length : 0));
-      } else if (event.key === 'Enter' && filtered[activeIndex]) {
+      } else if (event.key === 'Enter' && activeItem) {
         event.preventDefault();
-        const chosen = filtered[activeIndex];
+        skipRestoreRef.current = activeItem.restoreFocus === false;
         onClose();
-        chosen.run();
+        activeItem.run();
       }
     };
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeIndex, filtered, onClose, open]);
+  }, [activeItem, filtered.length, onClose, open]);
 
   return (
     <AnimatePresence>
@@ -185,6 +246,7 @@ export default function CommandPalette({
           }}
         >
           <m.div
+            ref={panelRef}
             className="cmd-panel-shell"
             initial={calm ? { opacity: 0 } : { opacity: 0, y: 44, scale: 0.92 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -202,12 +264,18 @@ export default function CommandPalette({
                   ref={inputRef}
                   className="cmd-input"
                   type="text"
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-expanded="true"
+                  aria-controls="cmd-listbox"
+                  aria-activedescendant={activeItem ? `cmd-opt-${activeItem.id}` : undefined}
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder="Jump to section, case study, or action..."
                   aria-label="Search commands"
                 />
                 <button
+                  ref={escBtnRef}
                   type="button"
                   className="cmd-esc-btn"
                   onClick={onClose}
@@ -216,35 +284,45 @@ export default function CommandPalette({
                   <Kbd size="sm" listenKey="Escape">ESC</Kbd>
                 </button>
               </div>
-              <div className="cmd-list" role="listbox" aria-label="Commands">
+              <div id="cmd-listbox" className="cmd-list" role="listbox" aria-label="Commands">
                 {grouped.length === 0 ? (
                   <p className="cmd-empty">No matching commands.</p>
                 ) : (
-                  grouped.map((group) => (
-                    <div key={group.name}>
-                      <div className="cmd-group-label">{group.name}</div>
-                      {group.entries.map(({ item, flatIndex }) => {
-                        const isActive = flatIndex === activeIndex;
-                        return (
-                          <button
-                            key={item.id}
-                            type="button"
-                            role="option"
-                            aria-selected={isActive}
-                            className={`cmd-item${isActive ? ' is-active' : ''}`}
-                            onMouseEnter={() => setActiveIndex(flatIndex)}
-                            onClick={() => {
-                              onClose();
-                              item.run();
-                            }}
-                          >
-                            <span>{item.label}</span>
-                            <span className="cmd-item-meta">{item.meta}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  ))
+                  grouped.map((group) => {
+                    const groupId = `cmd-group-${group.name.toLowerCase().replace(/\s+/g, '-')}`;
+                    return (
+                      <div key={group.name} role="group" aria-labelledby={groupId}>
+                        <div id={groupId} className="cmd-group-label">{group.name}</div>
+                        {group.entries.map(({ item, flatIndex }) => {
+                          const isActive = flatIndex === clampedActiveIndex;
+                          return (
+                            <button
+                              key={item.id}
+                              id={`cmd-opt-${item.id}`}
+                              ref={(node) => {
+                                if (node) optionRefs.current.set(item.id, node);
+                                else optionRefs.current.delete(item.id);
+                              }}
+                              type="button"
+                              role="option"
+                              aria-selected={isActive}
+                              tabIndex={-1}
+                              className={`cmd-item${isActive ? ' is-active' : ''}`}
+                              onMouseEnter={() => setActiveIndex(flatIndex)}
+                              onClick={() => {
+                                skipRestoreRef.current = item.restoreFocus === false;
+                                onClose();
+                                item.run();
+                              }}
+                            >
+                              <span>{item.label}</span>
+                              <span className="cmd-item-meta">{item.meta}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    );
+                  })
                 )}
               </div>
               <div className="cmd-footer">

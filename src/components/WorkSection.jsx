@@ -18,10 +18,7 @@ export default function WorkSection({ onOpenCase }) {
   return (
     <>
       <div className="section-head rail-band--head">
-        <div>
-          <p className="eyebrow">Work</p>
-          <h2 className="section-title">Selected systems</h2>
-        </div>
+        <h2 className="section-title" id="work-heading">Selected systems</h2>
         <div className="work-filters" role="group" aria-label="Filter projects by category">
           {projectCategories.map((cat) => {
             const active = category === cat.id;
