@@ -29,13 +29,15 @@
 
 @media (max-width: 640px) {
   :root {
-    --header-offset: 144px;
+    --header-offset: 86px;
   }
 
-  .header-inner { gap: 6px 12px; }
-  .header-tools { flex-basis: 100%; flex-wrap: wrap; justify-content: space-between; }
-  .nav { order: 2; width: 100%; }
-  .icon-btn, .theme-switch { order: 1; }
+  /* Brand and theme switch share the top line; sections own the second.
+     .header-tools dissolves so its two children join the header's flex line. */
+  .header-inner { gap: 0 12px; padding-block: 6px; }
+  .header-tools { display: contents; }
+  .nav { order: 2; width: calc(100% + 20px); margin-inline: -10px; }
+  .theme-switch { order: 1; }
   .nav a { padding: 8px 10px; font-size: 13.5px; }
   .nav-pill { left: 10px; right: 10px; }
 
@@ -76,6 +78,14 @@
     display: block;
   }
   .skill-label { margin-bottom: 6px; }
+}
+
+@media (max-width: 640px) and (pointer: coarse) {
+  /* Coarse pointers raise the brand and section rows to 44px, so the stacked
+     header grows to ~100px; anchor jumps must clear it. */
+  :root {
+    --header-offset: 102px;
+  }
 }
 
 @media (max-width: 480px) {
