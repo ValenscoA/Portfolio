@@ -13,7 +13,7 @@ export const profile = {
   initials: 'VA',
   eyebrow: 'Portfolio · Malaysia',
   availability: 'Open to internships',
-  lead: 'Computer Science student at Sunway University. I build full-stack applications and AI tooling.',
+  lead: '3rd year Computer Science student at Sunway University. I build full-stack applications and AI tooling.',
   heroRoles: [
     'Full-stack applications',
     'Local-first AI tooling',
@@ -23,6 +23,7 @@ export const profile = {
   email: 'hello@valensco.me',
   github: 'https://github.com/ValenscoA',
   linkedin: 'https://www.linkedin.com/in/valenscoa/',
+  x: 'https://x.com/valvalrel',
   resume: 'https://valensco.me/resume',
   site: 'https://valensco.me',
   locationShort: 'MY · UTC+8',
@@ -33,10 +34,11 @@ export const profile = {
     { label: 'University', value: 'Sunway University' },
     { label: 'Studying', value: 'Computer Science' },
     { label: 'GitHub', value: '@ValenscoA' },
+    { label: 'Focus', value: 'Full-stack & AI' },
   ],
   contactTitle: "Let's build something together.",
   contactNote:
-    "I'm open to internship opportunities, collaborations, and projects where the interface has to earn its place.",
+    "I'm open to internship opportunities, collaboration and projects.",
 };
 
 export const navItems = [
@@ -87,6 +89,26 @@ export const skillGroups = [
     items: ['Docker', 'Git', 'Linux', 'Arduino', 'Raspberry Pi'],
   },
 ];
+
+export const SKILL_ALIASES = {
+  React: ['React', 'React 19'],
+  'Vue 3': ['Vue 3'],
+  'Node.js': ['Node.js'],
+  JavaScript: ['JavaScript'],
+  Swift: ['Swift'],
+  SwiftUI: ['SwiftUI'],
+  Rust: ['Rust'],
+  Tauri: ['Tauri 2'],
+  SQLite: ['SQLite'],
+  Express: ['Express 5'],
+  Docker: ['Docker'],
+};
+
+export function matchesProjectSkill(project, skill) {
+  if (!skill) return true;
+  const names = SKILL_ALIASES[skill] ?? [skill];
+  return project.stack.some((tech) => names.includes(tech));
+}
 
 export const projectCategories = [
   { id: 'all', label: 'All' },

@@ -1,18 +1,8 @@
 import { experience } from '../data/portfolio.js';
-import CardLight from './CardLight.jsx';
-import { useBlurFade } from './ui/useBlurFade.js';
 
 export default function ExperienceCard() {
-  const reveal = useBlurFade();
-
   return (
-    <article
-      className={`card c-exp ${reveal.className}`.trim()}
-      ref={reveal.ref}
-      style={reveal.style}
-      onAnimationEnd={reveal.onAnimationEnd}
-    >
-      <CardLight />
+    <div className="rail-band c-exp">
       <div>
         <p className="eyebrow">Track record</p>
         <h2 className="card-title" style={{ marginTop: 6 }}>Studying and shipping</h2>
@@ -31,6 +21,6 @@ export default function ExperienceCard() {
           </li>
         ))}
       </ol>
-    </article>
+    </div>
   );
 }

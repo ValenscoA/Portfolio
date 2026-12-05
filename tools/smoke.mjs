@@ -99,17 +99,17 @@ const boot = await cdp.evaluate(`
   ({
     quality: document.documentElement.dataset.quality,
     theme: document.documentElement.dataset.theme,
-    cards: document.querySelectorAll('.card').length,
+    rail: !!document.querySelector('.rail'),
+    heatmap: document.querySelectorAll('.heatmap-cell').length,
     lights: document.querySelectorAll('.card-light').length,
     ring: !!document.querySelector('.cursor-ring'),
-    customCursor: document.documentElement.classList.contains('has-custom-cursor'),
-    particles: !!document.querySelector('.particles'),
   })
 `);
 check('boots with a tier', ['high', 'medium', 'low'].includes(boot.quality), boot.quality);
-check('one light per pane', boot.lights === boot.cards - 1, `${boot.lights} lights / ${boot.cards} cards`);
-check('pointer ring on high tier', boot.ring && boot.customCursor, JSON.stringify(boot));
-check('particle field present', boot.particles);
+check('rail container present', boot.rail);
+check('heatmap cells rendered', boot.heatmap >= 300, String(boot.heatmap));
+check('no glass specular lights', boot.lights === 0, `${boot.lights} lights`);
+check('uses native system cursor', !boot.ring, String(boot.ring));
 
 // Skip link first, on a freshly loaded page: Chromium keeps the sequential
 // focus starting point at the last clicked element, so this has to run before
@@ -124,17 +124,17 @@ const skipFocused = await cdp.evaluate(`
 check('skip link takes focus', skipFocused.cls === 'skip', JSON.stringify(skipFocused));
 check('skip link becomes visible', skipFocused.top >= 0 && skipFocused.top < 80, String(skipFocused.top));
 
-// Board reorder: the nav moves a section to the front and marks it current.
+// Nav scroll: clicking a tab marks it current and scrolls to its section.
 await cdp.click('.nav a[data-tab="contact"]');
+await sleep(750);
 const afterNav = await cdp.evaluate(`
   (() => {
-    const boards = [...document.querySelectorAll('main > .board')].map((el) => el.id);
     const current = document.querySelector('.nav a[aria-current="true"]');
-    return { first: boards[0], current: current?.dataset.tab ?? null, scrollY: Math.round(window.scrollY) };
+    return { current: current?.dataset.tab ?? null, scrollY: Math.round(window.scrollY) };
   })()
 `);
-check('nav reorders the board', afterNav.first === 'contact', JSON.stringify(afterNav));
-check('nav marks the active board', afterNav.current === 'contact', String(afterNav.current));
+check('nav marks the active section', afterNav.current === 'contact', JSON.stringify(afterNav));
+check('nav scrolls down to section', afterNav.scrollY > 200, String(afterNav.scrollY));
 
 // Case dialog opens from a project card and closes on Escape.
 await cdp.evaluate(`document.querySelector('#work').scrollIntoView({ behavior: 'instant', block: 'start' })`);
@@ -190,35 +190,23 @@ for (let attempt = 0; attempt < 10; attempt += 1) {
 }
 check('copy email gives feedback', toast.on && toast.text.length > 0, toast.text);
 
-// Tier overrides: low must drop the blur and the field, high must keep them.
+// Tier overrides: no tier uses glass blur or custom cursor ring.
 for (const tier of ['medium', 'low', 'high']) {
   await cdp.send('Page.navigate', { url: `${target}?quality=${tier}` });
   await sleep(1200);
   const state = await cdp.evaluate(`
     (() => {
-      const card = document.querySelector('.card');
-      const style = getComputedStyle(card);
+      const cell = document.querySelector('.c-project');
+      const style = getComputedStyle(cell);
       return {
         tier: document.documentElement.dataset.quality,
         backdrop: style.backdropFilter || style.webkitBackdropFilter,
-        particles: getComputedStyle(document.querySelector('.particles')).display,
         ring: document.querySelector('.cursor-ring') ? 'present' : 'absent',
-        light: getComputedStyle(document.querySelector('.card-light')).display,
       };
     })()
   `);
-  if (tier === 'low') {
-    check('low tier drops the blur', state.backdrop === 'none', state.backdrop);
-    check('low tier hides the field', state.particles === 'none', state.particles);
-    check('low tier keeps the native pointer', state.ring === 'absent', state.ring);
-  }
-  if (tier === 'high') {
-    check('high tier keeps the blur', /blur/.test(state.backdrop), state.backdrop);
-    check('high tier keeps the field', state.particles !== 'none', state.particles);
-  }
-  if (tier === 'medium') {
-    check('medium tier blurs less', /blur\(16px\)/.test(state.backdrop), state.backdrop);
-  }
+  check(`${tier} tier has no backdrop blur`, state.backdrop === 'none', state.backdrop);
+  check(`${tier} tier keeps native pointer`, state.ring === 'absent', state.ring);
 }
 
 check('no console errors', cdp.consoleErrors.length === 0, cdp.consoleErrors.join(' | '));

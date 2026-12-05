@@ -1,10 +1,4 @@
 import { ArrowIcon } from './Icons.jsx';
-import CardLight from './CardLight.jsx';
-import BorderBeam from './ui/BorderBeam.jsx';
-import GitHubStarButton from './ui/GitHubStarButton.jsx';
-import GlitchText from './ui/GlitchText.jsx';
-import TiltSurface from './ui/TiltSurface.jsx';
-import { useBlurFade } from './ui/useBlurFade.js';
 
 const chartHeights = [38, 62, 50, 84, 58, 100, 70];
 const chartOn = [1, 3, 5];
@@ -79,32 +73,54 @@ function KovePreview() {
 
 function RelayPreview() {
   return (
-    <div className="preview preview--short" aria-hidden="true">
+    <div className="preview" aria-hidden="true">
       <div className="mk-head">
         <span>Relay &middot; compare</span>
-        <span className="mk-pill">Local-first</span>
+        <span className="mk-pill">Rust SSE</span>
+      </div>
+      <div className="mk-prompt">
+        <span className="mk-prompt-tag">Prompt</span>
+        <span>Explain SQLite WAL mode</span>
       </div>
       <div className="mk-relay">
-        {[
-          ['model-a', '48 tok/s'],
-          ['model-b', '36 tok/s'],
-        ].map(([model, speed], index) => (
-          <div className="mk-relay-col" key={model}>
-            <div className="mk-relay-top">
-              <span className="mk-dot mk-dot--pulse" />
-              <span>{model}</span>
-              <span className="mk-state is-live">{speed}</span>
-            </div>
-            <div className="mk-text">
-              <i style={{ '--w': '92%' }} />
-              <i style={{ '--w': '74%' }} />
-              <span className="mk-stream-line">
-                <i style={{ '--w': index === 0 ? '84%' : '62%' }} />
-                <span className="mk-caret" />
-              </span>
-            </div>
+        <div className="mk-relay-col">
+          <div className="mk-relay-top">
+            <span className="mk-dot mk-dot--pulse" />
+            <span>gpt-4.1</span>
+            <span className="mk-state is-live">48 tok/s</span>
           </div>
-        ))}
+          <div className="mk-relay-text">
+            <span>Readers never block writers;</span>
+            <span>writes append to -wal first</span>
+            <span className="mk-stream-line">
+              <span>before checkpoint sync.</span>
+              <span className="mk-caret" />
+            </span>
+          </div>
+          <div className="mk-relay-foot">
+            <span>142 tok</span>
+            <span>0.62s</span>
+          </div>
+        </div>
+        <div className="mk-relay-col">
+          <div className="mk-relay-top">
+            <span className="mk-dot mk-dot--pulse" />
+            <span>deepseek-r1</span>
+            <span className="mk-state">36 tok/s</span>
+          </div>
+          <div className="mk-relay-text">
+            <span>WAL separates append log</span>
+            <span>from main DB pages for</span>
+            <span className="mk-stream-line">
+              <span>concurrent read snapshots.</span>
+              <span className="mk-caret" />
+            </span>
+          </div>
+          <div className="mk-relay-foot">
+            <span>168 tok</span>
+            <span>0.89s</span>
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -112,27 +128,39 @@ function RelayPreview() {
 
 function NotesPreview() {
   return (
-    <div className="preview preview--short" aria-hidden="true">
+    <div className="preview" aria-hidden="true">
       <div className="mk-head">
-        <span>Note Manager &middot; notes</span>
+        <span>Note Manager &middot; workspace</span>
         <span className="mk-pill">
           <span className="mk-pill-dot" />
-          SQLite &middot; synced
+          SQLite &middot; saved
         </span>
       </div>
       <div className="mk-notes">
-        <div className="mk-note-list">
-          {[0, 1, 2].map((row) => (
-            <div className={`mk-note-row${row === 0 ? ' is-active' : ''}`} key={row}>
-              <span className="mk-dot" />
-              <div className="mk-lines"><i /><i /></div>
-            </div>
-          ))}
+        <div className="mk-note-pane">
+          <div className="mk-search">
+            <span>Search notes...</span>
+            <span className="mk-search-key">/</span>
+          </div>
+          <div className="mk-note-list">
+            {[
+              ['API Error Spec', true],
+              ['SQLite Schema', false],
+              ['Release Checklist', false],
+            ].map(([title, active]) => (
+              <div className={`mk-note-row${active ? ' is-active' : ''}`} key={title}>
+                <span className="mk-dot" />
+                <span className="mk-note-title">{title}</span>
+              </div>
+            ))}
+          </div>
         </div>
-        <div className="mk-text">
-          {[92, 78, 88, 64, 84].map((width) => (
-            <i key={width} style={{ '--w': `${width}%` }} />
-          ))}
+        <div className="mk-md-pane">
+          <div className="mk-md-head"># API Error Spec</div>
+          <div className="mk-md-line">- Always return JSON body</div>
+          <div className="mk-md-line">- Validate title &amp; content</div>
+          <div className="mk-md-line">- Keep loading &amp; empty states</div>
+          <div className="mk-md-line">- Confirm delete actions</div>
         </div>
       </div>
     </div>
@@ -146,52 +174,39 @@ const previews = {
   notes: NotesPreview,
 };
 
-export default function ProjectCard({ project, innerRef, revealDelay = 0, onOpenCase }) {
+export function ProjectPreview({ project, interactive = true }) {
+  if (!project) return null;
   const Preview = previews[project.preview];
-  const reveal = useBlurFade({ delay: revealDelay });
 
-  const setRefs = (node) => {
-    reveal.ref.current = node;
-    if (typeof innerRef === 'function') innerRef(node);
-    else if (innerRef) innerRef.current = node;
-  };
+  if (project.image) {
+    return (
+      <div className={`preview preview--image${project.imageFit === 'contain' ? ' preview--contain' : ''}`}>
+        <picture>
+          <source type="image/webp" srcSet={project.imageWebp} />
+          <img
+            src={project.image}
+            alt={project.imageAlt ?? `${project.title} preview`}
+            width={project.imageWidth}
+            height={project.imageHeight}
+            loading={interactive ? 'lazy' : 'eager'}
+            decoding="async"
+            style={project.imagePosition ? { objectPosition: project.imagePosition } : undefined}
+          />
+        </picture>
+      </div>
+    );
+  }
 
+  return <Preview />;
+}
+
+export default function ProjectCard({ project, onOpenCase }) {
   return (
-    <article
-      className={`card c-project ${reveal.className}`.trim()}
-      ref={setRefs}
-      style={reveal.style}
-      onAnimationEnd={reveal.onAnimationEnd}
-    >
-      <CardLight />
-      <BorderBeam variant="card" hoverOnly />
-      {project.image ? (
-        <TiltSurface
-          className={`preview preview--image${project.imageFit === 'contain' ? ' preview--contain' : ''}`}
-          maxTilt={3}
-        >
-          <picture>
-            <source type="image/webp" srcSet={project.imageWebp} />
-            <img
-              src={project.image}
-              alt={project.imageAlt ?? `${project.title} preview`}
-              width={project.imageWidth}
-              height={project.imageHeight}
-              loading="lazy"
-              decoding="async"
-              style={project.imagePosition ? { objectPosition: project.imagePosition } : undefined}
-            />
-          </picture>
-          {project.badge ? <span className="preview-badge">{project.badge}</span> : null}
-        </TiltSurface>
-      ) : (
-        <TiltSurface maxTilt={2.5}>
-          <Preview />
-        </TiltSurface>
-      )}
+    <article className="c-project">
+      <ProjectPreview project={project} />
       <div className="project-body">
         <div className="project-head">
-          <h3><GlitchText text={project.title} /></h3>
+          <h3>{project.title}</h3>
           <span className="project-year">{project.year}</span>
         </div>
         <p className="project-desc">{project.description}</p>
@@ -213,12 +228,9 @@ export default function ProjectCard({ project, innerRef, revealDelay = 0, onOpen
               target="_blank"
               rel="noreferrer noopener"
             >
-              <GlitchText text={link.label} />
+              {link.label}
             </a>
           ))}
-          {project.repo && (
-            <GitHubStarButton repo={project.repo} initialStars={project.stars} />
-          )}
         </div>
       </div>
     </article>

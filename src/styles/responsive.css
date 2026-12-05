@@ -1,60 +1,60 @@
-/* Breakpoints are the design's thresholds scaled by the same 0.9 as the page
-   (1023 -> 920, 860 -> 774, 719 -> 647).
-   `zoom` scales sizes but NOT media-query evaluation: a query still measures
-   the window's own width. Left unscaled, a breakpoint would fire at a window
-   10% wider than it used to, so the layout would switch one size too late and
-   the "90% is the new 100%" mapping would break below ~1024px. Scaling the
-   thresholds keeps each layout appearing at exactly the window width where it
-   used to appear under a real 90% zoom. */
-@media (max-width: 920px) {
-  .c-hero { grid-column: span 12; grid-row: auto; min-height: 0; }
-  .c-id { grid-column: span 12; grid-row: auto; }
-  .id-media { min-height: 200px; }
-  .c-now { grid-column: span 6; }
-  .c-skills { grid-column: span 6; }
-  .c-exp { grid-column: span 12; }
-  .c-writing { grid-column: span 12; }
-  .c-contact { grid-template-columns: 1fr; align-items: start; }
-  /* Stacked, the card's own start-alignment is the layout; centring the side
-     column here would only add a gap above the button. */
-  .contact-side { align-self: start; }
+@media (max-width: 760px) {
+  .header-inner,
+  .rail,
+  .footer-meta {
+    border-inline: 0;
+  }
+
+  .rail-divider::before,
+  .rail-divider::after {
+    display: none;
+  }
+
+  .c-contact {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+
+  .contact-side {
+    align-self: start;
+  }
 }
 
-@media (max-width: 774px) {
-  .c-project { grid-column: span 12; }
-  .c-now, .c-skills { grid-column: span 12; }
-}
-
-@media (max-width: 647px) {
+@media (max-width: 640px) {
   .header-inner { gap: 6px 12px; }
-  .header-tools { flex-basis: 100%; justify-content: space-between; }
+  .header-tools { flex-basis: 100%; flex-wrap: wrap; justify-content: space-between; }
   .nav { order: 2; width: 100%; }
   .icon-btn, .theme-switch { order: 1; }
   .nav a { padding: 8px 10px; font-size: 13.5px; }
-  .id-meta { grid-template-columns: 1fr; gap: 8px; }
+  .nav-pill { left: 10px; right: 10px; }
+
+  .hero-avatar {
+    width: 56px;
+    height: 56px;
+    font-size: 1.15rem;
+  }
+
+  .now-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .work-grid {
+    grid-template-columns: 1fr;
+  }
+  .work-slot:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+
   .tl-item { grid-template-columns: 1fr; gap: 4px; }
   .write-trigger { grid-template-columns: 1fr; gap: 2px; }
   .write-note { grid-column: 1; }
   .write-details { padding-left: 16px; }
   .mk-notes { grid-template-columns: 1fr; }
-  .mk-notes .mk-text { display: none; }
-
-  /* The beside-the-label layout needs a column wide enough to hold it. At this
-     width the label column leaves the tags so little room that every group wraps
-     to two rows and the Now notes to three lines — measured taller than the
-     layout it replaced. Stacking the label back above its content returns that
-     width.
-
-     The Toolkit grid has to be rebuilt rather than re-columned: its groups are
-     `display: contents` on desktop, so there is no group box left to stack. Each
-     group becomes a block again and the parent grid goes back to one column. */
-  .now-item {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 2px;
-  }
-  .now-item .now-head,
-  .now-item .now-note { grid-column: 1; }
-  .now-label { padding-top: 0; }
+  .mk-md-pane { display: none; }
+  .dialog-footer { flex-wrap: wrap; }
+  .footer-row { justify-content: center; text-align: center; }
+  .footer-nav, .footer-externals { justify-content: center; }
+  .footer-halftone { height: 175px; }
 
   .skill-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -64,6 +64,12 @@
     display: block;
   }
   .skill-label { margin-bottom: 6px; }
+}
+
+@media (max-width: 480px) {
+  .dialog-nav-kbd {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

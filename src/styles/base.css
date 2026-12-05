@@ -1,17 +1,9 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 html {
-  /* 90% is the new 100%. The page was designed to be viewed at 90% browser
-     zoom, so that proportion is now the default and 100% zoom reproduces it.
-     `zoom` is used rather than a transform because it scales layout, not the
-     painted result: text stays crisp, and because it enlarges the layout
-     viewport the media queries and vw units resolve exactly as they did under
-     a real 90% browser zoom. Sizes stay written in px at their designed
-     values, so the whole sheet keeps reading in one unit. */
-  zoom: 0.9;
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
-  scroll-padding-top: 92px;
+  scroll-padding-top: 72px;
 }
 
 body {
@@ -19,62 +11,25 @@ body {
   background: var(--canvas);
   color: var(--ink);
   font-family: var(--font-ui);
-  font-size: 16px;
+  font-size: 15.5px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
-  transition: background-color .25s ease, color .25s ease;
 }
 
-/* Backdrop for the panes to refract.
-   A blur only does visible work on detail it can destroy. Smooth gradient
-   pools alone are not enough: blur them and they come back identical, which
-   is why the light theme looked like a plain tinted card rather than glass.
-   So this layer carries two frequencies at once: large soft pools (slow
-   mottling) plus fine grain (sharp outside the pane, dissolved underneath
-   it). That difference, crisp to blurred, is the actual glass cue.
-   Achromatic and static: depth without colour or motion.
-
-   Both frequencies now live in one element's background stack, grain on top
-   and blended with `background-blend-mode`. They used to be two fixed layers,
-   with the grain carrying `mix-blend-mode: overlay` above the particle canvas.
-   That cost far more than it looked: a backdrop blend must be recomputed every
-   time anything beneath it repaints, so each 20fps tick of the dot field forced
-   a full-viewport re-blend, and every blurred pane above the blend re-rasterised
-   with it. A background blend is resolved once, when this layer paints, and the
-   canvas is now the topmost thing in this stack instead of the middle.
-
-   Strength of the grain is baked into the tile (see --grain in tokens.css):
-   a background layer has no opacity of its own. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background-color: var(--canvas);
-  background-image:
-    var(--grain),
-    radial-gradient(38% 30% at 8% 6%, var(--ambient-pool) 0%, transparent 58%),
-    radial-gradient(30% 24% at 52% 18%, var(--ambient-pool) 0%, transparent 60%),
-    radial-gradient(34% 28% at 90% 44%, var(--ambient-pool) 0%, transparent 58%),
-    radial-gradient(28% 22% at 18% 62%, var(--ambient-dip) 0%, transparent 62%),
-    radial-gradient(36% 30% at 66% 82%, var(--ambient-dip) 0%, transparent 60%),
-    radial-gradient(30% 24% at 34% 96%, var(--ambient-pool) 0%, transparent 62%),
-    radial-gradient(70% 50% at 50% -12%, var(--ambient-light) 0%, transparent 72%),
-    radial-gradient(64% 50% at 98% 88%, var(--ambient-shade) 0%, transparent 74%);
-  background-size: 140px 140px, auto, auto, auto, auto, auto, auto, auto, auto;
-  background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
-  background-blend-mode: var(--grain-blend), normal, normal, normal, normal, normal, normal, normal, normal;
+/* Circular View Transition reveal originating from the theme switch. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
+::view-transition-old(root) { z-index: 1; }
+::view-transition-new(root) { z-index: 2; }
 
-.particles {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 0;
-  color: var(--ink);
-  pointer-events: none;
+html.is-theme-switching,
+html.is-theme-switching *,
+html.is-theme-switching *::before,
+html.is-theme-switching *::after {
+  transition: none !important;
 }
 
 main,
@@ -94,7 +49,7 @@ h1, h2, h3, p, dl, dd, pre { margin: 0; }
   border-radius: 6px;
 }
 
-::selection { background: var(--ink); color: var(--canvas); }
+::selection { background: var(--accent); color: var(--accent-ink); }
 
 /* Clicking read-only prose used to drop a blinking text caret into the middle
    of a heading: `caret-color` inherits the element's own `color`, so it painted
@@ -111,113 +66,6 @@ h1, h2, h3, p, dl, dd, pre { margin: 0; }
 html { caret-color: transparent; }
 input, textarea, select, [contenteditable]:not([contenteditable="false"]) {
   caret-color: auto;
-}
-
-/* Custom cursor.
-   A ring plus a centre dot, positioned by transforming a fixed element rather
-   than by a background image on the root: the ring can then change size on
-   hover targets and follow the pointer with its own easing.
-
-   The ring is drawn with `difference` rather than a themed colour. A themed
-   ring is always wrong somewhere: in dark mode it is near-white, so it
-   disappears over the near-white primary button, and in light mode it is
-   near-black, so it disappears over the ink button. Difference blending
-   inverts whatever is underneath, which stays visible on any surface the page
-   can produce — including the images — without tracking polarity by hand.
-
-   The native cursor is only hidden when `has-custom-cursor` is present, and
-   custom-cursor.js adds that class after the element exists. If the script
-   fails, the arrow stays — a page with no pointer at all is far worse than an
-   ordinary one. Text fields keep their caret cursor, because replacing an
-   I-beam over selectable text makes editing feel broken. */
-.has-custom-cursor,
-.has-custom-cursor a,
-.has-custom-cursor button,
-.has-custom-cursor summary,
-.has-custom-cursor [role="button"] {
-  cursor: none;
-}
-.has-custom-cursor input,
-.has-custom-cursor textarea,
-.has-custom-cursor select {
-  cursor: auto;
-}
-
-/* No `isolation: isolate` here: the ring already forms its own stacking
-   context via the blend, and adding isolation made the compositor treat it as
-   a separate backdrop root, which cost a repaint of the page underneath on
-   every move. No wildcard blend rule either — only two children exist and the
-   dot can set its own. */
-.cursor-ring {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 26px;
-  height: 26px;
-  margin: -13px 0 0 -13px;
-  border-radius: 50%;
-  border: 1.5px solid #FFFFFF;
-  pointer-events: none;
-  z-index: 9999;
-  opacity: 0;
-  transition: opacity .18s ease;
-  will-change: transform;
-  display: grid;
-  place-items: center;
-  mix-blend-mode: difference;
-}
-
-.cursor-ring.is-visible { opacity: 1; }
-
-/* Over anything clickable the ring grows and fills faintly, so the cursor
-   reports interactivity instead of merely decorating the pointer. The fill is
-   white at low alpha, which under `difference` reads as a gentle tint away
-   from the background in both themes.
-
-   The size change is a scale on the inner content rather than width/height and
-   negative margins: animating those is a layout change, which relayouts the
-   fixed layer on every hover transition. Only transform and opacity are
-   animated here, so the grow stays on the compositor. */
-.cursor-ring::after {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border-radius: 50%;
-  border: 1.5px solid transparent;
-  transition: transform .16s ease, background-color .16s ease, border-color .16s ease;
-  transform: scale(1);
-}
-.cursor-ring.is-hot::after,
-.cursor-ring.is-down::after {
-  /* The ring's own border is drawn by the element; ::after carries only the
-     fill, so the outline stays crisp while the highlight grows. */
-  border: 0;
-}
-.cursor-ring.is-hot::after {
-  background-color: rgba(255, 255, 255, 0.20);
-  transform: scale(1.6);
-}
-.cursor-ring.is-down { transform-origin: center; }
-.cursor-ring.is-down::after {
-  background-color: rgba(255, 255, 255, 0.30);
-  transform: scale(.8);
-}
-
-.cursor-dot {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: #FFFFFF;
-  opacity: .9;
-}
-
-/* Touch devices never get the ring (the script bails out), and with reduced
-   motion the ring still appears but stops easing, so it cannot feel laggy. */
-@media (hover: none), (pointer: coarse) {
-  .cursor-ring { display: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .cursor-ring { transition: opacity .01ms; }
 }
 
 .sr-only {
@@ -277,13 +125,18 @@ input, textarea, select, [contenteditable]:not([contenteditable="false"]) {
 }
 
 .header-inner {
+  width: 100%;
+  max-width: 740px;
+  margin-inline: auto;
+  border-inline: 1px solid var(--line);
+  padding-inline: clamp(18px, 3.2vw, 28px);
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 10px 16px;
-  min-height: 68px;
-  padding-block: 10px;
+  gap: 8px 16px;
+  min-height: 56px;
+  padding-block: 8px;
 }
 
 .brand {
@@ -323,21 +176,20 @@ input, textarea, select, [contenteditable]:not([contenteditable="false"]) {
   color: var(--muted);
   text-decoration: none;
   padding: 8px 12px;
-  border-radius: 999px;
   white-space: nowrap;
-  transition: background-color .18s ease, color .18s ease;
+  transition: color .18s ease;
 }
-.nav a:hover { color: var(--ink); background: var(--surface-2); }
-.nav a[aria-current] { color: var(--ink); background: transparent; }
-.nav a[aria-current]:hover { background: transparent; }
+.nav a:hover { color: var(--ink); }
+.nav a[aria-current] { color: var(--ink); }
 
 .nav-pill {
   position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: var(--surface);
-  border: 1px solid var(--line);
+  left: 12px;
+  right: 12px;
+  bottom: 2px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--accent);
   pointer-events: none;
 }
 
@@ -365,174 +217,69 @@ input, textarea, select, [contenteditable]:not([contenteditable="false"]) {
 [data-theme="dark"] .icon--sun { display: block; }
 [data-theme="dark"] .icon--moon { display: none; }
 
-/* Layout */
-main { padding-block: clamp(20px, 3vw, 36px) clamp(48px, 7vw, 96px); }
+/* Centered architectural rail layout */
+main { padding-block: 0; }
 
-.board { margin-top: clamp(40px, 6vw, 72px); }
-.board:first-child { margin-top: 0; }
-
-.bento {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 14px;
+.rail {
+  width: 100%;
+  max-width: 740px;
+  margin-inline: auto;
+  border-inline: 1px solid var(--line);
+  background: var(--canvas);
 }
 
-.card {
-  /* A thin tint, not a surface-wide grade. The gradient stops by 55% so the
-     lower half of the pane is nearly pure tint and the backdrop stays legible
-     through it; a full-height linear gradient is what read as "just a
-     gradient" before.
-     The two glints after the tint are fixed and always on: a thin bright line
-     at the top edge and a small bounce in the bottom-right corner. They are
-     what keeps the pane reading as glass with no pointer on it, so they live
-     here on the card rather than in ::before, which now carries only the
-     cursor pool. */
-  background-image:
-    linear-gradient(
-      168deg,
-      var(--panel-tint-top) 0%,
-      var(--panel-tint-bottom) 55%,
-      var(--panel-tint-bottom) 100%
-    ),
-    radial-gradient(46% 26% at 92% 112%, var(--panel-glint) 0%, transparent 62%),
-    linear-gradient(180deg, var(--panel-glint) 0%, transparent 4%);
-  border: 1px solid var(--panel-line);
-  border-radius: 24px;
-  padding: clamp(18px, 2.2vw, 28px);
+.rail-section {
+  scroll-margin-top: 64px;
+}
+
+.rail-band {
+  padding: clamp(22px, 3.5vw, 32px) clamp(18px, 3.2vw, 28px);
   display: flex;
   flex-direction: column;
   gap: 16px;
   min-width: 0;
+}
+
+.rail-band--flush {
+  padding: 0;
+  gap: 0;
+}
+
+.rail-band--head {
+  padding: clamp(20px, 3vw, 26px) clamp(18px, 3.2vw, 28px) clamp(16px, 2.5vw, 20px);
+  border-bottom: 1px solid var(--line);
+}
+
+.rail-divider {
   position: relative;
-  isolation: isolate;
-  /* The cursor pool is a fixed-size circle that moves, so it can overhang the
-     pane; clip it to the rounded corner or it paints outside the glass. */
-  overflow: hidden;
-  -webkit-backdrop-filter: blur(var(--panel-blur)) saturate(var(--panel-saturate)) brightness(var(--panel-brightness));
-  backdrop-filter: blur(var(--panel-blur)) saturate(var(--panel-saturate)) brightness(var(--panel-brightness));
-  /* Rim light: bright on the top edge, faint down the sides, dark underneath.
-     The last inset is a soft shade hugging the bottom inside edge: a pane has
-     thickness, so light entering at the top falls off toward the base. */
-  box-shadow:
-    inset 0 1px 0 var(--panel-rim-light),
-    inset 1px 0 0 var(--panel-rim-side),
-    inset -1px 0 0 var(--panel-rim-side),
-    inset 0 -1px 0 var(--panel-rim-dark),
-    inset 0 -26px 30px -26px var(--panel-inner-shade),
-    var(--panel-shadow);
-  transition: transform .2s ease, box-shadow .2s ease;
-}
-
-/* Specular highlight. A narrow reflection that hugs the light source and dies
-   quickly. Kept tight on purpose: a wide pool plus a tall edge band covers the
-   whole upper third in white and reads as a smear across the pane rather than
-   light catching it. Under the content, and inert to the pointer so links still
-   work.
-
-   This is the inner `.card-light` element (see CardLight.jsx), not a
-   pseudo-element, because cursor-light.js moves it. Only the pool moves: the
-   rims in box-shadow and the hairline in ::after stay put, because those are
-   the pane's edges rather than the light falling on it.
-
-   The pool has NO resting position: it is transparent until `.is-on`, so an
-   untouched pane shows no specular at all. A fixed corner highlight was the
-   first version, and it read as a permanent smudge in the top-left rather than
-   as light — there is no pointer there, so there is nothing for it to be light
-   FROM. The pool exists only while the pointer is over the card, which is the
-   only time it is explained.
-
-   Position is written as a transform and nothing else. It was previously a
-   `--light-x/--light-y` custom property pair on the card: an unregistered
-   custom property inherits, so every frame invalidated style for the card and
-   its whole subtree, and this pane sits under a backdrop-filter that then had
-   to re-rasterise. A transform on one promoted element changes no layout, no
-   inherited value, and no paint outside its own layer.
-
-   The pool is a circle, not the wide 62x42 oval it started as: a single point
-   light casts a round falloff, and the oval only looked right while the
-   highlight was pinned to a corner. --light-r is the RADIUS, so the box is 2x
-   that, and the JS translate centres it with -50% rather than measuring it. */
-.card-light {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: calc(var(--light-r, 9.5rem) * 2);
-  height: calc(var(--light-r, 9.5rem) * 2);
-  border-radius: 50%;
-  background: radial-gradient(
-    circle closest-side,
-    var(--panel-specular) 0%,
-    transparent 100%
+  height: 26px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--hatch-line) 0,
+    var(--hatch-line) 1px,
+    transparent 1px,
+    transparent 8px
   );
-  transform: translate3d(0, 0, 0) translate(-50%, -50%);
-  will-change: transform;
-  /* Fading the layer is equivalent to fading the light, and the short
-     transition reads as the light arriving rather than as a fade-in. */
-  opacity: 0;
-  transition: opacity .22s ease;
-  pointer-events: none;
-  z-index: -1;
 }
 
-.card-light.is-on { opacity: 1; }
-
-/* Without backdrop-filter there is nothing to refract, so the pane falls back
-   to a near-opaque tint and keeps only the rim and specular. */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .card,
-  .card.c-id {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    background-image: none;
-    background-color: var(--panel-haze);
-  }
-  .card.c-id { background-color: var(--panel-id-haze); }
-}
-
-/* Interior edge: a hairline just inside the outline, brightest along the top.
-   Real glass bends light at its own thickness, drawing a second line inside
-   the border. Without it the pane reads as printed on rather than laid over.
-   Drawn with an outline-style mask so only the 1px ring paints. */
-.card::after {
-  content: "";
+.rail-divider::before,
+.rail-divider::after {
+  content: "+";
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  border: 1px solid transparent;
-  background:
-    linear-gradient(
-      178deg,
-      var(--panel-rim-light) 0%,
-      transparent 18%,
-      transparent 82%,
-      var(--panel-rim-dark) 100%
-    ) border-box;
-  -webkit-mask:
-    linear-gradient(#000 0 0) padding-box,
-    linear-gradient(#000 0 0);
-  mask:
-    linear-gradient(#000 0 0) padding-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  opacity: .55;
+  top: -1px;
+  transform: translateY(-50%);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+  color: var(--subtle);
   pointer-events: none;
-  z-index: -1;
+  user-select: none;
 }
 
-@media (hover: hover) {
-  .card:hover {
-    transform: translateY(-2px);
-    box-shadow:
-      inset 0 1px 0 var(--panel-rim-light),
-      inset 1px 0 0 var(--panel-rim-side),
-      inset -1px 0 0 var(--panel-rim-side),
-      inset 0 -1px 0 var(--panel-rim-dark),
-      inset 0 -26px 30px -26px var(--panel-inner-shade),
-      var(--panel-shadow-hover);
-  }
-  .card:hover::after { opacity: .8; }
-}
+.rail-divider::before { left: -4px; }
+.rail-divider::after { right: -4px; }
 
 .card-title {
   font-family: var(--font-display);
@@ -542,55 +289,40 @@ main { padding-block: clamp(20px, 3vw, 36px) clamp(48px, 7vw, 96px); }
   line-height: 1.3;
 }
 
-/* Buttons. One chip, two weights: .btn is the filled primary and .btn--quiet
-   is its outline sibling. Both read their colour from theme tokens, so the
-   pair inverts as a unit when the theme flips. */
+/* Buttons. One chip, two weights: .btn is the solid matte primary and
+   .btn--quiet is its outline sibling. */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  min-width: min(220px, 100%);
+  gap: 8px;
+  min-width: 0;
   max-width: 100%;
-  min-height: 56px;
-  padding: 10px clamp(20px, 2.4vw, 26px);
+  min-height: 40px;
+  padding: 0 16px;
   border-radius: 999px;
   border: 1px solid var(--btn-edge);
-  background:
-    radial-gradient(85% 130% at 50% 46%, var(--btn-lift) 0%, var(--btn-lift-fade) 72%),
-    linear-gradient(180deg, var(--btn-tint-top) 0%, var(--btn-tint-mid) 55%, var(--btn-tint-bottom) 100%);
+  background: var(--btn-bg);
   color: var(--btn-label);
   font-family: var(--font-display);
-  font-size: clamp(1rem, 0.95rem + 0.2vw, 1.0625rem);
+  font-size: 13.5px;
   font-weight: 500;
   letter-spacing: -0.005em;
   line-height: 1;
   text-decoration: none;
   text-align: center;
-  box-shadow:
-    inset 0 1px 0 var(--btn-rim-top),
-    inset 0 -1px 0 var(--btn-rim-bottom),
-    inset 1px 0 0 var(--btn-rim-side),
-    inset -1px 0 0 var(--btn-rim-side),
-    0 8px 18px var(--btn-drop);
+  box-shadow: 0 4px 12px -4px var(--btn-drop);
   transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease;
-  --icon-size: 1em;
+  --icon-size: 0.95em;
 }
 .btn:hover {
   transform: translateY(-1px);
-  box-shadow:
-    inset 0 1px 0 var(--btn-rim-top),
-    inset 0 -1px 0 var(--btn-rim-bottom),
-    inset 1px 0 0 var(--btn-rim-side),
-    inset -1px 0 0 var(--btn-rim-side),
-    0 11px 22px var(--btn-drop-hover);
+  background: var(--btn-bg-hover);
+  box-shadow: 0 8px 16px -4px var(--btn-drop-hover);
 }
 .btn:active {
   transform: translateY(0);
-  box-shadow:
-    inset 0 2px 6px var(--btn-drop),
-    inset 0 -1px 0 var(--btn-rim-bottom),
-    0 6px 14px var(--btn-drop);
+  box-shadow: 0 2px 6px -2px var(--btn-drop);
 }
 
 .btn .icon,

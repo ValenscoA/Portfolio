@@ -1,7 +1,17 @@
 import { useEffect, useRef } from 'react';
-import { CloseIcon } from './Icons.jsx';
+import { ChevronLeftIcon, ChevronRightIcon, CloseIcon } from './Icons.jsx';
+import { ProjectPreview } from './ProjectCard.jsx';
+import { Kbd } from './ui/Kbd.jsx';
 
-export default function CaseDialog({ caseStudy, onClose }) {
+export default function CaseDialog({
+  project,
+  caseStudy,
+  caseIndex = 0,
+  caseCount = 0,
+  onPrev,
+  onNext,
+  onClose,
+}) {
   const dialogRef = useRef(null);
 
   useEffect(() => {
@@ -14,6 +24,8 @@ export default function CaseDialog({ caseStudy, onClose }) {
       dialog.scrollTop = 0;
     } else if (!caseStudy && dialog.open) {
       dialog.close();
+    } else if (caseStudy && dialog.open) {
+      dialog.scrollTop = 0;
     }
   }, [caseStudy]);
 
@@ -26,10 +38,32 @@ export default function CaseDialog({ caseStudy, onClose }) {
     return () => dialog.removeEventListener('close', handleClose);
   }, [onClose]);
 
+  useEffect(() => {
+    if (!caseStudy || caseCount <= 1) return undefined;
+
+    const onKeyDown = (event) => {
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        onPrev?.();
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        onNext?.();
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [caseCount, caseStudy, onNext, onPrev]);
+
   const close = () => {
     if (dialogRef.current?.open) dialogRef.current.close();
     else onClose();
   };
+
+  const counterLabel =
+    caseCount > 0
+      ? `${String(caseIndex + 1).padStart(2, '0')} / ${String(caseCount).padStart(2, '0')}`
+      : '';
 
   return (
     <dialog
@@ -50,6 +84,11 @@ export default function CaseDialog({ caseStudy, onClose }) {
               <CloseIcon />
             </button>
           </div>
+          {project && (
+            <div className="dialog-media">
+              <ProjectPreview project={project} interactive={false} />
+            </div>
+          )}
           <p className="dialog-summary">{caseStudy.summary}</p>
           <p className="dialog-sub">What I did</p>
           <ul className="dialog-points">
@@ -75,6 +114,21 @@ export default function CaseDialog({ caseStudy, onClose }) {
                   {link.label}
                 </a>
               ))}
+            </div>
+          )}
+          {caseCount > 1 && (
+            <div className="dialog-footer">
+              <button type="button" className="dialog-nav-btn" onClick={onPrev}>
+                <ChevronLeftIcon />
+                <span>Previous</span>
+                <Kbd size="sm" className="dialog-nav-kbd" listenKey="ArrowLeft" aria-hidden="true">&larr;</Kbd>
+              </button>
+              <span className="dialog-counter">{counterLabel}</span>
+              <button type="button" className="dialog-nav-btn" onClick={onNext}>
+                <Kbd size="sm" className="dialog-nav-kbd" listenKey="ArrowRight" aria-hidden="true">&rarr;</Kbd>
+                <span>Next</span>
+                <ChevronRightIcon />
+              </button>
             </div>
           )}
         </div>

@@ -72,15 +72,31 @@ const TIERS = {
   low: { fps: 10, dpr: 1, cell: 24, speed: [6, 14] },
 };
 
+const SESSION_KEY = 'va-loaded';
+
+const shouldSkipLoader = () => {
+  try {
+    if (new URLSearchParams(window.location.search).get('loader') === '1') return false;
+    return sessionStorage.getItem(SESSION_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
+
 export default function Loader({ onReveal }) {
   const canvasRef = useRef(null);
-  const [phase, setPhase] = useState('loading');
+  const [phase, setPhase] = useState(() => (shouldSkipLoader() ? 'done' : 'loading'));
   const onRevealRef = useRef(onReveal);
   onRevealRef.current = onReveal;
 
   // Dismissal is time-boxed in both directions: at least FLOOR_MS of rain and
   // writing, at most CEILING_MS of it, then the overlay fades on a fixed exit.
   useEffect(() => {
+    if (phase === 'done') {
+      onRevealRef.current?.();
+      return undefined;
+    }
+
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const floor = calm ? CALM_FLOOR_MS : FLOOR_MS;
     const started = performance.now();
@@ -100,6 +116,11 @@ export default function Loader({ onReveal }) {
       exiting = true;
       timers.forEach((id) => clearTimeout(id));
       timers.clear();
+      try {
+        sessionStorage.setItem(SESSION_KEY, '1');
+      } catch {
+        /* storage may be unavailable */
+      }
       setPhase('exiting');
       onRevealRef.current?.();
       // The exit is a fade, not motion, so it can be near-instant for anyone

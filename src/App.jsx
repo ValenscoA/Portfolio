@@ -1,25 +1,30 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { LazyMotion, MotionConfig, domAnimation } from 'motion/react';
 import Header from './components/Header.jsx';
-import HeroCard from './components/HeroCard.jsx';
-import IdentityCard from './components/IdentityCard.jsx';
-import NowCard from './components/NowCard.jsx';
-import SkillsCard from './components/SkillsCard.jsx';
+import HeroProfile from './components/HeroProfile.jsx';
+import GitHubHeatmap from './components/GitHubHeatmap.jsx';
+import SectionDivider from './components/SectionDivider.jsx';
 import WorkSection from './components/WorkSection.jsx';
 import ExperienceCard from './components/ExperienceCard.jsx';
+import SkillsCard from './components/SkillsCard.jsx';
 import WritingCard from './components/WritingCard.jsx';
 import ContactCard from './components/ContactCard.jsx';
-import Footer from './components/Footer.jsx';
+import Footer, { FloatingDock } from './components/Footer.jsx';
 import CaseDialog from './components/CaseDialog.jsx';
 import Toast from './components/Toast.jsx';
-import Particles from './components/Particles.jsx';
-import Loader from './components/Loader.jsx';
-import { SwitchShowcase } from './components/ui/ThemeSwitch.jsx';
 import { useMotionPrefs } from './components/ui/motion-prefs.js';
-import { boardOrder, cases, profile } from './data/portfolio.js';
+import { cases, navItems, profile, projects } from './data/portfolio.js';
+import { currentTier } from './quality.js';
+
+const CommandPalette = lazy(() => import('./components/CommandPalette.jsx'));
+const SwitchShowcase = lazy(() =>
+  import('./components/ui/ThemeSwitch.jsx').then((mod) => ({ default: mod.SwitchShowcase })),
+);
 
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const clamp = (value, limit) => Math.max(-limit, Math.min(limit, value));
+const caseOrder = projects.map((project) => project.id);
+const navIds = navItems.map((item) => item.id);
 
 const initialTheme = () => {
   const current = document.documentElement.dataset.theme;
@@ -56,117 +61,207 @@ async function copyText(text) {
 }
 
 export default function App() {
-  const [order, setOrder] = useState(boardOrder);
+  const [activeNav, setActiveNav] = useState(navIds[0]);
   const [theme, setTheme] = useState(initialTheme);
   const [openCaseId, setOpenCaseId] = useState(null);
+  const [cmdMounted, setCmdMounted] = useState(false);
+  const [cmdOpen, setCmdOpen] = useState(false);
+
+  const openCommandPalette = useCallback(() => {
+    setCmdMounted(true);
+    setCmdOpen(true);
+  }, []);
   const [toast, setToast] = useState({ message: '', visible: false });
-  const [revealed, setRevealed] = useState(false);
   const { calm } = useMotionPrefs();
 
-  const mainRef = useRef(null);
-  const blockEls = useRef({});
-  const boardAnimations = useRef({});
-  const previousRects = useRef(null);
+  const sectionEls = useRef({});
   const toastTimer = useRef(null);
+  const scrollSpyLockUntil = useRef(0);
+  const themeRef = useRef(theme);
+  themeRef.current = theme;
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
 
-  const toggleTheme = useCallback(() => {
-    setTheme((current) => {
-      const next = current === 'dark' ? 'light' : 'dark';
-      try {
-        localStorage.setItem('va-theme', next);
-      } catch {
-        /* storage may be unavailable */
+  const toggleTheme = useCallback((event) => {
+    const next = themeRef.current === 'dark' ? 'light' : 'dark';
+    try {
+      localStorage.setItem('va-theme', next);
+    } catch {
+      /* storage may be unavailable */
+    }
+
+    const root = document.documentElement;
+    if (
+      reduceMotion() ||
+      currentTier() === 'low' ||
+      typeof document.startViewTransition !== 'function'
+    ) {
+      root.dataset.theme = next;
+      setTheme(next);
+      return;
+    }
+
+    const vw = window.visualViewport?.width ?? window.innerWidth;
+    const vh = window.visualViewport?.height ?? window.innerHeight;
+    const rootRect = root.getBoundingClientRect();
+    const rectScale = rootRect.width > 0 ? vw / rootRect.width : 1;
+
+    const trigger =
+      event?.currentTarget instanceof HTMLElement
+        ? event.currentTarget
+        : document.getElementById('theme-toggle');
+    const rect = trigger?.getBoundingClientRect();
+
+    let x = rect ? (rect.left + rect.width / 2) * rectScale : vw / 2;
+    let y = rect ? (rect.top + rect.height / 2) * rectScale : vh / 2;
+
+    if (
+      event &&
+      typeof event.clientX === 'number' &&
+      typeof event.clientY === 'number' &&
+      (event.clientX !== 0 || event.clientY !== 0)
+    ) {
+      const tolerance = Math.max((rect?.width ?? 64) * rectScale, 48);
+      if (Math.hypot(x - event.clientX, y - event.clientY) > tolerance) {
+        x = event.clientX;
+        y = event.clientY;
       }
-      return next;
+    }
+
+    const originX = Math.max(0, Math.min(100, (x / vw) * 100));
+    const originY = Math.max(0, Math.min(100, (y / vh) * 100));
+    const endRadius =
+      Math.hypot(Math.max(x, vw - x), Math.max(y, vh - y)) * 1.15;
+
+    root.classList.add('is-theme-switching');
+
+    let transition;
+    try {
+      transition = document.startViewTransition(() => {
+        root.dataset.theme = next;
+        flushSync(() => setTheme(next));
+      });
+    } catch {
+      root.classList.remove('is-theme-switching');
+      root.dataset.theme = next;
+      setTheme(next);
+      return;
+    }
+
+    transition.ready
+      .then(() => {
+        root.animate(
+          {
+            clipPath: [
+              `circle(0px at ${originX.toFixed(2)}% ${originY.toFixed(2)}%)`,
+              `circle(${endRadius.toFixed(1)}px at ${originX.toFixed(2)}% ${originY.toFixed(2)}%)`,
+            ],
+          },
+          {
+            duration: 580,
+            easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+            pseudoElement: '::view-transition-new(root)',
+          },
+        );
+      })
+      .catch(() => {
+        /* transition was skipped */
+      });
+
+    transition.finished.finally(() => {
+      root.classList.remove('is-theme-switching');
     });
   }, []);
 
   useEffect(() => () => clearTimeout(toastTimer.current), []);
 
-  const selectBoard = useCallback((id) => {
-    if (!boardOrder.includes(id)) return;
+  const scrollToSection = useCallback((id) => {
+    const target = sectionEls.current[id] ?? document.getElementById(id);
+    if (!target) return;
 
-    Object.values(boardAnimations.current).forEach((animation) => {
-      if (animation) animation.cancel();
-    });
-    boardAnimations.current = {};
+    scrollSpyLockUntil.current = performance.now() + 650;
+    setActiveNav(id);
 
-    const rects = {};
-    boardOrder.forEach((boardId) => {
-      const element = blockEls.current[boardId];
-      if (element) rects[boardId] = element.getBoundingClientRect();
-    });
-    previousRects.current = rects;
-
-    setOrder((current) => {
-      if (current[0] === id) return current;
-      return [id, ...current.filter((boardId) => boardId !== id)];
+    target.scrollIntoView({
+      behavior: reduceMotion() ? 'auto' : 'smooth',
+      block: 'start',
     });
   }, []);
 
-  useLayoutEffect(() => {
-    const previous = previousRects.current;
-    previousRects.current = null;
+  useEffect(() => {
+    let raf = 0;
 
-    const calm = reduceMotion();
-    const maxTravel = Math.min(window.innerHeight * 0.5, 520);
+    const updateActive = () => {
+      raf = 0;
+      if (performance.now() < scrollSpyLockUntil.current) return;
 
-    // The scroll happens BEFORE the "after" measurements, and it happens
-    // instantly. Both details matter:
-    //
-    // - Measuring after the scroll means the FLIP deltas already include the
-    //   scroll's displacement, so the transform below carries each block from
-    //   where it was on screen to where it now is. One motion, not two.
-    // - Smooth-scrolling here is what produced the visible wobble: a smooth
-    //   scroll moves content DOWN the screen as the page scrolls up, while the
-    //   FLIP was independently moving the target board UP. Superimposed, the
-    //   board dipped ~20px before rising. The FLIP is the motion; the scroll is
-    //   just where the page already is by the time it starts.
-    //
-    // `scroll-behavior: smooth` is set on <html>, and it applies to scrollTo(),
-    // so it is switched off for this one call and put straight back. Passing
-    // behavior: 'instant' would do the same, but this works everywhere.
-    const main = mainRef.current;
-    if (main) {
-      const top = main.getBoundingClientRect().top + window.scrollY - 84;
-      if (window.scrollY > top + 1) {
-        const root = document.documentElement;
-        const previousBehavior = root.style.scrollBehavior;
-        root.style.scrollBehavior = 'auto';
-        window.scrollTo(0, top);
-        root.style.scrollBehavior = previousBehavior;
+      const atBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
+      if (atBottom) {
+        setActiveNav(navIds[navIds.length - 1]);
+        return;
       }
-    }
 
-    if (!previous || calm) return;
-
-    order.forEach((id) => {
-      const element = blockEls.current[id];
-      const before = previous[id];
-      if (!element || !before) return;
-
-      const after = element.getBoundingClientRect();
-      const dx = clamp(before.left - after.left, maxTravel);
-      const dy = clamp(before.top - after.top, maxTravel);
-      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
-
-      const animation = element.animate(
-        [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }],
-        { duration: 320, easing: 'cubic-bezier(.22, .61, .36, 1)' }
-      );
-
-      boardAnimations.current[id] = animation;
-      animation.onfinish = () => {
-        if (boardAnimations.current[id] === animation) {
-          delete boardAnimations.current[id];
+      let current = navIds[0];
+      for (const id of navIds) {
+        const element = sectionEls.current[id];
+        if (!element) continue;
+        if (element.getBoundingClientRect().top <= 160) {
+          current = id;
         }
-      };
-    });
-  }, [order]);
+      }
+      setActiveNav(current);
+    };
+
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(updateActive);
+    };
+
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        if (openCaseId) return;
+        event.preventDefault();
+        setCmdMounted(true);
+        setCmdOpen((current) => !current);
+        return;
+      }
+
+      if (
+        event.key === '/' &&
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.altKey &&
+        !openCaseId &&
+        !cmdOpen
+      ) {
+        const target = event.target;
+        const isTyping =
+          target instanceof HTMLElement &&
+          (target.tagName === 'INPUT' ||
+            target.tagName === 'TEXTAREA' ||
+            target.tagName === 'SELECT' ||
+            target.isContentEditable);
+        if (isTyping) return;
+        event.preventDefault();
+        openCommandPalette();
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [cmdOpen, openCaseId, openCommandPalette]);
 
   const showToast = useCallback((message) => {
     clearTimeout(toastTimer.current);
@@ -178,71 +273,135 @@ export default function App() {
 
   const handleCopyEmail = useCallback(async () => {
     const copied = await copyText(profile.email);
-    // The address is visible in the button, so the manual fallback is to select
-    // it there now that there is no separate mailto link to point at.
     showToast(copied ? `Copied ${profile.email}` : 'Copy failed. Select the address and copy it manually.');
   }, [showToast]);
 
   const closeCase = useCallback(() => setOpenCaseId(null), []);
-  const handleReveal = useCallback(() => setRevealed(true), []);
 
+  const openCaseIndex = openCaseId ? caseOrder.indexOf(openCaseId) : -1;
   const caseStudy = openCaseId ? cases[openCaseId] ?? null : null;
+  const openProject = openCaseIndex >= 0 ? projects[openCaseIndex] : null;
+
+  const handlePrevCase = useCallback(() => {
+    if (openCaseIndex < 0) return;
+    const prevIndex = (openCaseIndex - 1 + caseOrder.length) % caseOrder.length;
+    setOpenCaseId(caseOrder[prevIndex]);
+  }, [openCaseIndex]);
+
+  const handleNextCase = useCallback(() => {
+    if (openCaseIndex < 0) return;
+    const nextIndex = (openCaseIndex + 1) % caseOrder.length;
+    setOpenCaseId(caseOrder[nextIndex]);
+  }, [openCaseIndex]);
+
   const showSwitchShowcase =
     typeof window !== 'undefined' &&
     new URLSearchParams(window.location.search).get('switch-showcase') === '1';
 
-  const blocks = {
-    about: (
-      <section className="board" id="about" data-od-id="section-about" key="about" ref={(element) => { blockEls.current.about = element; }}>
-        <div className="bento">
-          <HeroCard onShowBoard={selectBoard} revealed={revealed} />
-          <IdentityCard theme={theme} revealed={revealed} />
-          <NowCard />
-          <SkillsCard />
-        </div>
-      </section>
-    ),
-    work: (
-      <section className="board" id="work" data-od-id="section-work" key="work" ref={(element) => { blockEls.current.work = element; }}>
-        <WorkSection onOpenCase={setOpenCaseId} />
-      </section>
-    ),
-    writing: (
-      <section className="board" id="writing" data-od-id="section-writing" key="writing" ref={(element) => { blockEls.current.writing = element; }}>
-        <div className="bento">
-          <ExperienceCard />
-          <WritingCard />
-        </div>
-      </section>
-    ),
-    contact: (
-      <section className="board" id="contact" data-od-id="section-contact" key="contact" ref={(element) => { blockEls.current.contact = element; }}>
-        <div className="bento">
-          <ContactCard onCopy={handleCopyEmail} />
-        </div>
-      </section>
-    ),
-  };
-
   return (
     <LazyMotion features={domAnimation} strict>
       <MotionConfig reducedMotion={calm ? 'always' : 'user'}>
-        <Loader onReveal={handleReveal} />
-        <Particles />
         <a className="skip" href="#main">Skip to content</a>
         <Header
-          activeBoard={order[0]}
-          onSelectBoard={selectBoard}
+          activeBoard={activeNav}
+          onSelectBoard={scrollToSection}
           theme={theme}
           onToggleTheme={toggleTheme}
         />
-        <main className="wrap" id="main" ref={mainRef}>
-          {order.map((id) => blocks[id])}
+        <main className="rail" id="main">
+          <section
+            className="rail-section"
+            id="about"
+            data-od-id="section-about"
+            ref={(el) => { sectionEls.current.about = el; }}
+          >
+            <HeroProfile
+              theme={theme}
+              onCopyEmail={handleCopyEmail}
+              onJumpSection={scrollToSection}
+            />
+          </section>
+
+          <SectionDivider />
+
+          <section className="rail-section" id="activity">
+            <GitHubHeatmap />
+          </section>
+
+          <SectionDivider />
+
+          <section
+            className="rail-section"
+            id="work"
+            data-od-id="section-work"
+            ref={(el) => { sectionEls.current.work = el; }}
+          >
+            <WorkSection onOpenCase={setOpenCaseId} />
+          </section>
+
+          <SectionDivider />
+
+          <section
+            className="rail-section"
+            id="writing"
+            data-od-id="section-writing"
+            ref={(el) => { sectionEls.current.writing = el; }}
+          >
+            <ExperienceCard />
+            <SectionDivider />
+            <SkillsCard />
+            <SectionDivider />
+            <WritingCard />
+          </section>
+
+          <SectionDivider />
+
+          <section
+            className="rail-section"
+            id="contact"
+            data-od-id="section-contact"
+            ref={(el) => { sectionEls.current.contact = el; }}
+          >
+            <ContactCard onCopy={handleCopyEmail} />
+          </section>
+
+          <SectionDivider />
         </main>
-        <Footer />
-        <CaseDialog caseStudy={caseStudy} onClose={closeCase} />
+        <Footer
+          theme={theme}
+          onOpenCommandPalette={openCommandPalette}
+          onCopyEmail={handleCopyEmail}
+          onSelectBoard={scrollToSection}
+        />
+        <FloatingDock
+          onOpenCommandPalette={openCommandPalette}
+          onCopyEmail={handleCopyEmail}
+          hidden={cmdOpen}
+        />
+        <CaseDialog
+          project={openProject}
+          caseStudy={caseStudy}
+          caseIndex={openCaseIndex}
+          caseCount={caseOrder.length}
+          onPrev={handlePrevCase}
+          onNext={handleNextCase}
+          onClose={closeCase}
+        />
+        <Suspense fallback={null}>
+          {cmdMounted && (
+            <CommandPalette
+              open={cmdOpen}
+              onClose={() => setCmdOpen(false)}
+              theme={theme}
+              onToggleTheme={toggleTheme}
+              onSelectBoard={scrollToSection}
+              onOpenCase={setOpenCaseId}
+              onCopyEmail={handleCopyEmail}
+            />
+          )}
+          {showSwitchShowcase && <SwitchShowcase />}
+        </Suspense>
         <Toast message={toast.message} visible={toast.visible} />
-        {showSwitchShowcase && <SwitchShowcase />}
       </MotionConfig>
     </LazyMotion>
   );

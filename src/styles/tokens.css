@@ -1,315 +1,173 @@
 :root {
-  /* Display and UI: Bricolage Grotesque.
-     It is a variable font with an optical-size axis, so it is declared as a
-     range rather than pinned to one cut. Its slightly irregular letterforms
-     give the headings their own voice against the plain glass surfaces, which
-     is the job the display face has to do on this page.
-     Space Grotesk stays behind it as a fallback: if the variable font fails to
-     load the layout degrades to a neutral grotesk instead of jumping metrics or
-     showing a missing-glyph box. Open Runde used to sit in this stack as a
-     third option; it was three more font files from a second CDN for a cut that
-     almost never paints, so it is gone. */
+  /* Display and UI: Bricolage Grotesque + Space Grotesk + JetBrains Mono. */
   --font-display: "Bricolage Grotesque", "Space Grotesk", "Segoe UI", system-ui, sans-serif;
   --font-ui: "Space Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, "Courier New", monospace;
-  /* The name reads in the display face, so the page speaks in one voice. */
   --font-name: var(--font-display);
 
+  /* Crisp neutral light palette + cobalt mosaic accent token */
+  --canvas: #FAFAFA;
+  --surface: #FFFFFF;
+  --surface-alt: #F5F5F5;
+  --surface-hover: #EFEFEF;
+  --surface-2: #EAEAEA;
+  --ink: #0A0A0A;
+  --muted: #525252;
+  --subtle: #737373;
+  --line: #E5E5E5;
+  --line-strong: #CCCCCC;
+  --hatch-line: rgba(0, 0, 0, 0.055);
+  --cobalt: #0047EB;
+  --accent: #0A0A0A;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #EAEAEA;
+  --accent-fill: #0A0A0A;
+  --accent-fill-ink: #FFFFFF;
+  --accent-fill-hover: #262626;
 
-  /* Label for tiles that are dark in BOTH themes (the macOS mock sits on
-     --ink-tile, which never inverts). It must not follow the theme, or that
-     mock's text would turn black on a black tile in light mode. */
+  /* 5-level electric cobalt GitHub contribution heatmap */
+  --heat-0: #EDEDED;
+  --heat-1: #B4CCFF;
+  --heat-2: #6699FF;
+  --heat-3: #1A63FF;
+  --heat-4: #0039BF;
+
+  --card-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 10px 24px -18px rgba(0, 0, 0, 0.14);
+  --card-shadow-hover:
+    0 2px 6px rgba(0, 0, 0, 0.06),
+    0 16px 32px -18px rgba(0, 0, 0, 0.22);
+
+  /* Label for tiles that stay dark in BOTH themes (macOS mock, code previews). */
   --tile-label: #FFFFFF;
 
-  /* Buttons. The primary chip inverts with the theme: ink on paper in light,
-     paper on ink in dark. Values are opaque rather than alpha so the chip
-     keeps its weight over the translucent panes behind it.
-     --btn-lift-fade must match --btn-lift's hue at zero alpha: fading to
-     `transparent` interpolates through rgb(0,0,0,0) and paints a dark halo
-     around the light chip. */
-  --btn-tint-top: #2E2E2E;
-  --btn-tint-mid: #282828;
-  --btn-tint-bottom: #232323;
-  --btn-lift: rgba(58, 58, 58, 0.75);
-  --btn-lift-fade: rgba(48, 48, 48, 0);
-  --btn-rim-top: rgba(70, 70, 70, 0.9);
-  --btn-rim-bottom: rgba(92, 92, 92, 0.9);
-  --btn-rim-side: rgba(70, 70, 70, 0.3);
-  --btn-edge: rgba(255, 255, 255, 0.07);
+  /* Solid matte primary button */
+  --btn-bg: #0A0A0A;
+  --btn-bg-hover: #262626;
+  --btn-edge: rgba(10, 10, 10, 0.14);
   --btn-label: #FFFFFF;
-  --btn-drop: rgba(0, 0, 0, 0.4);
-  --btn-drop-hover: rgba(0, 0, 0, 0.45);
+  --btn-drop: rgba(0, 0, 0, 0.16);
+  --btn-drop-hover: rgba(0, 0, 0, 0.24);
 
-  /* The secondary chip is an outline, not a fill: two filled chips of equal
-     weight side by side left no primary, which is what "Get in touch" was
-     doing while it had no rule of its own.
-     The edge is mixed to sit near 3:1 on the pane. Below roughly 0.3 it fades
-     to a hairline that reads as a stray gradient rather than a boundary; the
-     label alone still passes AA at that point, but a control should be
-     findable before it is read. */
-  --btn-quiet-edge: rgba(15, 15, 15, 0.42);
-  --btn-quiet-hover: rgba(15, 15, 15, 0.05);
+  /* Secondary outline chip */
+  --btn-quiet-edge: var(--line-strong);
+  --btn-quiet-hover: var(--surface-2);
 
-  /* Glass panes.
-     What makes glass read as glass is not the tint, it is four things:
-       1. a translucent tint thin enough that the page shows through the blur,
-       2. something with fine detail behind the pane, so the blur has work to
-          do (a smooth gradient blurred is the same smooth gradient: the filter
-          becomes invisible, which is exactly how the light theme failed),
-       3. a specular highlight that pools in one corner instead of grading
-          across the whole surface (a full-surface gradient is just a gradient),
-       4. a bright rim on the lit edge and a dark rim opposite it.
-     The tint alphas below are deliberately low; raising them past ~0.6
-     hides the backdrop and the pane flattens back into a gradient. */
-  /* The grain used to be its own fixed layer with `mix-blend-mode`, sitting
-     above the particle canvas. A blend layer that has to re-blend whenever
-     something beneath it repaints is the most expensive thing on this page: at
-     20fps the whole viewport re-blended, and every blurred pane behind it
-     re-rasterised. It is now the top layer of body::before's own background
-     stack, blended with `background-blend-mode`, which is resolved when that
-     layer is painted and never again. Strength is baked into the tile
-     (rect opacity) because a background layer has no opacity of its own; the
-     two themes differ only in that value, 0.3 and 0.4. */
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E");
-  --grain-blend: normal;
-
-  /* Light glass. The page field is #ECECEC, so the tint has to stay thin or
-     the pane clips to flat white and the backdrop mottling disappears. Every
-     value here is set so the pools behind still shift by ~20+ levels after
-     the tint is applied; measure a pixel before changing them. */
-  --panel-tint-top: rgba(255, 255, 255, 0.34);
-  --panel-tint-bottom: rgba(255, 255, 255, 0.16);
-  /* The reflection is the one cue that most easily overshoots. At 0.7 the
-     corner pool clipped to near-white over most of the pane's top third and
-     read as a white smear, not a highlight. A reflection is a narrow, low
-     amplitude lift: keep this under ~0.35 on a light page, where the pane is
-     already near white and has almost no headroom left. */
-  --panel-specular: rgba(255, 255, 255, 0.32);
-  --panel-glint: rgba(255, 255, 255, 0.18);
-  --panel-haze: rgba(250, 250, 250, 0.94);
-  --panel-line: rgba(15, 15, 15, 0.13);
-  --panel-rim-light: rgba(255, 255, 255, 0.85);
-  --panel-rim-dark: rgba(15, 15, 15, 0.10);
-  --panel-rim-side: rgba(255, 255, 255, 0.38);
-  --panel-inner-shade: rgba(15, 15, 15, 0.10);
-  --grain-blend: normal;
-  --panel-blur: 30px;
-  --panel-saturate: 175%;
-  --panel-brightness: 100%;
-  --panel-shadow:
-    0 26px 48px -34px rgba(15, 15, 15, 0.42),
-    0 2px 3px -1px rgba(15, 15, 15, 0.06);
-  --panel-shadow-hover:
-    0 34px 64px -38px rgba(15, 15, 15, 0.48),
-    0 4px 8px -3px rgba(15, 15, 15, 0.08);
-
-  /* The identity pane is the same glass on a slightly cooler base, so it
-     differs by tint only, never by construction. */
-  --panel-id-tint-top: rgba(210, 210, 210, 0.38);
-  --panel-id-tint-bottom: rgba(245, 245, 245, 0.18);
-  --panel-id-specular: rgba(255, 255, 255, 0.34);
-  --panel-id-haze: rgba(233, 233, 233, 0.92);
-  --panel-id-line: rgba(15, 15, 15, 0.10);
-
-  /* Each theme ships its own crop of the wireframe art, and the two are
-     opposite in value: the dark one is a p99 of #4B4B4B on black, the light
-     one has a median of #F8F8F8 with almost no spread. One filter cannot
-     serve both, so the expansion — and the frame colour behind the image
-     while it decodes — is a token. The light chain darkens before it
-     stretches: a plain contrast() pivots on mid grey and would clip a
-     high-key image to flat white. */
-  --id-media-bg: #F0F0F0;
+  /* Cover wireframe */
+  --id-media-bg: #F2F2F2;
   --id-media-filter: brightness(.55) contrast(2.2) brightness(1.62);
-  --id-tag-fg: rgba(15, 15, 15, .74);
+  --id-tag-fg: rgba(10, 10, 10, .76);
   --id-tag-shadow: 0 1px 5px rgba(255, 255, 255, .95), 0 0 2px rgba(255, 255, 255, .9);
 
-  /* Backdrop the panes refract. Small, uneven light pools matter more than
-     one wide wash: after a 24px blur a wide wash is indistinguishable from a
-     flat tint, while scattered pools survive as soft mottling inside the
-     glass. */
-  /* The pools need a real value difference to survive blur, and on a light
-     page they have to be *darker* than the field to read at all: adding white
-     to #ECECEC clips. This is a soft grey cloud, not a glow. */
-  --ambient-light: rgba(255, 255, 255, 0.75);
-  --ambient-shade: rgba(15, 15, 15, 0.10);
-  --ambient-pool: rgba(255, 255, 255, 0.95);
-  --ambient-dip: rgba(15, 15, 15, 0.10);
+  /* Monochrome glitch shadows */
+  --glitch-a: rgba(10, 10, 10, 0.35);
+  --glitch-b: rgba(115, 115, 115, 0.45);
 
   --code-fg: #E0E0E0;
   --code-kw: #FFFFFF;
-  --code-fn: #AEB9C3;
-  --code-pill-bg: #262626;
-  --code-pill-fg: #C7C7C7;
+  --code-fn: #B4B4B4;
+  --code-pill-bg: #222222;
+  --code-pill-fg: #CCCCCC;
   --code-rule: #2A2A2A;
 
-  --canvas: #ECECEC;
-  --surface: #FAFAFA;
-  --surface-2: #F1F1F1;
-  --ink: #0F0F0F;
-  --muted: #575757;
-  --line: #D9D9D9;
-  --accent: #0F0F0F;
-  --accent-ink: #FFFFFF;
-  --accent-soft: #E9E9E9;
-  --accent-fill: #0F0F0F;
-  --accent-fill-ink: #FFFFFF;
-  --accent-fill-hover: #2B2B2B;
+  --mint-ink: #0A0A0A;
+  --mint-grid: rgba(10, 10, 10, 0.09);
 
-  --mint-ink: #0F0F0F;
-  --mint-grid: rgba(15, 15, 15, 0.09);
-
-  --ink-tile: #101010;
-  --ink-tile-line: #212121;
-  --ink-tile-fg: #E8E8E8;
+  --ink-tile: #0D0D0D;
+  --ink-tile-line: #1F1F1F;
+  --ink-tile-fg: #E6E6E6;
   --ink-tile-muted: #9A9A9A;
   --code-accent: #D4D4D4;
 
-  --contact-bg: #0F0F0F;
+  --contact-bg: #0D0D0D;
   --contact-fg: #FFFFFF;
-  --contact-muted: rgba(255, 255, 255, .76);
+  --contact-muted: rgba(255, 255, 255, .74);
 
-  /* The contact card is the one surface that inverts against the page: it is
-     near-black on a light page. Its button therefore inverts against the
-     CARD, not the page — a dark chip here would sink into it. These are a
-     light chip because the card it sits on is dark. */
-  --contact-btn-tint-top: #FBFBFB;
-  --contact-btn-tint-mid: #F1F1F1;
-  --contact-btn-tint-bottom: #E4E4E4;
-  --contact-btn-lift: rgba(255, 255, 255, 0.9);
-  --contact-btn-lift-fade: rgba(255, 255, 255, 0);
-  --contact-btn-rim-top: rgba(255, 255, 255, 0.95);
-  --contact-btn-rim-bottom: rgba(150, 150, 150, 0.55);
-  --contact-btn-rim-side: rgba(170, 170, 170, 0.35);
-  --contact-btn-edge: rgba(255, 255, 255, 0.10);
-  --contact-btn-label: #0B0B0B;
-  --contact-btn-drop: rgba(0, 0, 0, 0.55);
+  /* Inverse button inside the dark contact band */
+  --contact-btn-bg: #FAFAFA;
+  --contact-btn-bg-hover: #FFFFFF;
+  --contact-btn-edge: rgba(255, 255, 255, 0.16);
+  --contact-btn-label: #0A0A0A;
+  --contact-btn-drop: rgba(0, 0, 0, 0.42);
+  --contact-btn-drop-hover: rgba(0, 0, 0, 0.54);
 
-  /* Availability dot. A green, not the ink used everywhere else: the one
-     place on the page where a colour states a fact (open to offers) rather
-     than decorating one. Darkened from a stock #22C55E because the dot sits
-     on a #F1F1F1 pill and needs 3:1 against it to read as a mark, not a
-     smudge. */
+  /* Semantic availability indicator */
   --ok: #15803D;
-  --shadow: 0 18px 40px -30px rgba(0, 0, 0, 0.55);
+  --ok-ring: rgba(21, 128, 61, 0.16);
+  --shadow: 0 18px 40px -30px rgba(0, 0, 0, 0.45);
 }
 
 [data-theme="dark"] {
-  --canvas: #000000;
+  /* Pure neutral obsidian black/gray palette + cobalt mosaic/halftone token */
+  --canvas: #080808;
   --surface: #111111;
-  --surface-2: #1C1C1C;
-  --ink: #F4F4F4;
-  --muted: #9E9E9E;
-  --line: #242424;
-  --accent: #F4F4F4;
-  --accent-ink: #000000;
-  --accent-soft: #232323;
-  --accent-fill: #F4F4F4;
-  --accent-fill-ink: #000000;
-  --accent-fill-hover: #DCDCDC;
+  --surface-alt: #131313;
+  --surface-hover: #171717;
+  --surface-2: #1A1A1A;
+  --ink: #FAFAFA;
+  --muted: #A1A1A1;
+  --subtle: #737373;
+  --line: #222222;
+  --line-strong: #363636;
+  --hatch-line: rgba(255, 255, 255, 0.055);
+  --cobalt: #1A63FF;
+  --accent: #FAFAFA;
+  --accent-ink: #080808;
+  --accent-soft: #222222;
+  --accent-fill: #FAFAFA;
+  --accent-fill-ink: #080808;
+  --accent-fill-hover: #E5E5E5;
 
-  --mint-ink: #EDEDED;
-  --mint-grid: rgba(255, 255, 255, 0.07);
+  /* 5-level cobalt mosaic GitHub contribution heatmap */
+  --heat-0: #161616;
+  --heat-1: #001B5E;
+  --heat-2: #0031A8;
+  --heat-3: #004BE0;
+  --heat-4: #2E7BFF;
 
-  --ink-tile: #0E0E0E;
-  --ink-tile-line: #1E1E1E;
-  --ink-tile-fg: #E5E5E5;
+  --card-shadow: 0 16px 36px -26px rgba(0, 0, 0, 0.82);
+  --card-shadow-hover: 0 22px 46px -24px rgba(0, 0, 0, 0.92);
+
+  --mint-ink: #FAFAFA;
+  --mint-grid: rgba(255, 255, 255, 0.08);
+
+  --ink-tile: #0D0D0D;
+  --ink-tile-line: #1F1F1F;
+  --ink-tile-fg: #E6E6E6;
   --ink-tile-muted: #9A9A9A;
   --code-accent: #D4D4D4;
 
-  --contact-bg: #F5F5F5;
-  --contact-fg: #000000;
-  --contact-muted: rgba(0, 0, 0, .66);
+  --contact-bg: #FAFAFA;
+  --contact-fg: #0A0A0A;
+  --contact-muted: rgba(10, 10, 10, .68);
 
-  /* Mirror of the light theme: the card is near-white here, so its button is
-     the dark chip. Same relationship, opposite values. */
-  --contact-btn-tint-top: #2E2E2E;
-  --contact-btn-tint-mid: #282828;
-  --contact-btn-tint-bottom: #232323;
-  --contact-btn-lift: rgba(58, 58, 58, 0.75);
-  --contact-btn-lift-fade: rgba(48, 48, 48, 0);
-  --contact-btn-rim-top: rgba(70, 70, 70, 0.9);
-  --contact-btn-rim-bottom: rgba(92, 92, 92, 0.9);
-  --contact-btn-rim-side: rgba(70, 70, 70, 0.3);
-  --contact-btn-edge: rgba(255, 255, 255, 0.07);
+  --contact-btn-bg: #0A0A0A;
+  --contact-btn-bg-hover: #262626;
+  --contact-btn-edge: rgba(0, 0, 0, 0.14);
   --contact-btn-label: #FFFFFF;
-  --contact-btn-drop: rgba(0, 0, 0, 0.28);
+  --contact-btn-drop: rgba(0, 0, 0, 0.24);
+  --contact-btn-drop-hover: rgba(0, 0, 0, 0.34);
 
-  /* Lifted off the dark pill (#1C1C1C) so the mark stays legible; the light
-     theme's #15803D would sink into it. */
   --ok: #4ADE80;
+  --ok-ring: rgba(74, 222, 128, 0.18);
   --shadow: 0 20px 44px -30px rgba(0, 0, 0, 0.9);
 
-  /* Dark glass, same construction. The tint is lifted off the canvas rather
-     than milked white, the rim carries the light, and the specular is a low
-     sheen because a bright one on black reads as a smudge.
-     Dark must stay BLACK: the canvas is #000 and the pane is a dark lift over
-     it, not a grey fill. Raising the tint alphas toward mid-grey greys out the
-     whole page, which is what this replaced. */
-  --panel-tint-top: rgba(74, 74, 74, 0.30);
-  --panel-tint-bottom: rgba(16, 16, 16, 0.20);
-  --panel-specular: rgba(255, 255, 255, 0.16);
-  --panel-glint: rgba(255, 255, 255, 0.09);
-  --panel-haze: rgba(28, 28, 28, 0.95);
-  --panel-line: rgba(255, 255, 255, 0.13);
-  --panel-rim-light: rgba(255, 255, 255, 0.36);
-  --panel-rim-dark: rgba(0, 0, 0, 0.7);
-  --panel-rim-side: rgba(255, 255, 255, 0.10);
-  --panel-inner-shade: rgba(0, 0, 0, 0.7);
-  /* Same tile, stronger: the dark canvas needs more noise to read as grain, and
-     it is blended with `overlay`, which clamps black instead of lifting it. */
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.4'/%3E%3C/svg%3E");
-  --grain-blend: overlay;
-  --panel-brightness: 108%;
-  --panel-shadow:
-    0 30px 58px -38px rgba(0, 0, 0, 0.95),
-    0 1px 2px rgba(0, 0, 0, 0.55);
-  --panel-shadow-hover:
-    0 38px 74px -42px rgba(0, 0, 0, 1),
-    0 2px 6px rgba(0, 0, 0, 0.6);
+  --btn-bg: #FAFAFA;
+  --btn-bg-hover: #FFFFFF;
+  --btn-edge: rgba(255, 255, 255, 0.18);
+  --btn-label: #080808;
+  --btn-drop: rgba(0, 0, 0, 0.55);
+  --btn-drop-hover: rgba(0, 0, 0, 0.72);
 
-  --panel-id-tint-top: rgba(80, 80, 80, 0.28);
-  --panel-id-tint-bottom: rgba(14, 14, 14, 0.20);
-  --panel-id-specular: rgba(255, 255, 255, 0.15);
-  --panel-id-haze: rgba(26, 26, 26, 0.94);
-  --panel-id-line: rgba(255, 255, 255, 0.12);
+  --btn-quiet-edge: var(--line-strong);
+  --btn-quiet-hover: var(--surface-2);
 
-  /* Buttons invert: in light mode the chip is ink with a white label, here it
-     is paper with an ink label. It has to be the high-value element on the
-     page in both modes, so it cannot simply inherit --ink/--canvas: those are
-     already inverted, and reusing them would either vanish it into the canvas
-     or leave a dark chip floating on black.
-     The rims flip to dark-on-light for the same reason: a light rim over a
-     near-white chip is invisible, so the edge is drawn by shading it instead. */
-  --btn-tint-top: #FBFBFB;
-  --btn-tint-mid: #F1F1F1;
-  --btn-tint-bottom: #E4E4E4;
-  --btn-lift: rgba(255, 255, 255, 0.9);
-  --btn-lift-fade: rgba(255, 255, 255, 0);
-  --btn-rim-top: rgba(255, 255, 255, 0.95);
-  --btn-rim-bottom: rgba(150, 150, 150, 0.55);
-  --btn-rim-side: rgba(170, 170, 170, 0.35);
-  --btn-edge: rgba(255, 255, 255, 0.10);
-  --btn-label: #0B0B0B;
-  --btn-drop: rgba(0, 0, 0, 0.75);
-  --btn-drop-hover: rgba(0, 0, 0, 0.85);
-
-  /* The outline chip sits on black here, so its hairline is light rather than
-     dark, and its fill lightens on hover instead of darkening. */
-  --btn-quiet-edge: rgba(255, 255, 255, 0.34);
-  --btn-quiet-hover: rgba(255, 255, 255, 0.07);
-
-  /* The dark crop is already ink-on-black, so it only needs a small lift for
-     the thin mesh lines to survive the pane. Pushing it as hard as the light
-     crop would bloom the lines into grey haze. */
   --id-media-bg: #0A0A0A;
   --id-media-filter: contrast(1.1) brightness(1.12);
-  --id-tag-fg: rgba(255, 255, 255, .78);
+  --id-tag-fg: rgba(250, 250, 250, .78);
   --id-tag-shadow: 0 1px 6px rgba(0, 0, 0, .9), 0 0 2px rgba(0, 0, 0, .8);
 
-  /* Pools stay near-black: on this theme the depth comes from light lifting
-     off black at the glass edge, not from a grey field behind it. */
-  --ambient-light: rgba(255, 255, 255, 0.06);
-  --ambient-shade: rgba(0, 0, 0, 0.85);
-  --ambient-pool: rgba(255, 255, 255, 0.07);
-  --ambient-dip: rgba(0, 0, 0, 0.8);
+  --glitch-a: rgba(255, 255, 255, 0.65);
+  --glitch-b: rgba(161, 161, 161, 0.75);
 }

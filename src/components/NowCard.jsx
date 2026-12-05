@@ -1,5 +1,4 @@
 import { nowItems } from '../data/portfolio.js';
-import CardLight from './CardLight.jsx';
 import { useBlurFade } from './ui/useBlurFade.js';
 
 export default function NowCard() {
@@ -12,7 +11,6 @@ export default function NowCard() {
       style={reveal.style}
       onAnimationEnd={reveal.onAnimationEnd}
     >
-      <CardLight />
       <div>
         <p className="eyebrow">Now</p>
         <h2 className="card-title" style={{ marginTop: 6 }}>What I&rsquo;m working on</h2>

@@ -65,3 +65,37 @@ export function ChevronIcon() {
     </Glyph>
   );
 }
+
+export function ChevronLeftIcon() {
+  return (
+    <Glyph>
+      <path d="M15 6l-6 6 6 6" />
+    </Glyph>
+  );
+}
+
+export function ChevronRightIcon() {
+  return (
+    <Glyph>
+      <path d="M9 6l6 6-6 6" />
+    </Glyph>
+  );
+}
+
+export function SearchIcon() {
+  return (
+    <Glyph>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="M16 16l4.5 4.5" />
+    </Glyph>
+  );
+}
+
+export function MailIcon() {
+  return (
+    <Glyph>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="M3 7l9 6 9-6" />
+    </Glyph>
+  );
+}

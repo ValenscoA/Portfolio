@@ -1,0 +1,163 @@
+import { useEffect, useRef } from 'react';
+import { useMotionPrefs } from './ui/motion-prefs.js';
+
+const DARK_STOPS = [
+  [0.0, 8, 8, 8],
+  [0.22, 2, 14, 58],
+  [0.5, 0, 36, 148],
+  [0.78, 0, 68, 232],
+  [1.0, 18, 108, 255],
+];
+
+const LIGHT_STOPS = [
+  [0.0, 250, 250, 250],
+  [0.25, 216, 230, 255],
+  [0.55, 122, 168, 255],
+  [0.82, 26, 99, 255],
+  [1.0, 0, 71, 235],
+];
+
+function hashCell(c, r) {
+  let h = (c * 374761393 + r * 668265263) ^ 0x5bf03635;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+function sampleRamp(stops, value) {
+  const v = Math.max(0, Math.min(1, value));
+  for (let i = 0; i < stops.length - 1; i += 1) {
+    const a = stops[i];
+    const b = stops[i + 1];
+    if (v <= b[0] || i === stops.length - 2) {
+      const span = Math.max(1e-5, b[0] - a[0]);
+      const f = Math.max(0, Math.min(1, (v - a[0]) / span));
+      const r = Math.round(a[1] + (b[1] - a[1]) * f);
+      const g = Math.round(a[2] + (b[2] - a[2]) * f);
+      const bl = Math.round(a[3] + (b[3] - a[3]) * f);
+      return `rgb(${r}, ${g}, ${bl})`;
+    }
+  }
+  const last = stops[stops.length - 1];
+  return `rgb(${last[1]}, ${last[2]}, ${last[3]})`;
+}
+
+export default function PixelMosaicBanner({ theme }) {
+  const wrapRef = useRef(null);
+  const canvasRef = useRef(null);
+  const { calm, tier } = useMotionPrefs();
+
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    const canvas = canvasRef.current;
+    if (!wrap || !canvas) return undefined;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return undefined;
+
+    const stops = theme === 'light' ? LIGHT_STOPS : DARK_STOPS;
+    const finePointer =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    let width = 0;
+    let height = 0;
+    let tileSize = 18;
+    let cols = 0;
+    let rows = 0;
+    let cachedRect = null;
+    const hovered = { c: -1, r: -1 };
+
+    const draw = () => {
+      width = wrap.clientWidth;
+      height = wrap.clientHeight;
+      if (!width || !height) return;
+
+      const dpr = tier === 'low' ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+      const cw = Math.max(1, Math.round(width * dpr));
+      const ch = Math.max(1, Math.round(height * dpr));
+      if (canvas.width !== cw || canvas.height !== ch) {
+        canvas.width = cw;
+        canvas.height = ch;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      tileSize = width < 520 ? 14 : 18;
+      cols = Math.max(1, Math.ceil(width / tileSize));
+      rows = Math.max(1, Math.ceil(height / tileSize));
+
+      for (let r = 0; r < rows; r += 1) {
+        const t = rows > 1 ? r / (rows - 1) : 1;
+        const base = Math.pow(Math.max(0, 1 - t), 1.38);
+
+        for (let c = 0; c < cols; c += 1) {
+          const jitter = (hashCell(c, r) - 0.5) * 0.26 * (1 - t * 0.8);
+          let level = r === rows - 1 ? 0 : Math.max(0, Math.min(1, base + jitter));
+
+          if (hovered.c >= 0 && hovered.r >= 0) {
+            const dist = Math.abs(c - hovered.c) + Math.abs(r - hovered.r);
+            if (dist === 0) level = Math.min(1, level + 0.26);
+            else if (dist === 1) level = Math.min(1, level + 0.1);
+          }
+
+          ctx.fillStyle = sampleRamp(stops, level);
+          ctx.fillRect(c * tileSize, r * tileSize, tileSize + 0.5, tileSize + 0.5);
+        }
+      }
+    };
+
+    const canHover = finePointer && !calm && tier !== 'low';
+
+    const onPointerEnter = () => {
+      if (!canHover) return;
+      cachedRect = wrap.getBoundingClientRect();
+    };
+
+    const onPointerMove = (event) => {
+      if (!canHover || event.pointerType !== 'mouse') return;
+      const rect = cachedRect || (cachedRect = wrap.getBoundingClientRect());
+      if (!rect.width || !rect.height) return;
+      const nextC = Math.floor(((event.clientX - rect.left) * (width / rect.width)) / tileSize);
+      const nextR = Math.floor(((event.clientY - rect.top) * (height / rect.height)) / tileSize);
+      if (nextC === hovered.c && nextR === hovered.r) return;
+      hovered.c = nextC;
+      hovered.r = nextR;
+      draw();
+    };
+
+    const onPointerLeave = () => {
+      cachedRect = null;
+      if (hovered.c === -1 && hovered.r === -1) return;
+      hovered.c = -1;
+      hovered.r = -1;
+      draw();
+    };
+
+    const invalidateRect = () => {
+      cachedRect = null;
+    };
+
+    draw();
+
+    const resizeObserver =
+      typeof ResizeObserver === 'function' ? new ResizeObserver(draw) : null;
+    resizeObserver?.observe(wrap);
+
+    wrap.addEventListener('pointerenter', onPointerEnter, { passive: true });
+    wrap.addEventListener('pointermove', onPointerMove, { passive: true });
+    wrap.addEventListener('pointerleave', onPointerLeave, { passive: true });
+    window.addEventListener('scroll', invalidateRect, { passive: true });
+
+    return () => {
+      resizeObserver?.disconnect();
+      wrap.removeEventListener('pointerenter', onPointerEnter);
+      wrap.removeEventListener('pointermove', onPointerMove);
+      wrap.removeEventListener('pointerleave', onPointerLeave);
+      window.removeEventListener('scroll', invalidateRect);
+    };
+  }, [calm, theme, tier]);
+
+  return (
+    <div className="hero-mosaic" ref={wrapRef} aria-hidden="true">
+      <canvas ref={canvasRef} />
+    </div>
+  );
+}

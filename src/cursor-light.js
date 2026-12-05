@@ -16,9 +16,10 @@
 const FINE_POINTER = '(hover: hover) and (pointer: fine)';
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 
-// The page is laid out at `zoom: 0.9` on <html>, so CSS lengths render at 90%
-// of their numeric value while pointer and bounding-box numbers stay in real
-// pixels. Divide by this before writing any length into CSS.
+// The page is laid out with a fractional `zoom` on <html> (see base.css), so
+// CSS lengths render at that fraction of their numeric value while pointer and
+// bounding-box numbers stay in real pixels. Divide by this before writing any
+// length into CSS.
 //
 // Read from documentElement specifically: `zoom` does not inherit as a computed
 // value, so getComputedStyle(card).zoom reports 1 on every descendant even

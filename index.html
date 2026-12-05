@@ -6,11 +6,9 @@
 <meta name="color-scheme" content="light dark">
 <title>Valensco Aurelius — Computer Science Portfolio</title>
 <meta name="description" content="Portfolio of Valensco Aurelius, a Computer Science student at Sunway University building full-stack applications, AI tooling, and developer infrastructure.">
-<!-- The boot screen is dark and covers the first paint, but it lives in the JS
-     bundle; until that arrives the browser would otherwise paint its default
-     white. Body paints over this with the theme's canvas colour once the sheet
-     loads, so light theme is unaffected. -->
-<style>html { background: #060607; }</style>
+<!-- Default paint before JS/CSS arrive; light theme overrides immediately via
+     data-theme set in the inline boot script below so reloads never flash. -->
+<style>html { background: #080808; } html[data-theme="light"] { background: #FAFAFA; }</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400&family=Bricolage+Grotesque:opsz,wght@12..96,400..700&display=swap" rel="stylesheet">

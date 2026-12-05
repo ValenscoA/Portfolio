@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { profile } from '../data/portfolio.js';
-import CardLight from './CardLight.jsx';
 import DecryptedText from './ui/DecryptedText.jsx';
 import GlitchText from './ui/GlitchText.jsx';
 import TiltSurface from './ui/TiltSurface.jsx';
@@ -16,7 +15,7 @@ import coverDarkWebp from '../assets/va-cover-dark.webp';
 import coverLight from '../assets/va-cover-light.jpg';
 import coverLightWebp from '../assets/va-cover-light.webp';
 
-const formatKualaLumpurTime = () => {
+const TIME_FORMATTER = (() => {
   try {
     return new Intl.DateTimeFormat('en-GB', {
       timeZone: 'Asia/Kuala_Lumpur',
@@ -24,28 +23,60 @@ const formatKualaLumpurTime = () => {
       minute: '2-digit',
       second: '2-digit',
       hour12: false,
-    }).format(new Date());
+    });
+  } catch {
+    return null;
+  }
+})();
+
+const formatKualaLumpurTime = () => {
+  if (!TIME_FORMATTER) return '';
+  try {
+    return TIME_FORMATTER.format(new Date());
   } catch {
     return '';
   }
 };
 
+function LiveClock() {
+  const [clock, setClock] = useState(formatKualaLumpurTime);
+
+  useEffect(() => {
+    let id = 0;
+
+    const start = () => {
+      if (id || document.hidden) return;
+      setClock(formatKualaLumpurTime());
+      id = setInterval(() => setClock(formatKualaLumpurTime()), 1000);
+    };
+
+    const stop = () => {
+      if (id) {
+        clearInterval(id);
+        id = 0;
+      }
+    };
+
+    const onVisibility = () => (document.hidden ? stop() : start());
+
+    start();
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      stop();
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, []);
+
+  return clock ? <span className="id-clock"> &middot; {clock}</span> : null;
+}
+
 export default function IdentityCard({ theme, revealed = true }) {
   const dark = theme !== 'light';
   const cover = dark ? coverDark : coverLight;
   const coverWebp = dark ? coverDarkWebp : coverLightWebp;
-  const [clock, setClock] = useState(formatKualaLumpurTime);
-
-  useEffect(() => {
-    const id = setInterval(() => {
-      setClock(formatKualaLumpurTime());
-    }, 1000);
-    return () => clearInterval(id);
-  }, []);
 
   return (
     <article className="card c-id" aria-label={`About ${profile.name}`}>
-      <CardLight />
       <TiltSurface className="id-media" maxTilt={3.5}>
         <picture>
           <source type="image/webp" srcSet={coverWebp} />
@@ -69,7 +100,7 @@ export default function IdentityCard({ theme, revealed = true }) {
         <span className="id-hud id-hud--br" aria-hidden="true" />
         <span className="id-media-tag">
           <DecryptedText text={profile.locationShort} triggerOnMount active={revealed} />
-          {clock ? <span className="id-clock"> &middot; {clock}</span> : null}
+          <LiveClock />
         </span>
       </TiltSurface>
       <div className="id-copy">
@@ -87,7 +118,7 @@ export default function IdentityCard({ theme, revealed = true }) {
                     target="_blank"
                     rel="noreferrer noopener"
                   >
-                    <GlitchText text={item.value} />
+                    <GlitchText text={item.value} scramble />
                   </a>
                 ) : (
                   item.value

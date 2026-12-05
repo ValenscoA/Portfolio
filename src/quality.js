@@ -30,6 +30,7 @@ const LOW_AT_MS = 34;
 // cannot demote a machine that is otherwise keeping up.
 const WINDOW_FRAMES = 90;
 const WINDOWS_BEFORE_DEMOTION = 2;
+const MAX_WINDOWS = 4;
 
 export const QUALITY_EVENT = 'va:quality';
 
@@ -78,39 +79,60 @@ export function watchFrameHealth() {
   let frames = [];
   let last = performance.now();
   let badWindows = 0;
+  let windowsSampled = 0;
   let running = true;
   let handle = 0;
   // Startup is not representative: font load, first paint and image decode all
   // land in the first moments, and demoting on those would punish every visit.
   const settleUntil = last + 2000;
 
+  const stop = () => {
+    running = false;
+    cancelAnimationFrame(handle);
+    handle = 0;
+  };
+
   const step = (now) => {
-    if (!running) return;
-    handle = requestAnimationFrame(step);
-    const delta = now - last;
-    last = now;
-    if (delta <= 0 || delta > 250) return; // tab was hidden or the machine slept
-    frames.push(delta);
-    if (frames.length < WINDOW_FRAMES) return;
-
-    const sorted = [...frames].sort((a, b) => a - b);
-    frames = [];
-    if (now < settleUntil || document.hidden) return;
-
-    const p75 = percentile(sorted, 0.75);
-    const budget = currentTier() === 'high' ? MEDIUM_AT_MS : LOW_AT_MS;
-    if (p75 <= budget) {
-      badWindows = 0;
+    if (!running || document.hidden) {
+      handle = 0;
       return;
     }
+    const delta = now - last;
+    last = now;
+    if (delta > 0 && delta <= 250) {
+      frames.push(delta);
+    }
 
-    badWindows += 1;
-    if (badWindows < WINDOWS_BEFORE_DEMOTION) return;
+    if (frames.length >= WINDOW_FRAMES) {
+      const sorted = [...frames].sort((a, b) => a - b);
+      frames = [];
+      if (now >= settleUntil) {
+        windowsSampled += 1;
+        const p75 = percentile(sorted, 0.75);
+        const budget = currentTier() === 'high' ? MEDIUM_AT_MS : LOW_AT_MS;
+        if (p75 <= budget) {
+          badWindows = 0;
+        } else {
+          badWindows += 1;
+          if (badWindows >= WINDOWS_BEFORE_DEMOTION) {
+            badWindows = 0;
+            if (currentTier() === 'high') setTier('medium', `p75 ${Math.round(p75)}ms`);
+            else if (currentTier() === 'medium') {
+              setTier('low', `p75 ${Math.round(p75)}ms`);
+              stop();
+              return;
+            }
+          }
+        }
 
-    badWindows = 0;
-    if (currentTier() === 'high') setTier('medium', `p75 ${Math.round(p75)}ms`);
-    else if (currentTier() === 'medium') setTier('low', `p75 ${Math.round(p75)}ms`);
-    else running = false;
+        if (windowsSampled >= MAX_WINDOWS || currentTier() === 'low') {
+          stop();
+          return;
+        }
+      }
+    }
+
+    if (running) handle = requestAnimationFrame(step);
   };
 
   handle = requestAnimationFrame(step);
@@ -118,12 +140,14 @@ export function watchFrameHealth() {
   const onVisibility = () => {
     frames = [];
     last = performance.now();
+    if (!document.hidden && running && !handle) {
+      handle = requestAnimationFrame(step);
+    }
   };
   document.addEventListener('visibilitychange', onVisibility);
 
   return () => {
-    running = false;
-    cancelAnimationFrame(handle);
+    stop();
     document.removeEventListener('visibilitychange', onVisibility);
   };
 }

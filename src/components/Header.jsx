@@ -1,7 +1,5 @@
 import { m } from 'motion/react';
 import { navItems, profile } from '../data/portfolio.js';
-import DecryptedText from './ui/DecryptedText.jsx';
-import ScrollProgress from './ui/ScrollProgress.jsx';
 import ThemeSwitch from './ui/ThemeSwitch.jsx';
 import { useMotionPrefs } from './ui/motion-prefs.js';
 
@@ -10,9 +8,9 @@ export default function Header({ activeBoard, onSelectBoard, theme, onToggleThem
 
   return (
     <header className="site-header">
-      <div className="wrap header-inner">
+      <div className="header-inner">
         <a className="brand" href="#top">
-          <DecryptedText text={profile.wordmark} />
+          {profile.wordmark}
         </a>
         <div className="header-tools">
           <nav className="nav" aria-label="Sections">
@@ -49,7 +47,6 @@ export default function Header({ activeBoard, onSelectBoard, theme, onToggleThem
           <ThemeSwitch theme={theme} onToggle={onToggleTheme} />
         </div>
       </div>
-      <ScrollProgress />
     </header>
   );
 }

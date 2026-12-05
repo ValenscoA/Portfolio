@@ -2,23 +2,14 @@ import { useState } from 'react';
 import { AnimatePresence, m } from 'motion/react';
 import { writing } from '../data/portfolio.js';
 import { ChevronIcon } from './Icons.jsx';
-import CardLight from './CardLight.jsx';
 import { useMotionPrefs } from './ui/motion-prefs.js';
-import { useBlurFade } from './ui/useBlurFade.js';
 
 export default function WritingCard() {
-  const reveal = useBlurFade({ delay: 70 });
   const { calm } = useMotionPrefs();
   const [openIndex, setOpenIndex] = useState(0);
 
   return (
-    <article
-      className={`card c-writing ${reveal.className}`.trim()}
-      ref={reveal.ref}
-      style={reveal.style}
-      onAnimationEnd={reveal.onAnimationEnd}
-    >
-      <CardLight />
+    <div className="rail-band c-writing">
       <div>
         <p className="eyebrow">Notes</p>
         <h2 className="card-title" style={{ marginTop: 6 }}>Notes from the build</h2>
@@ -37,11 +28,8 @@ export default function WritingCard() {
                 <span className="write-date">{item.date}</span>
                 <span className="write-heading">
                   <span className="write-title">{item.title}</span>
-                  <span className="write-meta">
-                    {item.readTime ? <span className="write-read">{item.readTime}</span> : null}
-                    <span className={`write-chevron${isOpen ? ' is-open' : ''}`} aria-hidden="true">
-                      <ChevronIcon />
-                    </span>
+                  <span className={`write-chevron${isOpen ? ' is-open' : ''}`} aria-hidden="true">
+                    <ChevronIcon />
                   </span>
                 </span>
                 <span className="write-note">{item.note}</span>
@@ -65,6 +53,6 @@ export default function WritingCard() {
           );
         })}
       </ul>
-    </article>
+    </div>
   );
 }

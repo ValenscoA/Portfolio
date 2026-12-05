@@ -3,10 +3,10 @@ import { useMotionPrefs } from './motion-prefs.js';
 
 /**
  * Subtle 3D perspective tilt wrapper for inner media previews.
- * Active only on fine pointers and above the low quality tier.
+ * Active only on fine pointers and on the high quality tier.
  */
 export default function TiltSurface({ children, className = '', maxTilt = 4 }) {
-  const { calm } = useMotionPrefs();
+  const { tier, calm } = useMotionPrefs();
   const ref = useRef(null);
 
   useEffect(() => {
@@ -21,22 +21,31 @@ export default function TiltSurface({ children, className = '', maxTilt = 4 }) {
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-    if (calm || !finePointer) {
+    if (calm || tier !== 'high' || !finePointer) {
       reset();
       return undefined;
     }
 
     let raf = 0;
     let nextTransform = '';
+    let cachedRect = null;
+
+    const invalidate = () => {
+      cachedRect = null;
+    };
 
     const paint = () => {
       raf = 0;
       el.style.transform = nextTransform;
     };
 
+    const onEnter = () => {
+      cachedRect = el.getBoundingClientRect();
+    };
+
     const onMove = (event) => {
       if (event.pointerType !== 'mouse') return;
-      const rect = el.getBoundingClientRect();
+      const rect = cachedRect || (cachedRect = el.getBoundingClientRect());
       if (!rect.width || !rect.height) return;
       const px = (event.clientX - rect.left) / rect.width - 0.5;
       const py = (event.clientY - rect.top) / rect.height - 0.5;
@@ -51,19 +60,26 @@ export default function TiltSurface({ children, className = '', maxTilt = 4 }) {
         cancelAnimationFrame(raf);
         raf = 0;
       }
+      cachedRect = null;
       reset();
     };
 
+    el.addEventListener('pointerenter', onEnter, { passive: true });
     el.addEventListener('pointermove', onMove, { passive: true });
     el.addEventListener('pointerleave', onLeave, { passive: true });
+    window.addEventListener('scroll', invalidate, { passive: true });
+    window.addEventListener('resize', invalidate);
 
     return () => {
       if (raf) cancelAnimationFrame(raf);
+      el.removeEventListener('pointerenter', onEnter);
       el.removeEventListener('pointermove', onMove);
       el.removeEventListener('pointerleave', onLeave);
+      window.removeEventListener('scroll', invalidate);
+      window.removeEventListener('resize', invalidate);
       reset();
     };
-  }, [calm, maxTilt]);
+  }, [calm, maxTilt, tier]);
 
   return (
     <div ref={ref} className={`ui-tilt ${className}`.trim()}>

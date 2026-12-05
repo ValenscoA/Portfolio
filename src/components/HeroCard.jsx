@@ -1,6 +1,5 @@
 import { profile } from '../data/portfolio.js';
 import { ArrowIcon } from './Icons.jsx';
-import CardLight from './CardLight.jsx';
 import AnimatedShinyText from './ui/AnimatedShinyText.jsx';
 import BlurText from './ui/BlurText.jsx';
 import Magnet from './ui/Magnet.jsx';
@@ -21,7 +20,6 @@ export default function HeroCard({ onShowBoard, revealed = true }) {
 
   return (
     <article className="card c-hero">
-      <CardLight />
       <div className="hero-top">
         <p className="eyebrow">{profile.eyebrow}</p>
         <p className="pill">

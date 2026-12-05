@@ -1,291 +1,187 @@
-/* Hero */
-.c-hero {
-  grid-column: span 7;
-  grid-row: span 2;
-  min-height: 372px;
-  justify-content: space-between;
-  gap: 24px;
-}
-
-.hero-top {
+/* Hero Profile (clean avatar + heading + links + quiet Now strip) */
+.hero-profile {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  flex-direction: column;
 }
 
-.pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 12.5px;
-  color: var(--muted);
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 6px 11px;
+.hero-mosaic {
+  width: 100%;
+  height: clamp(104px, 16vw, 148px);
+  display: block;
+  overflow: hidden;
+  background: var(--canvas);
 }
 
-/* The availability mark on the hero pill. Green because it reports a state
-   (open to offers), and this is the only place on the page a colour carries
-   meaning instead of identity; see --ok in tokens.css. Size, not colour, is
-   what makes it a dot rather than a badge. */
+.hero-mosaic canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.hero-body {
+  padding-top: 0;
+  gap: 14px;
+}
+
+.hero-identity {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: -28px;
+  position: relative;
+  z-index: 2;
+}
+
+.hero-avatar {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 0 0 3px var(--canvas);
+  display: grid;
+  place-items: center;
+  flex: none;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.25rem;
+  letter-spacing: -.03em;
+  color: var(--ink);
+}
+
+.hero-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  display: block;
+}
+
+.hero-avatar-dot {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  z-index: 2;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--ok);
+  border: 2px solid var(--canvas);
+}
+
+.hero-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.hero-heading h1 {
+  font-family: var(--font-name);
+  font-weight: 700;
+  font-optical-sizing: auto;
+  font-size: clamp(1.55rem, 1.3rem + 1vw, 1.95rem);
+  line-height: 1.1;
+  letter-spacing: -.025em;
+  color: var(--ink);
+}
+
 .dot {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: var(--ok);
   flex: none;
 }
 
-.hero-copy {
+.hero-sub {
   display: flex;
-  flex-direction: column;
-  gap: 14px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  color: var(--muted);
 }
 
-.hero-role-row {
+.hero-status {
   display: inline-flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  font-size: 13.5px;
+  gap: 6px;
   color: var(--ink);
 }
 
-.hero-role-prefix {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: var(--muted);
-  padding: 3px 8px;
-  border-radius: 6px;
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-}
-
-/* The name, in Bricolage Grotesque at 700.
-   The face carries an optical-size axis, so it is asked for a display-sized
-   cut here: that tightens the joins and sharpens the terminals as the name
-   grows, which is the behaviour a heading wants and a body face should not
-   imitate. Tracking is pulled in slightly because Bricolage is wide by
-   default at this size; line-height stays tight for its compact metric. */
-.c-hero h1 {
-  font-family: var(--font-name);
-  font-weight: 700;
-  font-optical-sizing: auto;
-  font-size: clamp(2.3rem, 1.5rem + 2.8vw, 3.55rem);
-  line-height: 1.06;
-  letter-spacing: -.025em;
-  color: var(--ink);
-  max-width: 16ch;
+.hero-sub-sep {
+  opacity: .55;
 }
 
 .hero-lead {
-  color: var(--muted);
-  font-size: clamp(1rem, .95rem + .3vw, 1.125rem);
+  color: var(--ink);
+  opacity: .88;
+  font-size: 15px;
   line-height: 1.6;
-  max-width: 52ch;
+  max-width: 58ch;
+}
+
+.hero-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.hero-meta-row a {
+  text-decoration: none;
+  border-bottom: 1px solid var(--line);
+  transition: color .15s ease, border-color .15s ease;
+}
+.hero-meta-row a:hover {
+  color: var(--ink);
+  border-color: var(--ink);
 }
 
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 10px;
+  padding-top: 2px;
 }
 
-/* Identity card */
-.c-id {
-  grid-column: span 5;
-  grid-row: span 2;
-  /* Same construction as a base pane, with the cooler identity tint and the
-     same two always-on glints. The glints have to be repeated here because
-     this rule sets background-image from scratch. */
-  background-image:
-    linear-gradient(
-      168deg,
-      var(--panel-id-tint-top) 0%,
-      var(--panel-id-tint-bottom) 55%,
-      var(--panel-id-tint-bottom) 100%
-    ),
-    radial-gradient(46% 26% at 92% 112%, var(--panel-glint) 0%, transparent 62%),
-    linear-gradient(180deg, var(--panel-glint) 0%, transparent 4%);
-  border-color: var(--panel-id-line);
-  color: var(--mint-ink);
-  justify-content: space-between;
-  gap: 18px;
-}
-
-/* Same glass, cooler light: only the specular changes, so the pane reads as
-   one material catching a different part of the room.
-   The pool is the same element the base pane uses, so this card tracks the
-   cursor too instead of being pinned top-left, and it is hidden until the
-   pointer arrives. The radius is smaller than the base pane's because this card
-   is narrower and the pool would otherwise spill over the wireframe image.
-
-   Only the radius and the colour are overridden here. Size, position and the
-   transform all come from .card-light, so this pane keeps the compositor-only
-   movement instead of re-rasterising on every pointer sample. */
-.c-id .card-light {
-  --light-r: var(--light-r-id, 7rem);
-  background: radial-gradient(
-    circle closest-side,
-    var(--panel-id-specular) 0%,
-    transparent 100%
-  );
-}
-
-/* Identity media. The wireframe mesh replaces the initials placeholder, so
-   the pane now opens on an image rather than set type. Each theme supplies
-   its own 16:9 crop, so the frame is identical in either mode and switching
-   themes does not move anything. */
-.id-media {
-  position: relative;
-  flex: 1 1 auto;
-  aspect-ratio: 16 / 9;
-  min-height: 176px;
-  border-radius: 18px;
-  overflow: hidden;
-  background: var(--id-media-bg);
+/* Quiet Now strip */
+.now-strip {
   display: grid;
-  place-items: center;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+  background: var(--line);
+  gap: 1px;
 }
 
-.id-media-img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center center;
-  /* Theme-owned: the dark crop is ink-on-black and needs a lift, the light
-     crop is high-key and needs its tones pulled apart. */
-  filter: var(--id-media-filter);
-  transition: transform .5s cubic-bezier(.22, .61, .36, 1);
-}
-
-@media (hover: hover) {
-  .c-id:hover .id-media-img { transform: scale(1.025); }
-  .c-id:hover .id-hud { opacity: .82; }
-}
-
-.id-hud {
-  position: absolute;
-  width: 10px;
-  height: 10px;
-  border-color: var(--id-tag-fg);
-  border-style: solid;
-  border-width: 0;
-  opacity: .42;
-  pointer-events: none;
-  transition: opacity .22s ease;
-}
-.id-hud--tl { top: 12px; left: 12px; border-top-width: 1.5px; border-left-width: 1.5px; }
-.id-hud--tr { top: 12px; right: 12px; border-top-width: 1.5px; border-right-width: 1.5px; }
-.id-hud--bl { bottom: 12px; left: 12px; border-bottom-width: 1.5px; border-left-width: 1.5px; }
-.id-hud--br { bottom: 12px; right: 12px; border-bottom-width: 1.5px; border-right-width: 1.5px; }
-
-.id-clock {
-  font-variant-numeric: tabular-nums;
-  opacity: .88;
-}
-
-.id-meta-link {
-  text-decoration: none;
-  border-bottom: 1px solid var(--line);
-  transition: border-color .16s ease;
-}
-.id-meta-link:hover { border-color: var(--ink); }
-
-.id-media-tag {
-  position: absolute;
-  left: 14px;
-  bottom: 12px;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  color: var(--id-tag-fg);
-  /* The mesh lines run right under this label, so it carries its own glow in
-     the opposite direction to the artwork behind it. */
-  text-shadow: var(--id-tag-shadow);
-}
-
-.c-id .eyebrow { color: var(--mint-ink); opacity: .7; }
-
-/* The cover is served through a <picture>; `display: contents` keeps the image
-   absolutely positioned against .id-media exactly as it was before. */
-.id-media picture { display: contents; }
-
-.id-name {
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-size: clamp(1.5rem, 1.2rem + 1vw, 1.85rem);
-  line-height: 1.12;
-  letter-spacing: -.02em;
-  margin-top: 4px;
-}
-
-.id-meta {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px 16px;
-  margin-top: 14px;
-}
-.id-meta div { display: grid; gap: 2px; }
-.id-meta dt {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  opacity: .65;
-}
-.id-meta dd { font-size: 13.5px; line-height: 1.4; }
-
-/* Now.
-   The label sits beside its entry rather than above it. Stacked, the three
-   one-word labels (BUILDING, LEARNING, STATUS) each claimed a full line and
-   left the text column narrow enough to wrap the notes onto three lines; beside
-   it, the same content fits in a much shorter card. Measured on this grid:
-   343px stacked, 267px stated this way — and it is the Now card, not Toolkit,
-   that sets the row height, so both cards shrink. */
-.c-now { grid-column: span 5; }
-
-.now-list {
+.now-cell {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 14px clamp(14px, 2.2vw, 18px);
+  background: var(--canvas);
+  text-align: left;
 }
-.now-item {
-  display: grid;
-  grid-template-columns: 90px minmax(0, 1fr);
-  column-gap: 10px;
-  row-gap: 2px;
-  align-items: baseline;
-  padding: 6px 8px;
-  margin-inline: -8px;
-  border-radius: 10px;
-  transition: background-color .16s ease;
-}
-@media (hover: hover) {
-  .now-item:hover { background: var(--surface-2); }
-}
+
 .now-label {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 10px;
   letter-spacing: .12em;
   text-transform: uppercase;
   color: var(--muted);
-  padding-top: 2px;
 }
+
 .now-dot {
   width: 5px;
   height: 5px;
@@ -294,67 +190,142 @@
   opacity: .55;
   flex: none;
 }
+
 .now-dot.is-live {
   background: var(--ok);
   opacity: 1;
-  box-shadow: 0 0 0 3px rgba(74, 222, 128, .15);
+  box-shadow: 0 0 0 3px var(--ok-ring);
 }
-/* The label occupies the first cell, so the title and note take the second and
-   stack under each other inside it. */
-.now-item .now-head,
-.now-item .now-note { grid-column: 2; }
-.now-head {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px 8px;
-}
-.now-head strong { font-size: 14.5px; font-weight: 500; }
+
 .now-tag {
   font-family: var(--font-mono);
   font-size: 9.5px;
   letter-spacing: .04em;
-  padding: 2px 7px;
-  border-radius: 6px;
+  padding: 2px 6px;
+  border-radius: 5px;
   background: var(--surface-2);
   border: 1px solid var(--line);
   color: var(--muted);
+  white-space: nowrap;
 }
-.now-note { font-size: 13px; color: var(--muted); line-height: 1.4; }
 
-/* Skills.
-   The groups are flattened into ONE grid (`display: contents` on each group div)
-   instead of each being its own two-column grid. Per-group grids cannot size a
-   column to the widest label across all four, so a fixed column width either
-   wrapped "BACKEND & DATA" and "TOOLS & HARDWARE" onto two lines — which is what
-   made the card uneven and hard to read — or left dead space for the short
-   labels. As a single grid the label column sizes to the widest label once, every
-   label stays on one line, and all four tag rows share one left edge. */
-.c-skills { grid-column: span 7; }
+.now-cell-title {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink);
+  line-height: 1.3;
+}
 
-.skills-head {
+.now-cell-note {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+/* GitHub Contribution Heatmap */
+.heatmap-band {
+  gap: 14px;
+}
+
+.heatmap-head {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 8px 14px;
+  gap: 10px 16px;
 }
 
-.skill-active-hint {
+.heatmap-scroll {
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.heatmap-scroll::-webkit-scrollbar { display: none; }
+
+.heatmap-wrap {
+  min-width: 620px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.heatmap-months {
+  display: grid;
+  grid-template-columns: repeat(52, minmax(0, 1fr));
+  gap: 3px;
   font-family: var(--font-mono);
-  font-size: 10.5px;
-  color: var(--muted);
-  padding: 4px 9px;
-  border-radius: 999px;
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-  transition: color .18s ease, border-color .18s ease;
+  font-size: 9.5px;
+  color: var(--subtle);
 }
 
-.skill-active-hint.is-active {
-  color: var(--ink);
-  border-color: var(--panel-line);
+.heatmap-months span {
+  white-space: nowrap;
 }
+
+.heatmap-grid {
+  display: grid;
+  grid-template-columns: repeat(52, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.heatmap-col {
+  display: grid;
+  grid-template-rows: repeat(7, 1fr);
+  gap: 3px;
+}
+
+.heatmap-cell {
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 1px;
+  background: var(--heat-0);
+  transition: transform .12s ease, outline-color .12s ease;
+}
+
+.heatmap-cell[data-level="1"] { background: var(--heat-1); }
+.heatmap-cell[data-level="2"] { background: var(--heat-2); }
+.heatmap-cell[data-level="3"] { background: var(--heat-3); }
+.heatmap-cell[data-level="4"] { background: var(--heat-4); }
+
+@media (hover: hover) {
+  .heatmap-cell:hover {
+    transform: scale(1.25);
+    outline: 1px solid var(--ink);
+    outline-offset: 0;
+    position: relative;
+    z-index: 2;
+  }
+}
+
+.heatmap-cell--legend {
+  width: 10px;
+  height: 10px;
+  aspect-ratio: auto;
+  flex: none;
+}
+
+.heatmap-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.heatmap-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  color: var(--subtle);
+}
+
+/* Skills. */
+.c-skills { gap: 16px; }
 
 .skill-grid {
   display: grid;
@@ -392,30 +363,6 @@
   border: 1px solid var(--line);
   color: var(--muted);
   white-space: nowrap;
-  transition: color .16s ease, border-color .16s ease, opacity .16s ease, background-color .16s ease;
-}
-.tags li:has(.skill-chip) {
-  padding: 0;
-}
-.tags li.is-dim {
-  opacity: .42;
-}
-.skill-chip {
-  display: block;
-  padding: 5px 9px;
-  border-radius: inherit;
-  color: inherit;
-  transition: background-color .16s ease, color .16s ease;
-}
-.skill-chip.is-selected {
-  background: var(--accent);
-  color: var(--accent-ink);
-}
-@media (hover: hover) {
-  .tags li:hover {
-    color: var(--ink);
-    border-color: var(--panel-line);
-  }
 }
 
 /* Section heading */
@@ -424,15 +371,14 @@
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 14px 24px;
-  margin-bottom: 16px;
+  gap: 12px 20px;
 }
 
 .section-title {
   font-family: var(--font-display);
-  font-weight: 500;
-  font-size: clamp(1.7rem, 1.35rem + 1.4vw, 2.35rem);
-  line-height: 1.1;
+  font-weight: 600;
+  font-size: clamp(1.35rem, 1.15rem + .8vw, 1.7rem);
+  line-height: 1.12;
   letter-spacing: -.02em;
   margin-top: 4px;
 }
@@ -476,26 +422,65 @@
   gap: 6px;
 }
 
-.work-filter-count {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  opacity: .72;
-}
-
-/* Work */
+/* Work (flush 2-column hairline grid inside the 740px rail) */
 .work-grid {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+}
+
+.work-slot {
+  display: flex;
+  min-width: 0;
+  background: var(--canvas);
+}
+
+.work-slot:last-child:nth-child(odd) {
+  grid-column: span 2;
+}
+
+.work-slot > .c-project {
+  width: 100%;
+  flex: 1 1 auto;
 }
 
 [hidden] { display: none !important; }
 
-/* Project cards */
+/* Project cells */
 .c-project {
-  grid-column: span 6;
-  padding: 14px 14px 20px;
-  gap: 18px;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(14px, 2.2vw, 20px);
+  gap: 14px;
+  background: var(--canvas);
+  transition: background-color .18s ease;
+}
+
+@media (hover: hover) {
+  .c-project:hover {
+    background: var(--surface-hover);
+  }
+}
+
+@media (min-width: 640px) {
+  .work-grid--single .work-slot {
+    grid-column: span 2;
+  }
+  .work-grid--single .c-project {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    align-items: stretch;
+    gap: 20px;
+    padding: clamp(16px, 2.4vw, 22px);
+  }
+  .work-grid--single .c-project .preview {
+    height: 100%;
+  }
+  .work-grid--single .c-project .project-body {
+    padding-block: 4px;
+    padding-inline: 2px;
+  }
 }
 .preview--image {
   position: relative;
@@ -522,36 +507,15 @@
     transform: scale(1.03);
   }
 }
-.preview-badge {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: .06em;
-  padding: 4px 9px;
-  border-radius: 999px;
-  background: var(--panel-haze);
-  border: 1px solid var(--panel-line);
-  color: var(--ink);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  pointer-events: none;
-}
 .preview--contain {
   background: var(--ink-tile);
   padding: 22px;
 }
 .preview--contain img { object-fit: contain; }
-.preview--contain .preview-badge {
-  background: rgba(16, 16, 16, .82);
-  border-color: rgba(255, 255, 255, .14);
-  color: #F4F4F4;
-}
 
 .preview {
   aspect-ratio: 16 / 10;
-  border-radius: 16px;
+  border-radius: 14px;
   background: var(--surface-2);
   border: 1px solid var(--line);
   padding: 14px;
@@ -560,21 +524,6 @@
   gap: 10px;
   overflow: hidden;
   min-width: 0;
-}
-
-/* Relay and Note Manager draw a mock, not a screenshot. At the shared 16:10 the
-   two mocks filled the top third and left ~150px of empty pane beneath their
-   last row, which read as a rendering fault rather than as space — measured
-   natural content height is 151px against a 300px box.
-
-   So these two hug their content instead of a ratio. `aspect-ratio: auto` is
-   what frees them; the min-height keeps the pane from collapsing to a strip on
-   a narrow column, where the mock reflows to more lines. The screenshot-backed
-   cards keep 16:10, because their images are cropped to it. */
-.preview--short {
-  aspect-ratio: auto;
-  height: auto;
-  min-height: 176px;
 }
 
 .mk-head {
@@ -636,7 +585,6 @@
 .mk-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex: none; }
 .mk-dot--pulse {
   background: var(--ok);
-  animation: mk-dot-blink 1.8s ease-in-out infinite;
 }
 .mk-pill-dot {
   display: inline-block;
@@ -657,10 +605,17 @@
   height: 8px;
   border-radius: 1px;
   background: var(--accent);
-  animation: mk-caret-blink 1.1s steps(2, start) infinite;
+}
+@media (hover: hover) {
+  .c-project:hover .mk-dot--pulse {
+    animation: mk-dot-blink 1.8s ease-in-out infinite;
+  }
+  .c-project:hover .mk-caret {
+    animation: mk-caret-blink 1.1s steps(2, start) infinite;
+  }
 }
 .mk-note-row.is-active {
-  border-color: var(--panel-line);
+  border-color: var(--line-strong);
 }
 @keyframes mk-dot-blink {
   0%, 100% { opacity: 1; }
@@ -738,25 +693,34 @@
 
 .mk-notes {
   display: grid;
-  grid-template-columns: 1.35fr 1fr;
+  grid-template-columns: 1.05fr 1fr;
   gap: 8px;
   flex: 1 1 auto;
   min-height: 0;
 }
-.mk-text {
+.mk-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--muted);
+}
+.mk-search-key {
+  margin-left: auto;
+  opacity: .75;
+}
+.mk-note-pane {
   display: flex;
   flex-direction: column;
-  justify-content: center;
   gap: 6px;
+  min-width: 0;
 }
-.mk-text i {
-  display: block;
-  height: 5px;
-  border-radius: 99px;
-  background: var(--line);
-  width: var(--w, 80%);
-}
-.mk-note-list { display: flex; flex-direction: column; gap: 6px; }
+.mk-note-list { display: flex; flex-direction: column; gap: 5px; }
 .mk-note-row {
   display: flex;
   align-items: center;
@@ -764,20 +728,78 @@
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 8px;
-  padding: 8px;
+  padding: 6px 8px;
+}
+.mk-note-title {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .mk-note-row .mk-lines { flex: 1; }
+.mk-md-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  min-width: 0;
+}
+.mk-md-head {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  color: var(--ink);
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--line);
+}
+.mk-md-line {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  color: var(--muted);
+  line-height: 1.45;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
+.mk-prompt {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--ink);
+}
+.mk-prompt-tag {
+  font-size: 8px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
 .mk-relay {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   flex: 1 1 auto;
+  min-height: 0;
 }
 .mk-relay-col {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 7px;
   min-width: 0;
   padding: 9px;
   border-radius: 10px;
@@ -790,11 +812,30 @@
   gap: 6px;
   font-family: var(--font-mono);
   font-size: 8.5px;
-  letter-spacing: .05em;
-  color: var(--muted);
+  letter-spacing: .04em;
+  color: var(--ink);
 }
 .mk-relay-top .mk-state { margin-left: auto; }
-.mk-relay-col .mk-text { justify-content: flex-start; flex: 1; }
+.mk-relay-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.mk-relay-foot {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  color: var(--muted);
+  opacity: .82;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+}
 
 .mk-island-stage {
   display: flex;
@@ -945,7 +986,7 @@
 }
 
 /* Experience */
-.c-exp { grid-column: span 7; }
+.c-exp { gap: 16px; }
 
 .timeline {
   position: relative;
@@ -985,13 +1026,13 @@
 .tl-node.is-live {
   background: var(--ok);
   border-color: var(--ok);
-  box-shadow: 0 0 0 3px rgba(74, 222, 128, .18);
+  box-shadow: 0 0 0 3px var(--ok-ring);
 }
 .tl-body h3 { font-size: 15px; font-weight: 600; margin-bottom: 4px; line-height: 1.35; }
 .tl-body p { font-size: 14px; color: var(--muted); line-height: 1.55; }
 
 /* Writing */
-.c-writing { grid-column: span 5; }
+.c-writing { gap: 14px; }
 
 .write-list {
   display: flex;
@@ -1034,21 +1075,6 @@
   min-width: 0;
 }
 .write-title { font-size: 15px; font-weight: 500; line-height: 1.45; }
-.write-meta {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex: none;
-}
-.write-read {
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  color: var(--muted);
-  padding: 2px 6px;
-  border-radius: 6px;
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-}
 .write-chevron {
   display: inline-grid;
   place-items: center;
@@ -1078,38 +1104,31 @@
 
 /* Contact */
 .c-contact {
-  grid-column: span 12;
-  background: var(--contact-bg);
-  border-color: transparent;
-  color: var(--contact-fg);
+  background: var(--canvas);
+  color: var(--ink);
   display: grid;
   grid-template-columns: 1.15fr 1fr;
-  gap: clamp(22px, 4vw, 52px);
+  gap: clamp(20px, 3.5vw, 36px);
   align-items: end;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .12),
-    var(--panel-shadow);
 }
-.c-contact .eyebrow { color: var(--contact-muted); }
+.c-contact .eyebrow { color: var(--muted); }
 
-.contact-copy { display: flex; flex-direction: column; gap: 12px; }
+.contact-copy { display: flex; flex-direction: column; gap: 10px; }
 
 .contact-title {
   font-family: var(--font-display);
-  font-weight: 500;
-  font-size: clamp(1.9rem, 1.2rem + 2vw, 3.1rem);
-  line-height: 1.04;
+  font-weight: 600;
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.05rem);
+  line-height: 1.08;
   letter-spacing: -.025em;
-  color: var(--contact-fg);
-  max-width: 18ch;
+  color: var(--ink);
+  max-width: 16ch;
 }
 
 .contact-note {
-  font-size: 15px;
+  font-size: 14.5px;
   line-height: 1.6;
-  color: var(--contact-muted);
+  color: var(--muted);
   max-width: 44ch;
 }
 
@@ -1118,42 +1137,7 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 14px;
-  /* The card bottom-aligns its columns, which left the button and links sitting
-     below the heading with a visible drop. Centring this column against the
-     copy lifts it without a hand-tuned offset; the stacked mobile layout opts
-     back out with `align-items: start`. */
   align-self: center;
-}
-
-.contact-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 18px;
-}
-
-.contact-link {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  color: var(--contact-muted);
-  text-decoration: none;
-  /* Vertical padding only: it lifts the hit area to 24px (the minimum a pointer
-     target wants) without changing the horizontal gap between the three links.
-     Measured clickable height before: 23px. */
-  padding: 5px 0;
-  transition: color .15s ease;
-}
-/* Same treatment as .link-quiet in the work cards: colour shift plus an
-   underline, so the two rows of quiet links on the page read as one family.
-   The colour shift alone was too easy to miss on this inverted surface. */
-.contact-link:hover,
-.contact-link:focus-visible {
-  color: var(--contact-fg);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-thickness: 1.5px;
 }
 
 .contact-loc {
@@ -1162,114 +1146,255 @@
   gap: 8px;
   font-family: var(--font-mono);
   font-size: 10.5px;
-  letter-spacing: .12em;
+  letter-spacing: .08em;
+  line-height: 1.4;
   text-transform: uppercase;
-  color: var(--contact-muted);
-}
-
-.contact-arrow {
-  display: inline-block;
-  transition: transform .16s ease;
-}
-.contact-link:hover .contact-arrow {
-  transform: translate(2px, -2px);
-}
-
-.c-contact :focus-visible { outline-color: var(--contact-fg); }
-
-/* The contact card is the inverse surface, so its button is the inverse chip:
-   light on near-black in the light theme, dark on near-white in the dark
-   theme. Without this the button kept the page-level chip and sank into the
-   card in light mode. */
-.c-contact .btn {
-  border-color: var(--contact-btn-edge);
-  background:
-    radial-gradient(85% 130% at 50% 46%, var(--contact-btn-lift) 0%, var(--contact-btn-lift-fade) 72%),
-    linear-gradient(180deg,
-      var(--contact-btn-tint-top) 0%,
-      var(--contact-btn-tint-mid) 55%,
-      var(--contact-btn-tint-bottom) 100%);
-  color: var(--contact-btn-label);
-  box-shadow:
-    inset 0 1px 0 var(--contact-btn-rim-top),
-    inset 0 -1px 0 var(--contact-btn-rim-bottom),
-    inset 1px 0 0 var(--contact-btn-rim-side),
-    inset -1px 0 0 var(--contact-btn-rim-side),
-    0 8px 18px var(--contact-btn-drop);
-}
-
-/* The chip already lifts on hover, but a lift is a subtle cue on a large solid
-   button and says nothing about what the control DOES. Underlining the label on
-   hover borrows the one affordance every visitor already reads as "this is
-   clickable". The underline is drawn on the label only, so it does not run under
-   the copy icon or the gap beside it.
-
-   It fades in rather than snapping: `text-decoration` cannot be transitioned,
-   so the rule is a background-image sized 0% → 100%, which animates on the
-   compositor and eases in with the chip's own lift. */
-.c-contact .btn-label {
-  /* The label is an address, not a verb, so it takes the mono face the card's
-     other addresses use instead of the display face the chip defaults to. */
-  font-family: var(--font-mono);
-  font-size: clamp(.9rem, .86rem + .3vw, 1rem);
-  letter-spacing: -.01em;
-  overflow-wrap: anywhere;
-  background-image: linear-gradient(currentColor, currentColor);
-  background-repeat: no-repeat;
-  background-position: 0 100%;
-  background-size: 0% 1px;
-  transition: background-size .18s ease;
-  /* The rule sits below the baseline, clear of the descender in "p", and the
-     label gets a little bottom padding so the line is not cramped against the
-     text. Without this the underline clipped the tail of the "p" in "Copy". */
-  padding-bottom: 4px;
-  margin-bottom: -3px;
-}
-.c-contact .btn:hover .btn-label,
-.c-contact .btn:focus-visible .btn-label {
-  background-size: 100% 1px;
+  color: var(--muted);
 }
 
 /* Footer */
 .site-footer {
-  border-top: 1px solid var(--line);
-  padding-block: 22px;
+  margin-top: 0;
+  padding-top: 0;
+  padding-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+  background: var(--canvas);
 }
-.footer-inner {
+
+.footer-meta {
+  width: 100%;
+  max-width: 740px;
+  margin-inline: auto;
+  border-inline: 1px solid var(--line);
+  padding: clamp(22px, 3.5vw, 32px) clamp(18px, 3.2vw, 28px) 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.footer-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px 24px;
-  font-size: 12.5px;
+  gap: 10px 20px;
+  font-size: 13px;
   color: var(--muted);
 }
-.footer-inner p { margin: 0; }
 
-.footer-action {
+.footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.footer-sig {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-decoration: none;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 15.5px;
+  line-height: 1.05;
+  letter-spacing: -.01em;
+  color: var(--ink);
+}
+
+.footer-sig-line {
+  width: 62px;
+  height: 7px;
+  color: var(--muted);
+  margin-top: 1px;
+  opacity: .75;
+}
+
+.footer-copy {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.footer-shortcut {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  color: var(--muted);
+  transition: color .15s ease;
+}
+.footer-shortcut:hover {
+  color: var(--ink);
+}
+.footer-shortcut:hover .ui-kbd {
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+.footer-shortcut:active .ui-kbd {
+  transform: translateY(1px);
+  border-bottom-width: 1px;
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.footer-nav,
+.footer-externals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.footer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 2px 0;
+  --icon-size: 13px;
+  transition: color .15s ease;
+}
+
+.footer-link:hover {
+  color: var(--ink);
+}
+
+.footer-stage {
+  position: relative;
+  width: 100%;
+  margin-top: clamp(20px, 3vw, 34px);
+}
+
+.footer-halftone {
+  width: 100%;
+  height: clamp(190px, 26vw, 310px);
+  display: block;
+  color: var(--cobalt);
+}
+
+.footer-halftone canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.footer-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 45;
+  width: min(340px, calc(100% - 32px));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px 6px 14px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 10px 28px -12px rgba(0, 0, 0, .55);
+  transition:
+    border-color .18s ease,
+    background-color .2s ease,
+    transform .28s cubic-bezier(.22, 1, .36, 1),
+    opacity .22s ease;
+}
+.footer-dock.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(10px) scale(0.92);
+}
+.footer-dock:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-hover);
+}
+
+.footer-dock-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+  font-size: 13px;
+  color: var(--muted);
+  --icon-size: 14px;
+  transition: color .16s ease;
+}
+.footer-dock-search:hover {
+  color: var(--ink);
+}
+
+.footer-dock-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.footer-dock-caret {
+  display: inline-block;
+  width: 1.5px;
+  height: 13px;
+  border-radius: 1px;
+  background: var(--ink);
+  opacity: .75;
+  animation: mk-caret-blink 1.1s steps(2, start) infinite;
+}
+
+.footer-dock-actions {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--muted);
-  text-decoration: none;
-  padding: 5px 9px;
-  border-radius: 999px;
-  border: 1px solid transparent;
-  transition: color .15s ease, background-color .15s ease, border-color .15s ease;
+  flex: none;
 }
-.footer-action:hover {
+
+.footer-dock-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  --icon-size: 14px;
+  transition: color .15s ease, background-color .15s ease;
+}
+.footer-dock-icon:hover {
   color: var(--ink);
-  background: var(--surface);
-  border-color: var(--line);
+  background: var(--surface-2);
+}
+
+.footer-dock-kbd-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.footer-dock-kbd-btn:hover .ui-kbd {
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+.footer-dock-kbd-btn:active .ui-kbd {
+  transform: translateY(1px);
+  border-bottom-width: 1px;
+  background: var(--surface-2);
+  color: var(--ink);
 }
 
 /* Toast */
 .toast {
   position: fixed;
   left: 50%;
-  bottom: 24px;
+  bottom: 74px;
   z-index: 60;
   transform: translate(-50%, 16px);
   background: var(--ink);
@@ -1287,14 +1412,14 @@
 
 /* Dialog */
 dialog {
-  width: min(600px, calc(100vw - 32px));
-  max-height: min(84vh, 760px);
+  width: min(680px, calc(100vw - 32px));
+  max-height: min(86vh, 800px);
   padding: 0;
-  border: 1px solid var(--line);
-  border-radius: 22px;
+  border: 1px solid var(--line-strong);
+  border-radius: 20px;
   background: var(--surface);
   color: var(--ink);
-  box-shadow: 0 40px 80px -40px rgba(6, 9, 12, .6);
+  box-shadow: 0 36px 72px -32px rgba(0, 0, 0, .68);
   overflow: auto;
   opacity: 0;
   transform: translateY(8px) scale(.985);
@@ -1316,26 +1441,59 @@ dialog[open] {
 }
 dialog::backdrop {
   background: rgba(0, 0, 0, 0);
-  -webkit-backdrop-filter: blur(0px);
-  backdrop-filter: blur(0px);
   transition:
     background-color .22s ease,
-    -webkit-backdrop-filter .22s ease,
-    backdrop-filter .22s ease,
     display .22s allow-discrete,
     overlay .22s allow-discrete;
 }
 dialog[open]::backdrop {
-  background: rgba(0, 0, 0, .58);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  background: rgba(0, 0, 0, .64);
 }
 @starting-style {
   dialog[open]::backdrop {
     background: rgba(0, 0, 0, 0);
-    -webkit-backdrop-filter: blur(0px);
-    backdrop-filter: blur(0px);
   }
+}
+
+.dialog-media {
+  pointer-events: none;
+}
+
+.dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  margin-top: 4px;
+  border-top: 1px solid var(--line);
+}
+
+.dialog-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  --icon-size: 13px;
+  transition: background-color .16s ease, border-color .16s ease;
+}
+.dialog-nav-btn:hover {
+  background: var(--accent-soft);
+  border-color: var(--line-strong);
+}
+
+.dialog-counter {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: .08em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .dialog-inner {
@@ -1385,35 +1543,3 @@ dialog[open]::backdrop {
   line-height: 1.6;
 }
 .dialog-points li::marker { color: var(--accent); }
-
-/* Loading screen.
-   A full-screen field of falling glyphs covers the first paint, then fades once
-   the document and its assets are in. It is opaque and monochrome on purpose:
-   the rain is the page's own texture, and a tinted or translucent version would
-   read as a different site briefly interrupting this one. `--loader-bg` is read
-   by the canvas too (the trail is painted by redrawing this colour at low
-   alpha), so the two cannot drift apart. */
-.loader {
-  --loader-bg: #060607;
-  position: fixed;
-  inset: 0;
-  z-index: 90;
-  display: grid;
-  place-items: center;
-  background: var(--loader-bg);
-  transition: opacity .55s ease;
-}
-.loader.is-exiting { opacity: 0; pointer-events: none; }
-
-.loader-rain {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-/* No dimming pool behind the wordmark here: the pixel art is drawn on this
-   same canvas, and a shade layered above it would be shading the thing it is
-   supposed to protect. The art's cells are drawn at full white; the rain's
-   heads and trails are held well below that in Loader.jsx instead. */

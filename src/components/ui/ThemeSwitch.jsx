@@ -67,7 +67,6 @@ export default function ThemeSwitch({
         type="button"
         role="switch"
         aria-checked={isDark}
-        aria-pressed={isDark}
         aria-label="Toggle dark theme"
         className={`theme-switch theme-switch--scenery ${isDark ? 'is-dark' : 'is-light'} ${className}`.trim()}
         onClick={onToggle}
@@ -106,7 +105,6 @@ export default function ThemeSwitch({
         type="button"
         role="switch"
         aria-checked={isDark}
-        aria-pressed={isDark}
         aria-label="Toggle dark theme"
         className={`theme-switch theme-switch--segmented ${isDark ? 'is-dark' : 'is-light'} ${className}`.trim()}
         onClick={onToggle}
@@ -132,7 +130,6 @@ export default function ThemeSwitch({
         type="button"
         role="switch"
         aria-checked={isDark}
-        aria-pressed={isDark}
         aria-label="Toggle dark theme"
         className={`theme-switch theme-switch--hardware ${isDark ? 'is-dark' : 'is-light'} ${className}`.trim()}
         onClick={onToggle}
@@ -156,7 +153,6 @@ export default function ThemeSwitch({
       type="button"
       role="switch"
       aria-checked={isDark}
-      aria-pressed={isDark}
       aria-label="Toggle dark theme"
       className={`theme-switch theme-switch--glass ${isDark ? 'is-dark' : 'is-light'} ${className}`.trim()}
       onClick={onToggle}

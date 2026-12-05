@@ -1,8 +1,7 @@
 import { useState } from 'react';
-import { m } from 'motion/react';
+import { AnimatePresence, m } from 'motion/react';
 import { projectCategories, projects } from '../data/portfolio.js';
 import ProjectCard from './ProjectCard.jsx';
-import GlitchText from './ui/GlitchText.jsx';
 import { useMotionPrefs } from './ui/motion-prefs.js';
 
 export default function WorkSection({ onOpenCase }) {
@@ -14,20 +13,18 @@ export default function WorkSection({ onOpenCase }) {
       ? projects
       : projects.filter((project) => project.category === category);
 
+  const isSingle = visibleProjects.length === 1;
+
   return (
     <>
-      <div className="section-head">
+      <div className="section-head rail-band--head">
         <div>
           <p className="eyebrow">Work</p>
-          <h2 className="section-title"><GlitchText text="Selected systems" /></h2>
+          <h2 className="section-title">Selected systems</h2>
         </div>
         <div className="work-filters" role="group" aria-label="Filter projects by category">
           {projectCategories.map((cat) => {
             const active = category === cat.id;
-            const count =
-              cat.id === 'all'
-                ? projects.length
-                : projects.filter((project) => project.category === cat.id).length;
             return (
               <button
                 key={cat.id}
@@ -48,24 +45,27 @@ export default function WorkSection({ onOpenCase }) {
                     aria-hidden="true"
                   />
                 )}
-                <span className="work-filter-label">
-                  {cat.label}
-                  <span className="work-filter-count">{count}</span>
-                </span>
+                <span className="work-filter-label">{cat.label}</span>
               </button>
             );
           })}
         </div>
       </div>
-      <div className="work-grid">
-        {visibleProjects.map((project, index) => (
-          <ProjectCard
-            key={project.id}
-            project={project}
-            revealDelay={(index % 2) * 70}
-            onOpenCase={onOpenCase}
-          />
-        ))}
+      <div className={`work-grid${isSingle ? ' work-grid--single' : ''}`}>
+        <AnimatePresence mode="popLayout" initial={false}>
+          {visibleProjects.map((project) => (
+            <m.div
+              key={project.id}
+              className="work-slot"
+              initial={calm ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={calm ? { opacity: 0 } : { opacity: 0, y: 4 }}
+              transition={calm ? { duration: 0 } : { duration: 0.2, ease: [0.22, 0.61, 0.36, 1] }}
+            >
+              <ProjectCard project={project} onOpenCase={onOpenCase} />
+            </m.div>
+          ))}
+        </AnimatePresence>
       </div>
     </>
   );
