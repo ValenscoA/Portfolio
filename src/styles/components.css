@@ -1035,9 +1035,10 @@
 .site-footer {
   margin-top: 0;
   padding-top: 0;
-  padding-bottom: 76px;
   position: relative;
   overflow: hidden;
+  /* The page ends on the last row of halftone dots. The dock floats above the
+     dot field, so the footer reserves no band beneath it. */
   /* Dissolve in rather than cut the grid off at a straight line: the footer is
      full-bleed and opaque where .rail is a 740px column, so a solid background
      starting at its top edge produced a hard seam across both gutters.

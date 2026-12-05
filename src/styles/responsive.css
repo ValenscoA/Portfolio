@@ -68,7 +68,6 @@
   .footer-row { justify-content: center; text-align: center; }
   .footer-nav, .footer-externals { justify-content: center; }
   .footer-halftone { height: 175px; }
-  .site-footer { padding-bottom: 84px; }
 
   .skill-grid {
     grid-template-columns: minmax(0, 1fr);
