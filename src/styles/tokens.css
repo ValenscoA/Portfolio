@@ -18,9 +18,9 @@
   --line-strong: #CEC5B2;
   --hatch-line: rgba(70, 56, 30, 0.07);
 
-  /* Faint blueprint grid behind the page paper */
-  --wire-line: rgba(70, 56, 30, 0.028);
-  --wire-line-strong: rgba(70, 56, 30, 0.06);
+  /* Blueprint grid behind the page paper: faint, but legible in the gutters */
+  --wire-line: rgba(70, 56, 30, 0.048);
+  --wire-line-strong: rgba(70, 56, 30, 0.095);
   /* RGB only: the grid builds its own alpha ramp for the cursor glow */
   --wire-glow-rgb: 46, 34, 12;
   --wire-glow-alpha: 0.3;
@@ -94,8 +94,8 @@
   --line-strong: #363636;
   --hatch-line: rgba(255, 255, 255, 0.055);
 
-  --wire-line: rgba(255, 255, 255, 0.016);
-  --wire-line-strong: rgba(255, 255, 255, 0.038);
+  --wire-line: rgba(255, 255, 255, 0.034);
+  --wire-line-strong: rgba(255, 255, 255, 0.075);
   --wire-glow-rgb: 255, 255, 255;
   --wire-glow-alpha: 0.34;
   --cobalt: #1A63FF;
