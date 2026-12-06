@@ -113,7 +113,7 @@ export const projects = [
     imageWidth: 1400,
     imageHeight: 490,
     imageAlt: 'Kove banner: the app icon beside the Kove wordmark and a Dynamic Island for macOS tagline',
-    imagePosition: '14% center',
+    imageFit: 'contain',
     description:
       'A Dynamic Island for macOS: a black pill fused to the notch that expands into Apple Music playback or Command Code usage, and never takes focus.',
     stack: ['Swift', 'SwiftUI', 'AppKit', 'macOS'],

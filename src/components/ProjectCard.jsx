@@ -1,4 +1,5 @@
-import { ArrowIcon } from './Icons.jsx';
+import { GitHubIcon } from './Icons.jsx';
+import TechIcon from './TechIcons.jsx';
 
 function RelayPreview() {
   return (
@@ -101,64 +102,127 @@ const previews = {
   notes: NotesPreview,
 };
 
-export function ProjectPreview({ project, interactive = true }) {
-  if (!project) return null;
+function formatLinkLabel(label) {
+  if (label === 'Live demo') return 'Live';
+  if (label === 'GitHub') return 'Code';
+  return label;
+}
 
-  if (project.image) {
-    return (
-      <div className={`preview preview--image${project.imageFit === 'contain' ? ' preview--contain' : ''}`}>
-        <picture>
-          <source type="image/webp" srcSet={project.imageWebp} />
-          <img
-            src={project.image}
-            alt={project.imageAlt ?? `${project.title} preview`}
-            width={project.imageWidth}
-            height={project.imageHeight}
-            loading={interactive ? 'lazy' : 'eager'}
-            decoding="async"
-            style={project.imagePosition ? { objectPosition: project.imagePosition } : undefined}
-          />
-        </picture>
+function orderProjectLinks(links = []) {
+  const nonGithub = [];
+  const github = [];
+  for (const link of links) {
+    if (link.label === 'GitHub') github.push(link);
+    else nonGithub.push(link);
+  }
+  return [...nonGithub, ...github];
+}
+
+export function ProjectPreview({ project, interactive = true, onOpenCase }) {
+  if (!project) return null;
+  const Preview = previews[project.preview];
+
+  const windowClass = [
+    'preview-window',
+    project.image
+      ? `preview-window--image${project.imageFit === 'contain' ? ' preview-window--contain' : ''}`
+      : 'preview-window--ui',
+    project.id === 'kove' ? ' preview-window--kove' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  const stage = (
+    <div className="preview-stage">
+      <div className={windowClass}>
+        {project.image ? (
+          <picture>
+            <source type="image/webp" srcSet={project.imageWebp} />
+            <img
+              src={project.image}
+              alt={project.imageAlt ?? `${project.title} preview`}
+              width={project.imageWidth}
+              height={project.imageHeight}
+              loading={interactive ? 'lazy' : 'eager'}
+              decoding="async"
+              style={
+                project.imageFit !== 'contain' && project.imagePosition
+                  ? { objectPosition: project.imagePosition }
+                  : undefined
+              }
+            />
+          </picture>
+        ) : (
+          Preview ? <Preview /> : null
+        )}
       </div>
+    </div>
+  );
+
+  if (interactive && onOpenCase) {
+    return (
+      <button
+        type="button"
+        className="preview-trigger"
+        onClick={() => onOpenCase(project.id)}
+        aria-label={`Open ${project.title} case study`}
+      >
+        {stage}
+      </button>
     );
   }
 
-  const Preview = previews[project.preview];
-  return Preview ? <Preview /> : null;
+  return stage;
 }
 
 export default function ProjectCard({ project, onOpenCase }) {
+  const orderedLinks = orderProjectLinks(project.links);
+
   return (
     <article className="c-project">
-      <ProjectPreview project={project} />
+      <ProjectPreview project={project} onOpenCase={onOpenCase} />
       <div className="project-body">
         <div className="project-head">
-          <h3>{project.title}</h3>
-          <span className="project-year">{project.year}</span>
+          <h3 className="project-title">
+            <button
+              type="button"
+              className="project-title-btn link-btn"
+              onClick={() => onOpenCase(project.id)}
+            >
+              {project.title}
+            </button>
+          </h3>
+          {orderedLinks.length > 0 && (
+            <div className="project-actions">
+              {orderedLinks.map((link) => {
+                const isGitHub = link.label === 'GitHub';
+                return (
+                  <a
+                    key={link.label}
+                    className="project-pill"
+                    href={link.href}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                  >
+                    {isGitHub && <GitHubIcon />}
+                    <span>{formatLinkLabel(link.label)}</span>
+                  </a>
+                );
+              })}
+            </div>
+          )}
         </div>
-        <p className="project-desc">{project.description}</p>
-        <ul className="tags">
+        <p className="project-desc" title={project.description}>
+          {project.description}
+        </p>
+        <ul className="project-stack">
           {project.stack.map((tech) => (
-            <li key={tech}>{tech}</li>
+            <li key={tech}>
+              <TechIcon name={tech} />
+              <span>{tech}</span>
+            </li>
           ))}
         </ul>
-        <div className="project-links">
-          <button className="link-btn" type="button" onClick={() => onOpenCase(project.id)}>
-            Read case study
-            <ArrowIcon />
-          </button>
-          {project.links.map((link) => (
-            <a
-              key={link.label}
-              className="link-quiet"
-              href={link.href}
-              target="_blank"
-              rel="noreferrer noopener"
-            >
-              {link.label}
-            </a>
-          ))}
-        </div>
       </div>
     </article>
   );

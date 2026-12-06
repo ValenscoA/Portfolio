@@ -57,6 +57,9 @@
   .work-slot:last-child:nth-child(odd) {
     grid-column: auto;
   }
+  .project-head {
+    flex-wrap: wrap;
+  }
 
   .tl-item { grid-template-columns: 1fr; gap: 4px; }
   .write-trigger { grid-template-columns: 1fr; gap: 2px; }
@@ -105,10 +108,17 @@
   .hero-meta-row a,
   .link-quiet,
   .work-filter-btn,
+  .project-pill,
   .dialog-nav-btn,
   .footer-dock-search,
   .footer-dock-kbd-btn {
     min-height: 44px;
+  }
+
+  .project-title-btn.link-btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
   }
 
   .footer-dock-icon,
@@ -137,7 +147,7 @@
   .btn:hover,
   .btn:hover .icon,
   .link-btn:hover .icon,
-  .c-project:hover .preview--image img {
+  .c-project:hover .preview-window {
     transform: none;
   }
 

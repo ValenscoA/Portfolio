@@ -72,6 +72,13 @@
   /* Semantic availability indicator */
   --ok: #15803D;
   --ok-ring: rgba(21, 128, 61, 0.16);
+
+  /* Cobalt ordered-dither stage framing project previews */
+  --preview-stage-bg: linear-gradient(150deg, #8fb3ff 0%, #c8dcff 46%, #edf2fa 82%, #9dc0ff 100%);
+  --preview-dither-a: rgba(0, 71, 235, 0.24);
+  --preview-dither-b: rgba(250, 247, 240, 0.72);
+  --preview-window-border: rgba(20, 17, 11, 0.12);
+  --preview-window-shadow: 0 12px 28px -8px rgba(20, 17, 11, 0.22), 0 2px 6px rgba(20, 17, 11, 0.10);
 }
 
 [data-theme="dark"] {
@@ -131,4 +138,10 @@
   --switch-led-glow: rgba(248, 250, 252, 0.85);
 
   --ink-tile: #0D0D0D;
+
+  --preview-stage-bg: linear-gradient(150deg, #274ba6 0%, #4d7ce4 44%, #82aaff 80%, #3159bf 100%);
+  --preview-dither-a: rgba(255, 255, 255, 0.24);
+  --preview-dither-b: rgba(8, 22, 72, 0.30);
+  --preview-window-border: rgba(255, 255, 255, 0.18);
+  --preview-window-shadow: 0 14px 32px -8px rgba(0, 0, 0, 0.52), 0 2px 8px rgba(0, 0, 0, 0.28);
 }

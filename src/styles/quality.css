@@ -27,11 +27,13 @@ html[data-quality="low"] .theme-switch-hw-thumb {
 
 html[data-quality="low"] dialog,
 html[data-quality="low"] dialog::backdrop,
-html[data-quality="low"] .footer-dock {
+html[data-quality="low"] .footer-dock,
+html[data-quality="low"] .preview-window {
   transition: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .preview-window { transition: none; }
   .dot-pulse::after { display: none; }
   .theme-switch-hw-thumb {
     transition: none !important;
