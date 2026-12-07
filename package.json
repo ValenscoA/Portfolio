@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "resume:render": "swift tools/render-resume.swift && cwebp -q 92 src/assets/resume.png -o src/assets/resume.webp"
   },
   "dependencies": {
     "motion": "^14.13.0",

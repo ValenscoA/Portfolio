@@ -24,6 +24,22 @@ export function ArrowIcon() {
   );
 }
 
+export function ArrowLeftIcon() {
+  return (
+    <Glyph>
+      <path d="M19 12H5M11 18l-6-6 6-6" />
+    </Glyph>
+  );
+}
+
+export function DownloadIcon() {
+  return (
+    <Glyph>
+      <path d="M12 4v11m0 0-4-4m4 4 4-4M4 19h16" />
+    </Glyph>
+  );
+}
+
 export function CloseIcon() {
   return (
     <Glyph>

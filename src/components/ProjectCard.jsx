@@ -164,6 +164,7 @@ export function ProjectPreview({ project, interactive = true, onOpenCase }) {
       <button
         type="button"
         className="preview-trigger"
+        tabIndex={-1}
         onClick={() => onOpenCase(project.id)}
         aria-label={`Open ${project.title} case study`}
       >
@@ -187,15 +188,17 @@ export default function ProjectCard({ project, onOpenCase }) {
             <button
               type="button"
               className="project-title-btn link-btn"
+              aria-label={`Open ${project.title} case study`}
               onClick={() => onOpenCase(project.id)}
             >
-              {project.title}
+              <span className="project-title-text">{project.title}</span>
             </button>
           </h3>
           {orderedLinks.length > 0 && (
             <div className="project-actions">
               {orderedLinks.map((link) => {
                 const isGitHub = link.label === 'GitHub';
+                const shortLabel = formatLinkLabel(link.label);
                 return (
                   <a
                     key={link.label}
@@ -203,9 +206,10 @@ export default function ProjectCard({ project, onOpenCase }) {
                     href={link.href}
                     target="_blank"
                     rel="noreferrer noopener"
+                    aria-label={`${project.title} — ${shortLabel} (opens in new tab)`}
                   >
                     {isGitHub && <GitHubIcon />}
-                    <span>{formatLinkLabel(link.label)}</span>
+                    <span>{shortLabel}</span>
                   </a>
                 );
               })}

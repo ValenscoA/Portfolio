@@ -5,7 +5,7 @@ import PixelMosaicBanner from './PixelMosaicBanner.jsx';
 import avatarImg from '../assets/avatar.jpg';
 import avatarWebp from '../assets/avatar.webp';
 
-export default function HeroProfile({ theme, onCopyEmail, onJumpSection }) {
+export default function HeroProfile({ theme, onCopyEmail, onJumpSection, onOpenResume }) {
   const [avatarFailed, setAvatarFailed] = useState(false);
 
   const jump = (id) => (event) => {
@@ -14,6 +14,14 @@ export default function HeroProfile({ theme, onCopyEmail, onJumpSection }) {
     }
     event.preventDefault();
     onJumpSection?.(id);
+  };
+
+  const openResume = (event) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      return;
+    }
+    event.preventDefault();
+    onOpenResume?.();
   };
 
   return (
@@ -39,7 +47,6 @@ export default function HeroProfile({ theme, onCopyEmail, onJumpSection }) {
                 />
               </picture>
             )}
-            <span className="hero-avatar-dot" aria-hidden="true" />
           </div>
           <div className="hero-heading">
             <h1 id="hero-title">{profile.name}</h1>
@@ -47,11 +54,6 @@ export default function HeroProfile({ theme, onCopyEmail, onJumpSection }) {
               <span>3rd year CS @ Sunway University</span>
               <span className="hero-sub-sep" aria-hidden="true">&middot;</span>
               <span>{profile.location}</span>
-              <span className="hero-sub-sep" aria-hidden="true">&middot;</span>
-              <span className="hero-status">
-                <span className="dot dot-pulse" aria-hidden="true" />
-                {profile.availability}
-              </span>
             </p>
           </div>
         </div>
@@ -71,8 +73,8 @@ export default function HeroProfile({ theme, onCopyEmail, onJumpSection }) {
             X &#8599;
           </a>
           <span aria-hidden="true">&middot;</span>
-          <a href={profile.resume} target="_blank" rel="noreferrer noopener">
-            Resume &#8599;
+          <a href={profile.resume} onClick={openResume}>
+            Resume
           </a>
         </div>
 

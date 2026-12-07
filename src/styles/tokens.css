@@ -4,7 +4,6 @@
   --font-ui: "Space Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, "Courier New", monospace;
   --font-name: var(--font-display);
-  --header-offset: 64px;
 
   /* Warm cream light palette + cobalt mosaic accent token */
   --canvas: #FAF7F0;
@@ -16,7 +15,6 @@
   --subtle: #6C6353;
   --line: #E2DACA;
   --line-strong: #CEC5B2;
-  --hatch-line: rgba(70, 56, 30, 0.07);
 
   /* Blueprint grid behind the page paper: faint, but legible in the gutters */
   --wire-line: rgba(70, 56, 30, 0.048);
@@ -66,9 +64,6 @@
   --switch-led: #F59E0B;
   --switch-led-glow: rgba(245, 158, 11, 0.75);
 
-  /* Dark tile backing for contain-fit preview screenshots */
-  --ink-tile: #0D0D0D;
-
   /* Semantic availability indicator */
   --ok: #15803D;
   --ok-ring: rgba(21, 128, 61, 0.16);
@@ -92,7 +87,6 @@
   --subtle: #8E8E8E;
   --line: #222222;
   --line-strong: #363636;
-  --hatch-line: rgba(255, 255, 255, 0.055);
 
   --wire-line: rgba(255, 255, 255, 0.034);
   --wire-line-strong: rgba(255, 255, 255, 0.075);
@@ -136,8 +130,6 @@
   --switch-grip: rgba(255, 255, 255, 0.28);
   --switch-led: #F8FAFC;
   --switch-led-glow: rgba(248, 250, 252, 0.85);
-
-  --ink-tile: #0D0D0D;
 
   --preview-stage-bg: linear-gradient(150deg, #274ba6 0%, #4d7ce4 44%, #82aaff 80%, #3159bf 100%);
   --preview-dither-a: rgba(255, 255, 255, 0.24);

@@ -18,8 +18,10 @@ import { cases, navItems, profile, projects } from './data/portfolio.js';
 import { currentTier } from './quality.js';
 
 const CommandPalette = lazy(() => import('./components/CommandPalette.jsx'));
+const ResumePage = lazy(() => import('./components/ResumePage.jsx'));
 
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isResumePath = (pathname) => pathname.replace(/\/+$/, '') === '/resume';
 const caseOrder = projects.map((project) => project.id);
 const navIds = navItems.map((item) => item.id);
 
@@ -58,6 +60,9 @@ async function copyText(text) {
 }
 
 export default function App() {
+  const [route, setRoute] = useState(() =>
+    typeof window !== 'undefined' && isResumePath(window.location.pathname) ? 'resume' : 'home',
+  );
   const [activeNav, setActiveNav] = useState(navIds[0]);
   const [theme, setTheme] = useState(initialTheme);
   const [openCaseId, setOpenCaseId] = useState(null);
@@ -74,6 +79,8 @@ export default function App() {
   const sectionEls = useRef({});
   const toastTimer = useRef(null);
   const scrollSpyLockUntil = useRef(0);
+  const pendingScrollId = useRef(null);
+  const hasRouteMounted = useRef(false);
   const themeRef = useRef(theme);
   themeRef.current = theme;
 
@@ -188,6 +195,81 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    const onPopState = () => {
+      setOpenCaseId(null);
+      setRoute(isResumePath(window.location.pathname) ? 'resume' : 'home');
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  useEffect(() => {
+    document.title =
+      route === 'resume'
+        ? `Resume — ${profile.name}`
+        : `${profile.name} — Computer Science Portfolio`;
+
+    if (hasRouteMounted.current) {
+      if (route === 'home' && pendingScrollId.current) {
+        const targetId = pendingScrollId.current;
+        pendingScrollId.current = null;
+        requestAnimationFrame(() => scrollToSection(targetId));
+      } else {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+    } else {
+      hasRouteMounted.current = true;
+    }
+
+    const frame = requestAnimationFrame(() => {
+      window.dispatchEvent(new Event('resize'));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [route, scrollToSection]);
+
+  const openResume = useCallback(() => {
+    if (route === 'resume') return;
+    setOpenCaseId(null);
+    window.history.pushState(null, '', '/resume');
+    setRoute('resume');
+  }, [route]);
+
+  const openHome = useCallback(
+    (sectionId = null) => {
+      if (sectionId) pendingScrollId.current = sectionId;
+      if (route === 'home') {
+        if (sectionId) {
+          pendingScrollId.current = null;
+          scrollToSection(sectionId);
+        } else {
+          window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' });
+        }
+        return;
+      }
+      window.history.pushState(null, '', '/');
+      setRoute('home');
+    },
+    [route, scrollToSection],
+  );
+
+  const selectSection = useCallback(
+    (id) => {
+      if (route !== 'home') openHome(id);
+      else scrollToSection(id);
+    },
+    [openHome, route, scrollToSection],
+  );
+
+  const openCase = useCallback(
+    (id) => {
+      if (route !== 'home') openHome();
+      setOpenCaseId(id);
+    },
+    [openHome, route],
+  );
+
+  useEffect(() => {
+    if (route !== 'home') return undefined;
     let raf = 0;
 
     const updateActive = () => {
@@ -223,7 +305,7 @@ export default function App() {
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
     };
-  }, []);
+  }, [route]);
 
   useEffect(() => {
     const onKeyDown = (event) => {
@@ -296,82 +378,94 @@ export default function App() {
       <MotionConfig reducedMotion={calm ? 'always' : 'user'}>
         <a className="skip" href="#main">Skip to content</a>
         <Header
+          route={route}
           activeBoard={activeNav}
-          onSelectBoard={scrollToSection}
+          onGoHome={() => openHome()}
+          onSelectBoard={selectSection}
           theme={theme}
           onToggleTheme={toggleTheme}
         />
         <main className="rail" id="main" tabIndex={-1}>
-          <section
-            className="rail-section"
-            id="about"
-            aria-labelledby="hero-title"
-            ref={(el) => { sectionEls.current.about = el; }}
-          >
-            <HeroProfile
-              theme={theme}
-              onCopyEmail={handleCopyEmail}
-              onJumpSection={scrollToSection}
-            />
-          </section>
+          {route === 'resume' ? (
+            <Suspense fallback={null}>
+              <ResumePage onBack={() => openHome()} />
+            </Suspense>
+          ) : (
+            <>
+              <section
+                className="rail-section"
+                id="about"
+                aria-labelledby="hero-title"
+                ref={(el) => { sectionEls.current.about = el; }}
+              >
+                <HeroProfile
+                  theme={theme}
+                  onCopyEmail={handleCopyEmail}
+                  onJumpSection={selectSection}
+                  onOpenResume={openResume}
+                />
+              </section>
 
-          <SectionDivider />
+              <SectionDivider />
 
-          <section className="rail-section" id="activity" aria-labelledby="activity-heading">
-            <GitHubHeatmap />
-          </section>
+              <section className="rail-section" id="activity" aria-labelledby="activity-heading">
+                <GitHubHeatmap />
+              </section>
 
-          <SectionDivider />
+              <SectionDivider />
 
-          <section
-            className="rail-section"
-            id="work"
-            aria-labelledby="work-heading"
-            ref={(el) => { sectionEls.current.work = el; }}
-          >
-            <WorkSection onOpenCase={setOpenCaseId} />
-          </section>
+              <section
+                className="rail-section"
+                id="work"
+                aria-labelledby="work-heading"
+                ref={(el) => { sectionEls.current.work = el; }}
+              >
+                <WorkSection onOpenCase={setOpenCaseId} />
+              </section>
 
-          <SectionDivider />
+              <SectionDivider />
 
-          <section className="rail-section" id="experience" aria-labelledby="experience-heading">
-            <ExperienceCard />
-          </section>
+              <section className="rail-section" id="experience" aria-labelledby="experience-heading">
+                <ExperienceCard />
+              </section>
 
-          <SectionDivider />
+              <SectionDivider />
 
-          <section className="rail-section" id="skills" aria-labelledby="skills-heading">
-            <SkillsCard />
-          </section>
+              <section className="rail-section" id="skills" aria-labelledby="skills-heading">
+                <SkillsCard />
+              </section>
 
-          <SectionDivider />
+              <SectionDivider />
 
-          <section
-            className="rail-section"
-            id="writing"
-            aria-labelledby="writing-heading"
-            ref={(el) => { sectionEls.current.writing = el; }}
-          >
-            <WritingCard />
-          </section>
+              <section
+                className="rail-section"
+                id="writing"
+                aria-labelledby="writing-heading"
+                ref={(el) => { sectionEls.current.writing = el; }}
+              >
+                <WritingCard />
+              </section>
 
-          <SectionDivider />
+              <SectionDivider />
 
-          <section
-            className="rail-section"
-            id="contact"
-            aria-labelledby="contact-heading"
-            ref={(el) => { sectionEls.current.contact = el; }}
-          >
-            <ContactCard onCopy={handleCopyEmail} />
-          </section>
+              <section
+                className="rail-section"
+                id="contact"
+                aria-labelledby="contact-heading"
+                ref={(el) => { sectionEls.current.contact = el; }}
+              >
+                <ContactCard onCopy={handleCopyEmail} />
+              </section>
 
-          <SectionDivider />
+              <SectionDivider />
+            </>
+          )}
         </main>
         <Footer
           theme={theme}
           onOpenCommandPalette={openCommandPalette}
-          onSelectBoard={scrollToSection}
+          onSelectBoard={selectSection}
+          onOpenResume={openResume}
         />
         <FloatingDock
           onOpenCommandPalette={openCommandPalette}
@@ -394,8 +488,9 @@ export default function App() {
               onClose={() => setCmdOpen(false)}
               theme={theme}
               onToggleTheme={toggleTheme}
-              onSelectBoard={scrollToSection}
-              onOpenCase={setOpenCaseId}
+              onSelectBoard={selectSection}
+              onOpenCase={openCase}
+              onOpenResume={openResume}
               onCopyEmail={handleCopyEmail}
             />
           )}

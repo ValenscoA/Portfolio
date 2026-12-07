@@ -12,6 +12,7 @@ export default function CommandPalette({
   onToggleTheme,
   onSelectBoard,
   onOpenCase,
+  onOpenResume,
   onCopyEmail,
 }) {
   const [query, setQuery] = useState('');
@@ -95,16 +96,25 @@ export default function CommandPalette({
       {
         id: 'action-resume',
         group: 'Actions',
-        label: 'Open Resume',
-        meta: 'External ↗',
-        keywords: 'resume cv pdf',
+        label: 'View Resume',
+        meta: 'Page',
+        keywords: 'resume cv page',
+        restoreFocus: false,
+        run: onOpenResume,
+      },
+      {
+        id: 'action-resume-pdf',
+        group: 'Actions',
+        label: 'Download Resume (PDF)',
+        meta: 'PDF',
+        keywords: 'resume cv pdf download',
         restoreFocus: true,
-        run: () => window.open(profile.resume, '_blank', 'noopener,noreferrer'),
+        run: () => window.open(profile.resumePdf, '_blank', 'noopener,noreferrer'),
       },
     ];
 
     return [...sections, ...caseItems, ...actions];
-  }, [onCopyEmail, onOpenCase, onSelectBoard, onToggleTheme, theme]);
+  }, [onCopyEmail, onOpenCase, onOpenResume, onSelectBoard, onToggleTheme, theme]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

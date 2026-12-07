@@ -73,14 +73,17 @@ export default function PixelMosaicBanner({ theme }) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return undefined;
 
-    const stops = [readCanvasStop(theme), ...(theme === 'light' ? LIGHT_RAMP : DARK_RAMP)];
+    const canvasStop = readCanvasStop(theme);
+    const stops = [canvasStop, ...(theme === 'light' ? LIGHT_RAMP : DARK_RAMP)];
     const finePointer =
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
+    const gap = 2;
     let width = 0;
     let height = 0;
-    let tileSize = 18;
+    let stepX = 13;
+    let stepY = 13;
     let cols = 0;
     let rows = 0;
     let cachedRect = null;
@@ -101,26 +104,46 @@ export default function PixelMosaicBanner({ theme }) {
       }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      tileSize = width < 520 ? 14 : 18;
-      cols = Math.max(1, Math.ceil(width / tileSize));
-      rows = Math.max(1, Math.ceil(height / tileSize));
+      const targetStep = width < 520 ? 11 : 13;
+      cols = Math.max(1, Math.round((width - gap) / targetStep));
+      stepX = (width - gap) / cols;
+      const tileW = Math.max(1, stepX - gap);
+      stepY = Math.max(4, Math.round(stepX));
+      const tileH = Math.max(1, stepY - gap);
+      rows = Math.max(1, Math.ceil((height - gap) / stepY));
 
-      for (let r = 0; r < rows; r += 1) {
-        const t = rows > 1 ? r / (rows - 1) : 1;
-        const base = Math.pow(Math.max(0, 1 - t), 1.38);
+      ctx.fillStyle = `rgb(${canvasStop[1]}, ${canvasStop[2]}, ${canvasStop[3]})`;
+      ctx.fillRect(0, 0, width, height);
+
+      const activeRows = Math.max(1, rows - 2);
+
+      for (let r = 0; r < rows - 2; r += 1) {
+        const t = activeRows > 1 ? r / (activeRows - 1) : 0;
+        const density = Math.pow(Math.max(0, 1 - t), 1.65);
 
         for (let c = 0; c < cols; c += 1) {
-          const jitter = (hashCell(c, r) - 0.5) * 0.26 * (1 - t * 0.8);
-          let level = r === rows - 1 ? 0 : Math.max(0, Math.min(1, base + jitter));
+          let level = 0;
+          if (!(t > 0.18 && hashCell(c, r) > density * 1.15)) {
+            level = Math.max(
+              0.24,
+              Math.min(
+                1,
+                Math.pow(Math.max(0, 1 - t * 0.78), 1.25) +
+                  (hashCell(c + 137, r + 53) - 0.5) * 0.34,
+              ),
+            );
+          }
 
           if (hovered.c >= 0 && hovered.r >= 0) {
             const dist = Math.abs(c - hovered.c) + Math.abs(r - hovered.r);
-            if (dist === 0) level = Math.min(1, level + 0.26);
-            else if (dist === 1) level = Math.min(1, level + 0.1);
+            if (dist === 0) level = Math.max(0.72, Math.min(1, level + 0.35));
+            else if (dist === 1) level = level > 0 ? Math.min(1, level + 0.16) : 0.36;
           }
 
-          ctx.fillStyle = sampleRamp(stops, level);
-          ctx.fillRect(c * tileSize, r * tileSize, tileSize + 0.5, tileSize + 0.5);
+          if (level > 0) {
+            ctx.fillStyle = sampleRamp(stops, level);
+            ctx.fillRect(gap + c * stepX, gap + r * stepY, tileW, tileH);
+          }
         }
       }
     };
@@ -144,8 +167,11 @@ export default function PixelMosaicBanner({ theme }) {
       if (!canHover || event.pointerType !== 'mouse') return;
       const rect = cachedRect || (cachedRect = wrap.getBoundingClientRect());
       if (!rect.width || !rect.height) return;
-      const nextC = Math.floor(((event.clientX - rect.left) * (width / rect.width)) / tileSize);
-      const nextR = Math.floor(((event.clientY - rect.top) * (height / rect.height)) / tileSize);
+      const rawC = Math.floor(((event.clientX - rect.left) * (width / rect.width) - gap * 0.5) / stepX);
+      const rawR = Math.floor(((event.clientY - rect.top) * (height / rect.height) - gap * 0.5) / stepY);
+      const inActive = rawC >= 0 && rawC < cols && rawR >= 0 && rawR < rows - 2;
+      const nextC = inActive ? rawC : -1;
+      const nextR = inActive ? rawR : -1;
       if (nextC === hovered.c && nextR === hovered.r) return;
       hovered.c = nextC;
       hovered.r = nextR;

@@ -1,12 +1,14 @@
 @media (max-width: 760px) {
-  .header-inner,
-  .rail,
-  .footer-meta {
+  .rail {
     border-inline: 0;
   }
 
   .rail-divider::before,
-  .rail-divider::after {
+  .rail-divider::after,
+  .header-inner::before,
+  .header-inner::after,
+  .footer-meta::before,
+  .footer-meta::after {
     display: none;
   }
 
@@ -28,10 +30,6 @@
 }
 
 @media (max-width: 640px) {
-  :root {
-    --header-offset: 86px;
-  }
-
   /* Brand and theme switch share the top line; sections own the second.
      .header-tools dissolves so its two children join the header's flex line. */
   .header-inner { gap: 0 12px; padding-block: 6px; }
@@ -39,7 +37,6 @@
   .nav { order: 2; width: calc(100% + 20px); margin-inline: -10px; }
   .theme-switch { order: 1; }
   .nav a { padding: 8px 10px; font-size: 13.5px; }
-  .nav-pill { left: 10px; right: 10px; }
 
   .hero-avatar {
     width: 56px;
@@ -59,6 +56,11 @@
   }
   .project-head {
     flex-wrap: wrap;
+  }
+
+  .resume-topbar {
+    flex-direction: column;
+    align-items: flex-start;
   }
 
   .tl-item { grid-template-columns: 1fr; gap: 4px; }
@@ -82,14 +84,6 @@
   .skill-label { margin-bottom: 6px; }
 }
 
-@media (max-width: 640px) and (pointer: coarse) {
-  /* Coarse pointers raise the brand and section rows to 44px, so the stacked
-     header grows to ~100px; anchor jumps must clear it. */
-  :root {
-    --header-offset: 102px;
-  }
-}
-
 @media (max-width: 480px) {
   .dialog-nav-kbd {
     display: none;
@@ -108,17 +102,21 @@
   .hero-meta-row a,
   .link-quiet,
   .work-filter-btn,
-  .project-pill,
+  .resume-back,
   .dialog-nav-btn,
   .footer-dock-search,
   .footer-dock-kbd-btn {
     min-height: 44px;
   }
 
+  .project-pill::after {
+    content: "";
+    position: absolute;
+    inset: -9px -4px;
+  }
+
   .project-title-btn.link-btn {
     min-height: 44px;
-    display: inline-flex;
-    align-items: center;
   }
 
   .footer-dock-icon,
@@ -147,6 +145,8 @@
   .btn:hover,
   .btn:hover .icon,
   .link-btn:hover .icon,
+  .resume-back:hover .icon,
+  .work-filter-btn:active,
   .c-project:hover .preview-window {
     transform: none;
   }

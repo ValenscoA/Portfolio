@@ -520,6 +520,7 @@ export default function Footer({
   theme,
   onOpenCommandPalette,
   onSelectBoard,
+  onOpenResume,
 }) {
   const jump = (id) => (event) => {
     if (
@@ -533,6 +534,20 @@ export default function Footer({
     }
     event.preventDefault();
     onSelectBoard?.(id);
+  };
+
+  const openResume = (event) => {
+    if (
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+    event.preventDefault();
+    onOpenResume?.();
   };
 
   return (
@@ -610,8 +625,7 @@ export default function Footer({
             <a
               className="footer-link"
               href={profile.resume}
-              target="_blank"
-              rel="noreferrer noopener"
+              onClick={openResume}
             >
               Resume
             </a>
