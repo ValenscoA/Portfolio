@@ -1,4 +1,8 @@
+import { brandGlyphs } from './brand-glyphs.jsx';
+
 function renderTechGlyph(key) {
+  if (brandGlyphs[key]) return brandGlyphs[key];
+
   switch (key) {
     case 'javascript':
       return (
@@ -192,18 +196,21 @@ function renderTechGlyph(key) {
 
 function normalizeTechKey(name) {
   const lower = String(name ?? '').trim().toLowerCase();
+  if (lower.startsWith('typescript') || lower === 'ts') return 'typescript';
   if (lower.startsWith('tauri')) return 'tauri';
   if (lower.startsWith('react')) return 'react';
   if (lower.startsWith('vue')) return 'vue';
   if (lower.startsWith('express')) return 'express';
   if (lower.startsWith('node')) return 'node.js';
+  if (lower.startsWith('raspberry')) return 'raspberry pi';
   return lower;
 }
 
 /**
- * Compact 14px technology emblem used inside project tech-stack pills.
+ * Compact technology emblem: brand mark when one exists, generic glyph otherwise.
+ * Projects use the 13px default; skill tags opt up via `size`.
  */
-export default function TechIcon({ name }) {
+export default function TechIcon({ name, size }) {
   const key = normalizeTechKey(name);
   return (
     <svg
@@ -211,6 +218,7 @@ export default function TechIcon({ name }) {
       viewBox="0 0 24 24"
       aria-hidden="true"
       focusable="false"
+      style={size ? { width: size, height: size } : undefined}
     >
       {renderTechGlyph(key)}
     </svg>

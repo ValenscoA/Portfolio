@@ -1,4 +1,5 @@
 import { skillGroups } from '../data/portfolio.js';
+import TechIcon from './TechIcons.jsx';
 
 export default function SkillsCard() {
   return (
@@ -10,7 +11,10 @@ export default function SkillsCard() {
             <h3 className="skill-label">{group.label}</h3>
             <ul className="tags">
               {group.items.map((item) => (
-                <li key={item}>{item}</li>
+                <li key={item}>
+                  <TechIcon name={item} size={13} />
+                  <span>{item}</span>
+                </li>
               ))}
             </ul>
           </div>
