@@ -363,3 +363,55 @@
   opacity: .55;
   padding-inline: 2px;
 }
+
+/* Pixelated center-to-outward rip overlay for /resume navigation */
+.rip-seam-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  image-rendering: pixelated;
+  background-color: var(--heat-3);
+  background-image:
+    conic-gradient(
+      from 90deg,
+      transparent 0 90deg,
+      rgba(255, 255, 255, 0.14) 90deg 180deg,
+      transparent 180deg 270deg,
+      rgba(0, 0, 0, 0.18) 270deg
+    ),
+    conic-gradient(
+      var(--cobalt) 90deg,
+      var(--heat-2) 90deg 180deg,
+      var(--heat-4) 180deg 270deg,
+      var(--heat-3) 270deg
+    );
+  background-size: 36px 36px, 24px 24px;
+}
+
+.rip-seam-layer--left { view-transition-name: rip-seam-left; }
+.rip-seam-layer--right { view-transition-name: rip-seam-right; }
+
+::view-transition-group(rip-seam-left),
+::view-transition-group(rip-seam-right) {
+  animation: none;
+  z-index: 2;
+}
+
+::view-transition-old(rip-seam-left),
+::view-transition-new(rip-seam-left),
+::view-transition-old(rip-seam-right),
+::view-transition-new(rip-seam-right) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+.pixel-rip-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  image-rendering: pixelated;
+}

@@ -4,6 +4,21 @@ import resumeWebp from '../assets/resume.webp';
 import { ArrowLeftIcon, DownloadIcon } from './Icons.jsx';
 import SectionDivider from './SectionDivider.jsx';
 
+export function preloadResumeImage() {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      if (typeof img.decode === 'function') {
+        img.decode().catch(() => {}).finally(resolve);
+      } else {
+        resolve();
+      }
+    };
+    img.onerror = resolve;
+    img.src = resumeWebp;
+  });
+}
+
 export default function ResumePage({ onBack }) {
   const handleBack = (event) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
@@ -55,6 +70,7 @@ export default function ResumePage({ onBack }) {
                 alt={`${profile.name} resume`}
                 width={1836}
                 height={2376}
+                fetchPriority="high"
                 decoding="async"
               />
             </picture>

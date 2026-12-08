@@ -15,10 +15,12 @@ import CaseDialog from './components/CaseDialog.jsx';
 import Toast from './components/Toast.jsx';
 import { useMotionPrefs } from './components/ui/motion-prefs.js';
 import { cases, navItems, profile, projects } from './data/portfolio.js';
+import { runPixelRipTransition } from './pixel-rip.js';
 import { currentTier } from './quality.js';
 
 const CommandPalette = lazy(() => import('./components/CommandPalette.jsx'));
-const ResumePage = lazy(() => import('./components/ResumePage.jsx'));
+const loadResumePage = () => import('./components/ResumePage.jsx');
+const ResumePage = lazy(loadResumePage);
 
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isResumePath = (pathname) => pathname.replace(/\/+$/, '') === '/resume';
@@ -229,9 +231,15 @@ export default function App() {
 
   const openResume = useCallback(() => {
     if (route === 'resume') return;
-    setOpenCaseId(null);
-    window.history.pushState(null, '', '/resume');
-    setRoute('resume');
+    runPixelRipTransition({
+      preload: () => loadResumePage().then((mod) => mod.preloadResumeImage?.()),
+      onSwap: () => {
+        setOpenCaseId(null);
+        window.history.pushState(null, '', '/resume');
+        flushSync(() => setRoute('resume'));
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      },
+    });
   }, [route]);
 
   const openHome = useCallback(
