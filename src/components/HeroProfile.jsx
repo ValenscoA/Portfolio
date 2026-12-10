@@ -51,6 +51,8 @@ export default function HeroProfile({ theme, onCopyEmail, onJumpSection, onOpenR
           <div className="hero-heading">
             <h1 id="hero-title">{profile.name}</h1>
             <p className="hero-sub">
+              <span>Community Manager @ OpenKodo</span>
+              <span className="hero-sub-sep" aria-hidden="true">&middot;</span>
               <span>3rd year CS @ Sunway University</span>
               <span className="hero-sub-sep" aria-hidden="true">&middot;</span>
               <span>{profile.location}</span>

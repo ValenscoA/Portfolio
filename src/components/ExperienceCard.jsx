@@ -3,7 +3,7 @@ import { experience } from '../data/portfolio.js';
 export default function ExperienceCard() {
   return (
     <div className="rail-band c-exp">
-      <h2 className="card-title" id="experience-heading">Studying and shipping</h2>
+      <h2 className="card-title" id="experience-heading">Experience</h2>
       <ol className="timeline">
         {experience.map((item, index) => (
           <li className="tl-item" key={item.role}>
@@ -12,7 +12,19 @@ export default function ExperienceCard() {
               {item.year}
             </span>
             <div className="tl-body">
-              <h3>{item.role}</h3>
+              <h3>
+                <span>{item.role}</span>
+                {item.logo && (
+                  <img
+                    className="tl-logo"
+                    src={item.logo}
+                    alt=""
+                    width="20"
+                    height="20"
+                    decoding="async"
+                  />
+                )}
+              </h3>
               <p>{item.note}</p>
             </div>
           </li>

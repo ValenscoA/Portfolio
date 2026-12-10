@@ -44,6 +44,10 @@
     font-size: 1.15rem;
   }
 
+  .hero-sub-sep {
+    display: none;
+  }
+
   .now-strip {
     grid-template-columns: 1fr;
   }

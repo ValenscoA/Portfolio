@@ -209,7 +209,7 @@ export default function App() {
     document.title =
       route === 'resume'
         ? `Resume — ${profile.name}`
-        : `${profile.name} — Computer Science Portfolio`;
+        : `${profile.name} — Community Manager & Developer`;
 
     if (hasRouteMounted.current) {
       if (route === 'home' && pendingScrollId.current) {

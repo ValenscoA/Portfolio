@@ -1144,7 +1144,21 @@
   border-color: var(--ok);
   box-shadow: 0 0 0 3px var(--ok-ring);
 }
-.tl-body h3 { font-size: 15px; font-weight: 600; margin-bottom: 4px; line-height: 1.35; }
+.tl-body h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 4px;
+  line-height: 1.35;
+}
+.tl-logo {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+}
 .tl-body p { font-size: 14px; color: var(--muted); line-height: 1.55; text-wrap: pretty; }
 
 /* Writing */

@@ -6,12 +6,13 @@ import carbonShot from '../assets/dsh-carbon.png';
 import carbonShotWebp from '../assets/dsh-carbon.webp';
 import koveShot from '../assets/kove.png';
 import koveShotWebp from '../assets/kove.webp';
+import openKodoLogo from '../assets/openkodo.svg';
 
 export const profile = {
   name: 'Valensco Aurelius',
   wordmark: 'valensco.me',
   initials: 'VA',
-  lead: 'I build full-stack web apps, local-first AI tooling, and small macOS utilities.',
+  lead: 'Community Manager at OpenKodo, building full-stack web apps, local-first AI tooling, and small macOS utilities.',
   email: 'hello@valensco.me',
   github: 'https://github.com/ValenscoA',
   linkedin: 'https://www.linkedin.com/in/valenscoa/',
@@ -22,7 +23,7 @@ export const profile = {
   location: 'Malaysia · UTC+8',
   contactTitle: "Let's build something together.",
   contactNote:
-    "I'm open to internship opportunities, collaboration and projects.",
+    'Reach out about the OpenKodo community, collaboration, or interesting projects.',
 };
 
 export const navItems = [
@@ -34,6 +35,12 @@ export const navItems = [
 
 export const nowItems = [
   {
+    label: 'Working',
+    title: 'Community Manager · OpenKodo',
+    tag: 'OpenKodo · AI platform',
+    note: 'Supporting the developers building on OpenKodo: community, docs, and feedback into the product.',
+  },
+  {
     label: 'Building',
     title: 'Kove',
     tag: 'Swift · AppKit',
@@ -44,12 +51,6 @@ export const nowItems = [
     title: 'Rust and systems',
     tag: 'Rust · SQLite',
     note: 'Moving past the renderer: SSE from a Rust backend, SQLite history, keys in the OS vault.',
-  },
-  {
-    label: 'Status',
-    title: 'Open to internship opportunities',
-    tag: '2026 Cohort',
-    note: 'Full-stack or AI tooling.',
   },
 ];
 
@@ -222,18 +223,14 @@ export const cases = {
 export const experience = [
   {
     year: 'Now',
-    role: 'Computer Science · Sunway University',
-    note: 'Coursework across systems, data structures, and full-stack engineering, alongside projects shipped in public.',
-  },
-  {
-    year: '2026',
-    role: 'Kove · Relay · dsh-carbon',
-    note: 'A macOS notch panel, a local-first AI workspace, and a carbon estimator for DeepSeek Harness.',
+    role: 'Community Manager · OpenKodo',
+    logo: openKodoLogo,
+    note: "Working with the developers and teams building on OpenKodo's multi-model API: community, docs, and feedback into the product.",
   },
   {
     year: 'Ongoing',
-    role: 'Open source · @ValenscoA',
-    note: 'Maintaining projects in public: issues, releases, and READMEs that explain the trade-offs.',
+    role: 'Computer Science · Sunway University',
+    note: 'Coursework across systems, data structures, and full-stack engineering, alongside projects shipped in public.',
   },
 ];
 
