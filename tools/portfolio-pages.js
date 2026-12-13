@@ -31,19 +31,19 @@ export function portfolioPages() {
         const source = render(html, page);
         if (page.path === '/') index.source = source;
         else {
-          const fileName = page === notFound ? '404.html' : `${page.path.slice(1)}/index.html`;
+          const fileName = page === notFound ? '404.html' : page.projectId ? page.path.slice(1) : 'resume.html';
           this.emitFile({ type: 'asset', fileName, source });
         }
       }
     },
-    // Serve directory indexes for deep links without relying on HTML extension rewrites.
+    // Keep previously shared extensionless links working in preview.
     configurePreviewServer(server) {
       server.middlewares.use(async (req, res, next) => {
         const path = req.url.split('?')[0];
         if (path === '/' || /\.[^/]+$/.test(path)) return next();
         const page = pageFor(path);
         if (page !== notFound) {
-          req.url = `${page.path === '/' ? '' : page.path}/index.html`;
+          req.url = page.projectId ? page.path : page.path === '/' ? '/index.html' : '/resume.html';
           return next();
         }
         try {

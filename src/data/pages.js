@@ -1,6 +1,7 @@
 import { profile, projects } from './portfolio.js';
 
-export const projectPath = (id) => `/projects/${id}`;
+// OCI's SPA fallback only serves project metadata for explicit file URLs.
+export const projectPath = (id) => `/projects/${id}.html`;
 
 const home = {
   path: '/',
@@ -30,7 +31,7 @@ export const notFound = {
 
 export function pageFor(pathname) {
   const path = pathname.replace(/\/+$/, '') || '/';
-  return pages.find((page) => page.path === path) ?? notFound;
+  return pages.find((page) => page.path === path || (page.projectId && page.path === `${path}.html`)) ?? notFound;
 }
 
 export function pageTags(page) {

@@ -24,10 +24,10 @@ npm run preview
 
 ## Deployment
 
-Deploy `dist` at the site root. On OCI, Caddy should serve directory indexes
-before falling back to `404.html` with a 404 status. Each
-`/projects/<id>` page has its own title, description and 1200 × 630 share
-image in `public/social`. The resume is available at `/resume`.
+Deploy `dist` at the site root. Each `/projects/<id>.html` page has its own
+title, description and 1200 × 630 share image in `public/social`. The resume
+is available at `/resume`. For extensionless links on OCI, configure Caddy
+to try `{path}` and `{path}.html` before serving `404.html` with a 404 status.
 
 ## Layout
 
