@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { nowItems, profile } from '../data/portfolio.js';
+import { profile } from '../data/portfolio.js';
 import { ArrowIcon, CopyIcon } from './Icons.jsx';
 import PixelMosaicBanner from './PixelMosaicBanner.jsx';
 import avatarImg from '../assets/avatar.jpg';
@@ -53,9 +53,7 @@ export default function HeroProfile({ theme, onCopyEmail, onJumpSection, onOpenR
             <p className="hero-sub">
               <span>Community Manager @ OpenKodo</span>
               <span className="hero-sub-sep" aria-hidden="true">&middot;</span>
-              <span>3rd year CS @ Sunway University</span>
-              <span className="hero-sub-sep" aria-hidden="true">&middot;</span>
-              <span>{profile.location}</span>
+              <span>CS @ Sunway University</span>
             </p>
           </div>
         </div>
@@ -95,22 +93,6 @@ export default function HeroProfile({ theme, onCopyEmail, onJumpSection, onOpenR
             <span>{profile.email}</span>
           </button>
         </div>
-      </div>
-
-      <div className="now-strip" role="list" aria-label="Current status">
-        {nowItems.map((item, index) => (
-          <div key={item.label} role="listitem" className="now-cell">
-            <span className="now-label">
-              <span
-                className={`now-dot${index === 0 || index === 2 ? ' is-live' : ''}`}
-                aria-hidden="true"
-              />
-              {item.label}
-            </span>
-            <strong className="now-cell-title">{item.title}</strong>
-            <span className="now-cell-note">{item.note}</span>
-          </div>
-        ))}
       </div>
     </div>
   );

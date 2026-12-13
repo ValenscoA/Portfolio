@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, m } from 'motion/react';
 import { navItems, profile, projects } from '../data/portfolio.js';
-import { SearchIcon } from './Icons.jsx';
+import { CloseIcon, SearchIcon } from './Icons.jsx';
 import { Kbd, KbdGroup } from './ui/Kbd.jsx';
 import { useMotionPrefs } from './ui/motion-prefs.js';
 
@@ -186,6 +186,19 @@ export default function CommandPalette({
   }, [open]);
 
   useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!open || !viewport) return undefined;
+
+    // Mobile keyboards shrink the visual viewport, not the CSS layout viewport.
+    const fitKeyboard = () => {
+      panelRef.current?.style.setProperty('--cmd-viewport-height', `${viewport.height}px`);
+    };
+    fitKeyboard();
+    viewport.addEventListener('resize', fitKeyboard);
+    return () => viewport.removeEventListener('resize', fitKeyboard);
+  }, [open]);
+
+  useEffect(() => {
     setActiveIndex(0);
   }, [query]);
 
@@ -281,7 +294,7 @@ export default function CommandPalette({
                   aria-activedescendant={activeItem ? `cmd-opt-${activeItem.id}` : undefined}
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
-                  placeholder="Jump to section, case study, or action..."
+                  placeholder="Search or jump to…"
                   aria-label="Search commands"
                 />
                 <button
@@ -292,6 +305,7 @@ export default function CommandPalette({
                   aria-label="Close command palette"
                 >
                   <Kbd size="sm" listenKey="Escape">ESC</Kbd>
+                  <CloseIcon />
                 </button>
               </div>
               <div id="cmd-listbox" className="cmd-list" role="listbox" aria-label="Commands">

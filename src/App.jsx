@@ -416,12 +416,6 @@ export default function App() {
 
               <SectionDivider />
 
-              <section className="rail-section" id="activity" aria-labelledby="activity-heading">
-                <GitHubHeatmap />
-              </section>
-
-              <SectionDivider />
-
               <section
                 className="rail-section"
                 id="work"
@@ -441,6 +435,12 @@ export default function App() {
 
               <section className="rail-section" id="skills" aria-labelledby="skills-heading">
                 <SkillsCard />
+              </section>
+
+              <SectionDivider />
+
+              <section className="rail-section" id="activity" aria-labelledby="activity-heading">
+                <GitHubHeatmap />
               </section>
 
               <SectionDivider />

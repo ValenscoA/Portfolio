@@ -1,0 +1,106 @@
+.carbon-panel {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #13161b;
+}
+
+.kove-desktop {
+  position: absolute;
+  inset: 0;
+  color: white;
+  font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  background:
+    radial-gradient(ellipse 100% 88% at 120% 141%, #17204e 55%, #2b50a5 73%, #76aefa 74%, transparent 74.4%),
+    radial-gradient(ellipse 103% 88% at -15% 136%, #193773 47%, #3d74bf 72%, #72b4fa 72.4%, transparent 73%),
+    radial-gradient(ellipse 104% 95% at 115% 130%, #264a9a 52%, #65a1ea 74%, #a8d8ff 74.5%, transparent 75%),
+    linear-gradient(165deg, #16448a, #4589da 30%, #a0d6ff 65%, #ffd9b7 85%);
+}
+
+.kove-menu {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 6.4cqw;
+  padding-inline: 1.3cqw;
+  background: rgb(255 255 255 / 10%);
+  font-size: 2cqw;
+  font-weight: 600;
+}
+
+.kove-island {
+  position: absolute;
+  inset: 0 9% auto;
+  aspect-ratio: 840 / 356;
+  background: black;
+  border-radius: 0 0 5cqw 5cqw;
+  box-shadow: 0 2cqw 5cqw rgb(6 15 44 / 28%);
+  animation: kove-expand var(--kove-cycle);
+}
+
+.kove-island img {
+  display: block;
+  width: 100%;
+}
+
+.kove-island .kove-collapsed {
+  position: absolute;
+  left: 20%;
+  width: 60%;
+  opacity: 0;
+  animation: kove-compact var(--kove-cycle);
+}
+
+.kove-playback {
+  animation: kove-music var(--kove-cycle);
+}
+
+.kove-usage,
+.kove-reading {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+}
+
+.kove-usage { animation: kove-usage var(--kove-cycle); }
+.kove-reading { animation: kove-refresh var(--kove-cycle); }
+
+/* Without motion, the card shows playback and the case study shows usage. */
+@media (prefers-reduced-motion: reduce) {
+  .dialog-media .kove-playback { opacity: 0; }
+  .dialog-media .kove-usage { opacity: 1; }
+}
+
+/* Play once on preview hover or dialog entry. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-quality="low"]) :is(.preview-trigger:hover, .dialog-media) .kove-desktop {
+    --kove-cycle: 5s ease-in-out;
+  }
+}
+
+@keyframes kove-expand {
+  0%, 6% { clip-path: inset(0 20% 82% round 0 0 2cqw 2cqw); }
+  15%, 100% { clip-path: inset(0 -15% -35% round 0 0 5cqw 5cqw); }
+}
+
+@keyframes kove-compact {
+  0%, 6% { opacity: 1; }
+  11%, 100% { opacity: 0; }
+}
+
+@keyframes kove-music {
+  0%, 6%, 52%, 90% { opacity: 0; }
+  11%, 46%, 96%, 100% { opacity: 1; }
+}
+
+@keyframes kove-usage {
+  0%, 46%, 100% { opacity: 0; }
+  52%, 94% { opacity: 1; }
+}
+
+@keyframes kove-refresh {
+  0%, 71% { opacity: 1; }
+  75%, 100% { opacity: 0; }
+}

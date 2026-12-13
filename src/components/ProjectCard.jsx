@@ -1,5 +1,5 @@
-import { GitHubIcon } from './Icons.jsx';
-import TechIcon from './TechIcons.jsx';
+import { ArrowIcon, GitHubIcon } from './Icons.jsx';
+import { CarbonPreview, KovePreview } from './ProductPreviews.jsx';
 
 function RelayPreview() {
   return (
@@ -98,6 +98,8 @@ function NotesPreview() {
 }
 
 const previews = {
+  kove: KovePreview,
+  carbon: CarbonPreview,
   relay: RelayPreview,
   notes: NotesPreview,
 };
@@ -108,53 +110,15 @@ function formatLinkLabel(label) {
   return label;
 }
 
-function orderProjectLinks(links = []) {
-  const nonGithub = [];
-  const github = [];
-  for (const link of links) {
-    if (link.label === 'GitHub') github.push(link);
-    else nonGithub.push(link);
-  }
-  return [...nonGithub, ...github];
-}
 
 export function ProjectPreview({ project, interactive = true, onOpenCase }) {
   if (!project) return null;
   const Preview = previews[project.preview];
 
-  const windowClass = [
-    'preview-window',
-    project.image
-      ? `preview-window--image${project.imageFit === 'contain' ? ' preview-window--contain' : ''}`
-      : 'preview-window--ui',
-    project.id === 'kove' ? ' preview-window--kove' : '',
-  ]
-    .filter(Boolean)
-    .join(' ');
-
   const stage = (
     <div className="preview-stage">
-      <div className={windowClass}>
-        {project.image ? (
-          <picture>
-            <source type="image/webp" srcSet={project.imageWebp} />
-            <img
-              src={project.image}
-              alt={project.imageAlt ?? `${project.title} preview`}
-              width={project.imageWidth}
-              height={project.imageHeight}
-              loading={interactive ? 'lazy' : 'eager'}
-              decoding="async"
-              style={
-                project.imageFit !== 'contain' && project.imagePosition
-                  ? { objectPosition: project.imagePosition }
-                  : undefined
-              }
-            />
-          </picture>
-        ) : (
-          Preview ? <Preview /> : null
-        )}
+      <div className="preview-window preview-window--ui">
+        <Preview />
       </div>
     </div>
   );
@@ -177,56 +141,35 @@ export function ProjectPreview({ project, interactive = true, onOpenCase }) {
 }
 
 export default function ProjectCard({ project, onOpenCase }) {
-  const orderedLinks = orderProjectLinks(project.links);
-
   return (
     <article className="c-project">
       <ProjectPreview project={project} onOpenCase={onOpenCase} />
       <div className="project-body">
-        <div className="project-head">
-          <h3 className="project-title">
-            <button
-              type="button"
-              className="project-title-btn link-btn"
-              aria-label={`Open ${project.title} case study`}
-              onClick={() => onOpenCase(project.id)}
+        <h3 className="project-title">{project.title}</h3>
+        <p className="project-desc">{project.description}</p>
+        <p className="project-stack">{project.stack.join(' · ')}</p>
+        <div className="project-actions">
+          <button
+            type="button"
+            className="link-btn"
+            aria-label={`View ${project.title} case study`}
+            onClick={() => onOpenCase(project.id)}
+          >
+            View case study <ArrowIcon />
+          </button>
+          {project.links.map(({ label, href }) => (
+            <a
+              key={label}
+              href={href}
+              target="_blank"
+              rel="noreferrer noopener"
+              aria-label={`${project.title} — ${formatLinkLabel(label)} (opens in new tab)`}
             >
-              <span className="project-title-text">{project.title}</span>
-            </button>
-          </h3>
-          {orderedLinks.length > 0 && (
-            <div className="project-actions">
-              {orderedLinks.map((link) => {
-                const isGitHub = link.label === 'GitHub';
-                const shortLabel = formatLinkLabel(link.label);
-                return (
-                  <a
-                    key={link.label}
-                    className="project-pill"
-                    href={link.href}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    aria-label={`${project.title} — ${shortLabel} (opens in new tab)`}
-                  >
-                    {isGitHub && <GitHubIcon />}
-                    <span>{shortLabel}</span>
-                  </a>
-                );
-              })}
-            </div>
-          )}
-        </div>
-        <p className="project-desc" title={project.description}>
-          {project.description}
-        </p>
-        <ul className="project-stack">
-          {project.stack.map((tech) => (
-            <li key={tech}>
-              <TechIcon name={tech} />
-              <span>{tech}</span>
-            </li>
+              {label === 'GitHub' && <GitHubIcon />}
+              {formatLinkLabel(label)}
+            </a>
           ))}
-        </ul>
+        </div>
       </div>
     </article>
   );

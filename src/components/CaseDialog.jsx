@@ -92,13 +92,18 @@ export default function CaseDialog({
           <p className="sr-only" aria-live="polite">
             {`Viewing ${caseStudy.title}, case study ${caseIndex + 1} of ${caseCount}`}
           </p>
-          <p className="dialog-summary">{caseStudy.summary}</p>
-          <h3 className="dialog-sub">What I did</h3>
+          <h3 className="dialog-sub">Problem</h3>
+          <p className="dialog-summary">{caseStudy.problem}</p>
+          <h3 className="dialog-sub">Solution</h3>
+          <p className="dialog-summary">{caseStudy.solution}</p>
+          <h3 className="dialog-sub">Technical decisions</h3>
           <ul className="dialog-points">
             {caseStudy.points.map((point) => (
               <li key={point}>{point}</li>
             ))}
           </ul>
+          <h3 className="dialog-sub">Result</h3>
+          <p className="dialog-summary">{caseStudy.result}</p>
           <ul className="tags">
             {caseStudy.stack.map((tech) => (
               <li key={tech}>{tech}</li>

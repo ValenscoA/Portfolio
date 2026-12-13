@@ -1,8 +1,9 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { navItems, profile } from '../data/portfolio.js';
 import { MailIcon, SearchIcon } from './Icons.jsx';
 import { Kbd, KbdGroup } from './ui/Kbd.jsx';
 import { useMotionPrefs } from './ui/motion-prefs.js';
+import '../styles/mobile-dock.css';
 
 // Normalized 4x4 Bayer ordered-dithering threshold matrix
 const BAYER4 = [
@@ -469,18 +470,57 @@ function FooterHalftone({ theme }) {
 }
 
 export function FloatingDock({ onOpenCommandPalette, onCopyEmail, hidden = false }) {
-  const hiddenTabIndex = hidden ? -1 : undefined;
+  const [scrolledDown, setScrolledDown] = useState(false);
+
+  useEffect(() => {
+    const mobile = window.matchMedia('(max-width: 640px)');
+    let anchor;
+    let collapsed = false;
+
+    const onScroll = () => {
+      // Ignore rubber-band overscroll and require deliberate travel before changing direction.
+      const bottom = document.documentElement.scrollHeight - window.innerHeight;
+      const y = Math.max(0, Math.min(window.scrollY, bottom));
+      const next = y > 16 && (collapsed ? y > anchor - 8 : y >= anchor + 8);
+      if (next === collapsed) {
+        anchor = collapsed ? Math.max(anchor, y) : Math.min(anchor, y);
+        return;
+      }
+      anchor = y;
+      collapsed = next;
+      setScrolledDown(next);
+    };
+
+    const sync = () => {
+      anchor = window.scrollY;
+      collapsed = false;
+      setScrolledDown(false);
+      if (mobile.matches) window.addEventListener('scroll', onScroll, { passive: true });
+      else window.removeEventListener('scroll', onScroll);
+    };
+
+    sync();
+    mobile.addEventListener('change', sync);
+    return () => {
+      mobile.removeEventListener('change', sync);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, []);
+
+  const isHidden = hidden || scrolledDown;
+  const hiddenTabIndex = isHidden ? -1 : undefined;
 
   return (
     <div
-      className={`footer-dock${hidden ? ' is-hidden' : ''}`}
-      aria-hidden={hidden || undefined}
+      className={`footer-dock${isHidden ? ' is-hidden' : ''}`}
+      aria-hidden={isHidden || undefined}
     >
       <button
         type="button"
         className="footer-dock-search"
         onClick={onOpenCommandPalette}
         aria-label="Open command palette"
+        aria-haspopup="dialog"
         tabIndex={hiddenTabIndex}
       >
         <SearchIcon />

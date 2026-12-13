@@ -1,18 +1,10 @@
-// Each screenshot ships twice: WebP first, the original format as a fallback
-// for the shrinking set of browsers without it. Both are capped at the size the
-// preview actually draws, because a 1800px banner in a 560px slot cost 462KB of
-// someone's connection to look identical.
-import carbonShot from '../assets/dsh-carbon.png';
-import carbonShotWebp from '../assets/dsh-carbon.webp';
-import koveShot from '../assets/kove.png';
-import koveShotWebp from '../assets/kove.webp';
 import openKodoLogo from '../assets/openkodo.svg';
 
 export const profile = {
   name: 'Valensco Aurelius',
   wordmark: 'valensco.me',
   initials: 'VA',
-  lead: 'Community Manager at OpenKodo, building full-stack web apps, local-first AI tooling, and small macOS utilities.',
+  lead: 'I build desktop apps, developer tools, and local-first AI software. Right now I’m exploring Rust and native macOS development.',
   email: 'hello@valensco.me',
   github: 'https://github.com/ValenscoA',
   linkedin: 'https://www.linkedin.com/in/valenscoa/',
@@ -31,27 +23,6 @@ export const navItems = [
   { id: 'work', label: 'Work' },
   { id: 'writing', label: 'Writing' },
   { id: 'contact', label: 'Contact' },
-];
-
-export const nowItems = [
-  {
-    label: 'Working',
-    title: 'Community Manager · OpenKodo',
-    tag: 'OpenKodo · AI platform',
-    note: 'Supporting the developers building on OpenKodo: community, docs, and feedback into the product.',
-  },
-  {
-    label: 'Building',
-    title: 'Kove',
-    tag: 'Swift · AppKit',
-    note: 'A notch-native macOS panel that ships in public.',
-  },
-  {
-    label: 'Learning',
-    title: 'Rust and systems',
-    tag: 'Rust · SQLite',
-    note: 'Moving past the renderer: SSE from a Rust backend, SQLite history, keys in the OS vault.',
-  },
 ];
 
 export const skillGroups = [
@@ -82,45 +53,31 @@ export const projectCategories = [
 
 export const projects = [
   {
-    id: 'dsh-carbon',
-    title: 'dsh-carbon',
-    year: '2026',
-    category: 'ai',
-    badge: 'npm · 65 tests',
-    preview: 'carbon',
-    image: carbonShot,
-    imageWebp: carbonShotWebp,
-    imageWidth: 900,
-    imageHeight: 900,
-    imageAlt: 'dsh-carbon banner: a pixel-art whale above the dsh-carbon wordmark',
-    imageFit: 'contain',
-    description:
-      'A DeepSeek Harness plugin that estimates the carbon footprint of your sessions from token counts, with sourced factors and an honest confidence range instead of one confident number.',
-    stack: ['JavaScript', 'Node.js', 'npm', 'CLI'],
-    links: [
-      { label: 'GitHub', href: 'https://github.com/ValenscoA/dsh-carbon' },
-      { label: 'npm', href: 'https://www.npmjs.com/package/dsh-carbon' },
-    ],
-  },
-  {
     id: 'kove',
     title: 'Kove',
     year: '2026',
     category: 'desktop',
     badge: 'macOS · Universal DMG',
     preview: 'kove',
-    image: koveShot,
-    imageWebp: koveShotWebp,
-    imageWidth: 1400,
-    imageHeight: 490,
-    imageAlt: 'Kove banner: the app icon beside the Kove wordmark and a Dynamic Island for macOS tagline',
-    imageFit: 'contain',
-    description:
-      'A Dynamic Island for macOS: a black pill fused to the notch that expands into Apple Music playback or Command Code usage, and never takes focus.',
+    description: 'Control music and check Command Code usage from your Mac’s notch without switching apps.',
     stack: ['Swift', 'SwiftUI', 'AppKit', 'macOS'],
     links: [
-      { label: 'GitHub', href: 'https://github.com/ValenscoA/Kove' },
       { label: 'Download', href: 'https://github.com/ValenscoA/Kove/releases' },
+      { label: 'GitHub', href: 'https://github.com/ValenscoA/Kove' },
+    ],
+  },
+  {
+    id: 'dsh-carbon',
+    title: 'dsh-carbon',
+    year: '2026',
+    category: 'ai',
+    badge: 'npm · 65 tests',
+    preview: 'carbon',
+    description: 'Estimate emissions from DeepSeek sessions and see the range behind each estimate.',
+    stack: ['JavaScript', 'Node.js', 'npm', 'CLI'],
+    links: [
+      { label: 'npm', href: 'https://www.npmjs.com/package/dsh-carbon' },
+      { label: 'GitHub', href: 'https://github.com/ValenscoA/dsh-carbon' },
     ],
   },
   {
@@ -130,8 +87,7 @@ export const projects = [
     category: 'ai',
     badge: 'Tauri 2 · Rust SSE',
     preview: 'relay',
-    description:
-      'A local-first desktop workspace for chatting with and comparing OpenAI-compatible models: React inside Tauri, streaming from Rust, SQLite history, keys in the OS vault.',
+    description: 'Compare AI responses side by side in a desktop app that keeps conversations on your device.',
     stack: ['Tauri 2', 'Rust', 'React 19', 'SQLite'],
     links: [
       { label: 'GitHub', href: 'https://github.com/ValenscoA/relay-ai' },
@@ -144,12 +100,11 @@ export const projects = [
     category: 'web',
     badge: 'Vue 3 · Express 5',
     preview: 'notes',
-    description:
-      'A notes workspace built as an internship pre-task: a Vue frontend over an Express API, SQLite persistence, search, themes, and honest loading and error states.',
+    description: 'Search and edit notes in a two-pane workspace that shows when a save fails.',
     stack: ['Vue 3', 'Express 5', 'SQLite', 'Docker'],
     links: [
-      { label: 'GitHub', href: 'https://github.com/ValenscoA/notemanager' },
       { label: 'Live demo', href: 'https://notemanager-snowy.vercel.app' },
+      { label: 'GitHub', href: 'https://github.com/ValenscoA/notemanager' },
     ],
   },
 ];
@@ -158,12 +113,12 @@ export const cases = {
   'dsh-carbon': {
     kicker: 'Case study · 2026',
     title: 'dsh-carbon',
-    summary:
-      'A DeepSeek Harness plugin that estimates the carbon footprint of a session from token counts, built around a sourced methodology and a confidence range rather than one confident number.',
+    problem: 'Token counts alone can’t tell you exactly how much energy a session used.',
+    solution: 'I built a DeepSeek Harness plugin that reports an emissions range and flags sessions without published energy measurements.',
+    result: 'I published the plugin on npm with 65 tests. The terminal report and web panel use the same estimates.',
     points: [
       'Grounded the estimate in published DeepSeek factors, and showed the low/high band plus how many sessions had no published energy measurement at all.',
       'Shipped two surfaces from one model: a terminal report and a web panel with per-session stripes, token-versus-emissions bars, equivalents, and a fleet/Azure switch.',
-      'Published on npm with 65 tests; a single character map in lib/core/whale.mjs draws both the panel and the exported card.',
     ],
     stack: ['JavaScript', 'Node.js', 'npm', 'CLI'],
     links: [
@@ -174,12 +129,12 @@ export const cases = {
   kove: {
     kicker: 'Case study · 2026',
     title: 'Kove',
-    summary:
-      'A Dynamic Island for macOS. A borderless panel sits on the notch, showing what is playing or how much Command Code usage is left, without ever taking focus.',
+    problem: 'Checking a usage limit or changing tracks can pull focus away from the editor.',
+    solution: 'I built a panel that expands from the MacBook notch to show playback controls or Command Code usage.',
+    result: 'I shipped a signed universal DMG. The panel works across desktop spaces without taking keyboard focus.',
     points: [
       'Pinned a click-through NSPanel above the menu bar: clicks land only on the pill, it joins every space, and a 4 Hz watchdog yields to full-screen apps.',
       'Abstracted players behind a MediaPlayer protocol, so Apple Music and Spotify are single-file adapters driven by their own change notifications.',
-      'Generated the app icon, menu-bar glyph, and README banner from Swift scripts instead of hand-exported assets; shipped a universal signed DMG.',
     ],
     stack: ['Swift', 'SwiftUI', 'AppKit', 'macOS'],
     links: [
@@ -190,8 +145,9 @@ export const cases = {
   'relay-ai': {
     kicker: 'Case study · 2026',
     title: 'Relay',
-    summary:
-      'A local-first desktop workspace for chatting with and comparing OpenAI-compatible models, with the network traffic kept out of the WebView.',
+    problem: 'Comparing models across separate chats makes it hard to keep prompts and responses together.',
+    solution: 'I built a desktop workspace that sends one prompt to multiple models and streams their answers side by side.',
+    result: 'A failed request no longer interrupts the other responses. Chat history stays local and API keys stay out of the WebView.',
     points: [
       'Streamed SSE from the Rust backend into a React renderer, with stop-generation and isolated failures when comparing models side by side.',
       'Kept conversations, attempts, and usage metrics in SQLite while storing only a masked key marker; credentials stay in the OS vault.',
@@ -205,12 +161,12 @@ export const cases = {
   notemanager: {
     kicker: 'Case study · 2026',
     title: 'Note Manager',
-    summary:
-      'A full-stack notes workspace built for an internship pre-task: Vue and Vue Router on the client, Express and SQLite on the server.',
+    problem: 'An empty notes list can mean there are no notes, the request is still loading, or the server failed.',
+    solution: 'For an internship task, I built a searchable two-pane editor with separate loading, empty, and error states.',
+    result: 'I deployed the Vue frontend on Vercel and the Dockerized Express API on Railway, with SQLite for storage.',
     points: [
       'Built a responsive two-pane editor with create, read, update, delete, search, and confirmation before destructive actions.',
       'Validated titles and content on both sides, with centralized JSON error handling and consistent API responses.',
-      'Deployed the frontend on Vercel and the Dockerized Express server on Railway, including loading, empty, and error states.',
     ],
     stack: ['Vue 3', 'Express 5', 'SQLite', 'Docker'],
     links: [
@@ -230,7 +186,12 @@ export const experience = [
   {
     year: 'Ongoing',
     role: 'Computer Science · Sunway University',
-    note: 'Coursework across systems, data structures, and full-stack engineering, alongside projects shipped in public.',
+    note: 'Third-year student studying systems, data structures, and full-stack engineering.',
+  },
+  {
+    year: 'Building',
+    role: 'Kove & Relay',
+    note: 'I’m building a macOS notch panel in Swift and learning how to stream model responses from Rust into a desktop app.',
   },
 ];
 
