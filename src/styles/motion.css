@@ -1,0 +1,117 @@
+/* The rocker and case dialogs share the document transition layer with the resume. */
+html.is-theme-switching::view-transition-new(root) {
+  animation: rocker-reveal 450ms cubic-bezier(.4, 0, .2, 1) both;
+}
+
+@keyframes rocker-reveal {
+  from { clip-path: circle(0 at var(--theme-origin)); }
+  to { clip-path: circle(var(--theme-radius) at var(--theme-origin)); }
+}
+
+html[data-case-transition] dialog,
+html[data-case-transition] dialog::backdrop {
+  transition: none;
+}
+
+html[data-case-transition]::view-transition-group(case-preview) {
+  z-index: 3;
+  animation-duration: 500ms;
+  animation-timing-function: cubic-bezier(.22, .8, .2, 1);
+}
+
+html[data-case-transition]::view-transition-image-pair(case-preview) {
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+html[data-case-transition]::view-transition-new(root) {
+  animation: case-fade 220ms ease-out both;
+}
+html[data-case-transition="open"]::view-transition-new(root) {
+  animation-delay: 90ms;
+}
+@keyframes case-fade { from { opacity: 0; } }
+
+.copy-icon > path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+.copy-icon.is-copied > g { opacity: 0; }
+.copy-icon.is-copied > path {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+
+:is(.hero-meta-row, .heatmap-head, .dialog-links, .footer-externals, .project-actions) a[target="_blank"]::after {
+  content: "↗" / "";
+  margin-left: .25em;
+  font-size: .9em;
+}
+.project-actions a:has(svg)::after { display: none; }
+
+@media (hover: hover) {
+  .skill-grid .tech-icon {
+    filter: grayscale(1);
+    opacity: .72;
+    transition: filter .15s ease, opacity .15s ease;
+  }
+  .skill-grid li:hover .tech-icon { filter: none; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-quality="low"]) {
+    .copy-icon > g {
+      transform-origin: center;
+      transition: opacity .1s ease, transform .15s ease;
+    }
+    .copy-icon.is-copied > g { transform: scale(.65); }
+    .copy-icon.is-copied > path { transition: stroke-dashoffset .22s ease-out 60ms; }
+
+    a[target="_blank"]::after { transition: transform .15s ease-out; }
+    a[target="_blank"]:is(:hover, :focus-visible)::after { transform: translate(2px, -2px); }
+
+    .has-entered:not(#work), #work.has-entered .section-head {
+      animation: rail-enter 350ms cubic-bezier(.22, .7, .36, 1) var(--entry-delay, 0ms) backwards;
+    }
+    .has-entered:focus-within, #work.has-entered .section-head:focus-within {
+      animation-duration: 0s;
+      animation-delay: 0s;
+    }
+    .has-entered .heatmap-grid {
+      animation: populate-grid 600ms steps(52) 80ms backwards;
+    }
+    .has-entered .timeline::before {
+      animation: draw-timeline 500ms ease-out 80ms backwards;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    html:not([data-quality="low"]) .hero-avatar {
+      transition: transform .22s cubic-bezier(.22, .8, .2, 1);
+    }
+    html:not([data-quality="low"]) .hero-avatar:hover { transform: rotate(-5deg) scale(1.05); }
+  }
+}
+
+@keyframes rail-enter {
+  from { opacity: 0; translate: 0 8px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes populate-grid { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes draw-timeline { from { transform: scaleY(0); } }
+
+.timeline::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 12px;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(var(--line-strong), var(--line-strong) 80%, transparent);
+  transform-origin: top;
+}
+.tl-node { position: relative; }
+@media (max-width: 640px) {
+  .tl-body { padding-left: 15px; }
+}

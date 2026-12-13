@@ -1,9 +1,9 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { portfolioPages } from './tools/portfolio-pages.js';
 
 export default defineConfig({
-  base: './',
-  plugins: [react()],
+  plugins: [react(), portfolioPages()],
   build: {
     rollupOptions: {
       output: {

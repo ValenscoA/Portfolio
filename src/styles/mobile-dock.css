@@ -13,7 +13,6 @@
 
   body .footer-dock {
     --dock-size: 48px;
-    /* Keep the desktop dock's centered transform in both visibility states. */
     left: calc(100% - var(--dock-size) / 2 - 16px - env(safe-area-inset-right));
     bottom: calc(16px + env(safe-area-inset-bottom));
     width: var(--dock-size);
@@ -70,4 +69,92 @@
     min-height: 44px;
     overflow-wrap: anywhere;
   }
+}
+
+/* Keep the dock's layout box available as the palette's origin and destination. */
+.footer-dock.is-obscured {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.footer-dock:has(~ .cmd-backdrop) {
+  /* Reveal the real dock on the final frame without restarting its opacity fade. */
+  clip-path: inset(50%);
+  pointer-events: none;
+  transition: none;
+}
+
+body .cmd-backdrop {
+  background: transparent;
+}
+
+.cmd-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim);
+  pointer-events: none;
+}
+
+.cmd-backdrop .cmd-panel-shell {
+  transform-origin: top left;
+  background: var(--surface);
+}
+
+@media (width > 640px) {
+  body .footer-dock {
+    width: 258px;
+    padding-block: 4px;
+  }
+
+  .footer-dock .footer-dock-search {
+    padding-inline: 0;
+  }
+
+  .footer-dock:focus-within {
+    border-color: var(--line-strong);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @media (width > 640px) {
+    html:not([data-quality="low"]) .footer-dock:focus-within {
+      width: 296px;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      html:not([data-quality="low"]) .footer-dock:hover {
+        width: 296px;
+      }
+    }
+  }
+
+  html:not([data-quality="low"]) .footer-dock:not(:has(~ .cmd-backdrop)) {
+    transition:
+      width .22s cubic-bezier(.22, 1, .36, 1),
+      transform .24s cubic-bezier(.22, 1, .36, 1),
+      opacity .18s ease,
+      border-color .15s ease,
+      background-color .15s ease;
+  }
+
+  /* Keep the pre-click width and scale measurable as hover/focus moves to the dialog. */
+  html:not([data-quality="low"]) .footer-dock.is-obscured {
+    transition: width .22s ease, transform .24s ease;
+  }
+
+  html:not([data-quality="low"]) .footer-dock.is-retreated:not(:hover, :focus-within) {
+    transform: translateX(-50%) translateY(9px) scale(.93);
+  }
+
+  :where(html:not([data-quality="low"])) .footer-dock:where(.is-retreated:not(:hover, :focus-within)) {
+    opacity: .82;
+  }
+
+  html[data-quality="high"] .footer-dock:is(:hover, :focus-within) .footer-dock-caret {
+    animation: dock-caret .75s steps(1) 2;
+  }
+}
+
+@keyframes dock-caret {
+  50% { opacity: 0; }
 }

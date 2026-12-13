@@ -14,12 +14,14 @@ html[data-quality="low"] {
 }
 
 html[data-quality="low"] .dot-pulse::after,
-html[data-quality="low"] .mk-dot--pulse,
-html[data-quality="low"] .mk-caret,
 html[data-quality="low"] .footer-dock-caret {
   animation: none;
 }
 html[data-quality="low"] .dot-pulse::after { display: none; }
+
+html[data-quality="low"] :is(.btn:hover, .btn:hover .icon, .link-btn:hover .icon, .work-filter-btn:active) {
+  transform: none;
+}
 
 html[data-quality="low"] .theme-switch-hw-thumb {
   transition: none !important;

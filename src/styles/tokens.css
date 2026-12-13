@@ -1,6 +1,6 @@
 :root {
-  --rail-width: 936px;
-  --gutter: clamp(18px, 4vw, 38px);
+  --rail-width: 740px;
+  --gutter: clamp(16px, 3.2vw, 28px);
   /* Display and UI: Bricolage Grotesque + Space Grotesk + JetBrains Mono. */
   --font-display: "Bricolage Grotesque", "Space Grotesk", "Segoe UI", system-ui, sans-serif;
   --font-ui: "Space Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;

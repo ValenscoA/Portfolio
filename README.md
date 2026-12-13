@@ -1,7 +1,8 @@
 # valensco.me
 
-Personal portfolio of Valensco Aurelius. Single-page site built with React 19
-and Vite; no backend, no runtime dependencies beyond the bundle.
+Personal portfolio of Valensco Aurelius, built with React 19 and Vite.
+The static site uses public GitHub data and the [Last.fm Last Played](https://github.com/biancarosa/lastfm-last-played)
+feed. When no track is public, the contact section links to the Last.fm profile.
 
 ## Development
 
@@ -23,9 +24,10 @@ npm run preview
 
 ## Deployment
 
-The build is static and `vercel.json` pins the framework and output directory,
-so the repository can deploy as-is. `base` is relative, which also lets the
-bundle run from a subpath on any static host.
+Deploy `dist` at the site root with extensionless HTML URLs and `404.html`
+as the missing-page response. `vercel.json` configures clean URLs. Each
+`/projects/<id>` page has its own title, description and 1200 × 630 share
+image in `public/social`. The resume is available at `/resume`.
 
 ## Layout
 

@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import ProjectFacts from './ProjectFacts.jsx';
 import { ChevronLeftIcon, ChevronRightIcon, CloseIcon } from './Icons.jsx';
 import { ProjectPreview } from './ProjectCard.jsx';
 import { Kbd } from './ui/Kbd.jsx';
@@ -8,16 +9,21 @@ export default function CaseDialog({
   caseStudy,
   caseIndex = 0,
   caseCount = 0,
-  onPrev,
-  onNext,
+  onMove,
+  onCopyLink,
   onClose,
 }) {
   const dialogRef = useRef(null);
-
+  const [shareStatus, setShareStatus] = useState('');
   useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
+    if (!shareStatus) return;
+    const timer = setTimeout(() => setShareStatus(''), 2200);
+    return () => clearTimeout(timer);
+  }, [shareStatus]);
 
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    setShareStatus('');
     if (caseStudy && !dialog.open) {
       if (typeof dialog.showModal === 'function') dialog.showModal();
       else dialog.setAttribute('open', '');
@@ -30,35 +36,18 @@ export default function CaseDialog({
   }, [caseStudy]);
 
   useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    const handleClose = () => onClose();
-    dialog.addEventListener('close', handleClose);
-    return () => dialog.removeEventListener('close', handleClose);
-  }, [onClose]);
-
-  useEffect(() => {
     if (!caseStudy || caseCount <= 1) return undefined;
 
     const onKeyDown = (event) => {
-      if (event.key === 'ArrowLeft') {
-        event.preventDefault();
-        onPrev?.();
-      } else if (event.key === 'ArrowRight') {
-        event.preventDefault();
-        onNext?.();
-      }
+      if (event.target.closest?.('input, textarea, select, [contenteditable], .dialog-media')) return;
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      onMove(event.key === 'ArrowLeft' ? -1 : 1);
     };
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [caseCount, caseStudy, onNext, onPrev]);
-
-  const close = () => {
-    if (dialogRef.current?.open) dialogRef.current.close();
-    else onClose();
-  };
+  }, [caseCount, caseStudy, onMove]);
 
   const counterLabel =
     caseCount > 0
@@ -70,7 +59,11 @@ export default function CaseDialog({
       ref={dialogRef}
       aria-labelledby="case-title"
       onClick={(event) => {
-        if (event.target === dialogRef.current) close();
+        if (event.target === dialogRef.current) onClose();
+      }}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
       }}
     >
       {caseStudy && (
@@ -80,7 +73,18 @@ export default function CaseDialog({
               <p className="eyebrow">{caseStudy.kicker}</p>
               <h2 className="dialog-title" id="case-title">{caseStudy.title}</h2>
             </div>
-            <button className="icon-btn" type="button" aria-label="Close case study" onClick={close}>
+            <button
+              type="button"
+              className="dialog-share"
+              aria-live="polite"
+              onClick={async () => {
+                const ok = await onCopyLink(dialogRef.current);
+                setShareStatus(ok ? 'Copied!' : 'Copy failed');
+              }}
+            >
+              {shareStatus || 'Copy link'}
+            </button>
+            <button className="icon-btn" type="button" aria-label="Close case study" onClick={onClose}>
               <CloseIcon />
             </button>
           </div>
@@ -104,6 +108,7 @@ export default function CaseDialog({
           </ul>
           <h3 className="dialog-sub">Result</h3>
           <p className="dialog-summary">{caseStudy.result}</p>
+          <ProjectFacts project={project} />
           <ul className="tags">
             {caseStudy.stack.map((tech) => (
               <li key={tech}>{tech}</li>
@@ -126,13 +131,13 @@ export default function CaseDialog({
           )}
           {caseCount > 1 && (
             <div className="dialog-footer">
-              <button type="button" className="dialog-nav-btn" onClick={onPrev}>
+              <button type="button" className="dialog-nav-btn" onClick={() => onMove(-1)}>
                 <ChevronLeftIcon />
                 <span>Previous</span>
                 <Kbd size="sm" className="dialog-nav-kbd" listenKey="ArrowLeft" aria-hidden="true">&larr;</Kbd>
               </button>
               <span className="dialog-counter">{counterLabel}</span>
-              <button type="button" className="dialog-nav-btn" onClick={onNext}>
+              <button type="button" className="dialog-nav-btn" onClick={() => onMove(1)}>
                 <Kbd size="sm" className="dialog-nav-kbd" listenKey="ArrowRight" aria-hidden="true">&rarr;</Kbd>
                 <span>Next</span>
                 <ChevronRightIcon />

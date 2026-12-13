@@ -1,12 +1,20 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, m } from 'motion/react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, usePresence } from 'motion/react';
 import { navItems, profile, projects } from '../data/portfolio.js';
 import { CloseIcon, SearchIcon } from './Icons.jsx';
+import PixelGarden from './PixelGarden.jsx';
 import { Kbd, KbdGroup } from './ui/Kbd.jsx';
 import { useMotionPrefs } from './ui/motion-prefs.js';
 
-export default function CommandPalette({
-  open,
+export default function CommandPalette({ open, ...props }) {
+  return (
+    <AnimatePresence>
+      {open && <PaletteDialog key="command-palette" {...props} />}
+    </AnimatePresence>
+  );
+}
+
+function PaletteDialog({
   onClose,
   theme,
   onToggleTheme,
@@ -17,14 +25,16 @@ export default function CommandPalette({
 }) {
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
+  const [gardenOpen, setGardenOpen] = useState(false);
   const inputRef = useRef(null);
-  const escBtnRef = useRef(null);
   const panelRef = useRef(null);
   const optionRefs = useRef(new Map());
   const previousFocusRef = useRef(null);
   const skipRestoreRef = useRef(false);
-  const wasOpenRef = useRef(false);
-  const { calm } = useMotionPrefs();
+  const scrimRef = useRef(null);
+  const [open, safeToRemove] = usePresence();
+  const { calm, tier } = useMotionPrefs();
+  const morphRef = useRef(null);
 
   const items = useMemo(() => {
     const sections = navItems.map((item) => ({
@@ -119,13 +129,32 @@ export default function CommandPalette({
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return items;
-    return items.filter(
+    const matches = items.filter(
       (item) =>
         item.label.toLowerCase().includes(q) ||
         item.group.toLowerCase().includes(q) ||
         item.keywords.toLowerCase().includes(q),
     );
+    if (q === 'pixel') {
+      matches.unshift({
+        id: 'pixel-garden',
+        group: 'Secret',
+        label: 'Open pixel garden',
+        meta: 'Grow',
+        keepOpen: true,
+        run: () => setGardenOpen(true),
+      });
+    }
+    return matches;
   }, [items, query]);
+
+  const activate = useCallback((item) => {
+    if (!item.keepOpen) {
+      skipRestoreRef.current = item.restoreFocus === false;
+      onClose();
+    }
+    item.run();
+  }, [onClose]);
 
   const grouped = useMemo(() => {
     const groups = [];
@@ -146,46 +175,33 @@ export default function CommandPalette({
     filtered.length > 0 ? Math.min(activeIndex, filtered.length - 1) : -1;
   const activeItem = clampedActiveIndex >= 0 ? filtered[clampedActiveIndex] : null;
 
-  useEffect(() => {
-    if (open) {
-      wasOpenRef.current = true;
-      skipRestoreRef.current = false;
-      previousFocusRef.current =
-        document.activeElement instanceof HTMLElement ? document.activeElement : null;
-
-      setQuery('');
-      setActiveIndex(0);
-
-      const prevOverflow = document.documentElement.style.overflow;
-      document.documentElement.style.overflow = 'hidden';
-
-      const focusTimer = setTimeout(() => {
-        inputRef.current?.focus();
-      }, 10);
-
-      return () => {
-        clearTimeout(focusTimer);
-        document.documentElement.style.overflow = prevOverflow;
-      };
-    }
-
-    if (wasOpenRef.current) {
-      wasOpenRef.current = false;
-      const shouldRestore = !skipRestoreRef.current;
-      skipRestoreRef.current = false;
+  useLayoutEffect(() => {
+    if (!open) {
       const target = previousFocusRef.current;
       previousFocusRef.current = null;
-      if (shouldRestore && target && target.isConnected) {
-        requestAnimationFrame(() => {
-          target.focus({ preventScroll: true });
-        });
-      }
+      if (!skipRestoreRef.current && target?.isConnected) target.focus({ preventScroll: true });
+      return;
     }
 
-    return undefined;
+    skipRestoreRef.current = false;
+    previousFocusRef.current ??= document.activeElement;
+    setQuery('');
+    setActiveIndex(0);
+    setGardenOpen(false);
+    const prevOverflow = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    return () => {
+      document.documentElement.style.overflow = prevOverflow;
+    };
   }, [open]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    if (!open) return;
+    const target = gardenOpen ? panelRef.current.querySelector('.pixel-plot') : inputRef.current;
+    target.focus({ preventScroll: true });
+  }, [gardenOpen, open]);
+
+  useLayoutEffect(() => {
     const viewport = window.visualViewport;
     if (!open || !viewport) return undefined;
 
@@ -197,6 +213,67 @@ export default function CommandPalette({
     viewport.addEventListener('resize', fitKeyboard);
     return () => viewport.removeEventListener('resize', fitKeyboard);
   }, [open]);
+
+  useLayoutEffect(() => () => {
+    morphRef.current?.tracks?.forEach((track) => track.cancel());
+    morphRef.current = null;
+  }, []);
+
+  useLayoutEffect(() => {
+    const running = morphRef.current;
+    if (calm) {
+      running?.tracks?.forEach((track) => track.cancel());
+      morphRef.current = { open };
+      if (!open) safeToRemove();
+      return;
+    }
+    if (running?.open === open) return;
+
+    // Escape or a second shortcut press can arrive while the surface is in flight.
+    const morph = { open, tracks: running?.tracks };
+    if (morph.tracks) {
+      morph.tracks.forEach((track) => track.reverse());
+    } else {
+      // Measure again on exit: filtering and the software keyboard can resize the panel.
+      const shell = panelRef.current;
+      const dock = document.getElementById('command-dock').getBoundingClientRect();
+      const panel = shell.getBoundingClientRect();
+      const dx = dock.left - panel.left;
+      const dy = dock.top - panel.top;
+      const sx = dock.width / panel.width;
+      const sy = dock.height / panel.height;
+      const timing = {
+        duration: tier === 'medium' ? 220 : open ? 390 : 310,
+        easing: 'cubic-bezier(.38, 0, .2, 1)',
+        direction: open ? 'normal' : 'reverse',
+        fill: 'both',
+      };
+      morph.tracks = [
+        shell.animate([
+          {
+            transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`,
+            borderRadius: `${dock.height / (2 * sx)}px / ${panel.height / 2}px`,
+          },
+          { transform: 'none', borderRadius: getComputedStyle(shell).borderRadius },
+        ], timing),
+        shell.firstElementChild.animate([
+          { opacity: 0 },
+          { opacity: 0, offset: 0.52 },
+          { opacity: 1 },
+        ], timing),
+        scrimRef.current.animate({ opacity: [0, 1] }, timing),
+      ];
+    }
+    morphRef.current = morph;
+    morph.tracks[0].onfinish = () => {
+      if (!open) {
+        safeToRemove();
+        return;
+      }
+      morph.tracks.forEach((track) => track.cancel());
+      morph.tracks = null;
+    };
+  }, [calm, open, safeToRemove, tier]);
 
   useEffect(() => {
     setActiveIndex(0);
@@ -219,69 +296,52 @@ export default function CommandPalette({
       }
 
       if (event.key === 'Tab') {
-        const focusables = [inputRef.current, escBtnRef.current].filter(Boolean);
-        if (focusables.length === 0) return;
         event.preventDefault();
-        const currentIdx = focusables.indexOf(document.activeElement);
-        if (event.shiftKey) {
-          const prev = currentIdx <= 0 ? focusables[focusables.length - 1] : focusables[currentIdx - 1];
-          prev.focus();
-        } else {
-          const next = currentIdx === -1 || currentIdx >= focusables.length - 1 ? focusables[0] : focusables[currentIdx + 1];
-          next.focus();
-        }
+        const controls = Array.from(panelRef.current.querySelectorAll('input, button:not([tabindex="-1"])'));
+        const index = controls.indexOf(document.activeElement);
+        const next = event.shiftKey
+          ? (index <= 0 ? controls.length - 1 : index - 1)
+          : (index + 1) % controls.length;
+        controls[next].focus();
         return;
       }
 
+      if (gardenOpen || event.isComposing) return;
       if (event.key === 'ArrowDown') {
         event.preventDefault();
         setActiveIndex((cur) => (filtered.length ? (cur + 1) % filtered.length : 0));
       } else if (event.key === 'ArrowUp') {
         event.preventDefault();
         setActiveIndex((cur) => (filtered.length ? (cur - 1 + filtered.length) % filtered.length : 0));
-      } else if (event.key === 'Enter' && activeItem) {
+      } else if (event.key === 'Enter' && event.target === inputRef.current && activeItem) {
         event.preventDefault();
-        skipRestoreRef.current = activeItem.restoreFocus === false;
-        onClose();
-        activeItem.run();
+        activate(activeItem);
       }
     };
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeItem, filtered.length, onClose, open]);
+  }, [activate, activeItem, filtered.length, gardenOpen, onClose, open]);
 
   return (
-    <AnimatePresence>
-      {open && (
-        <m.div
-          key="cmd-backdrop"
-          className="cmd-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Command palette"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: calm ? 0.06 : 0.22, ease: [0.22, 1, 0.36, 1] }}
-          onClick={(event) => {
-            if (event.target === event.currentTarget) onClose();
-          }}
-        >
-          <m.div
-            ref={panelRef}
-            className="cmd-panel-shell"
-            initial={calm ? { opacity: 0 } : { opacity: 0, y: 44, scale: 0.92 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={calm ? { opacity: 0 } : { opacity: 0, y: 26, scale: 0.95 }}
-            transition={
-              calm
-                ? { duration: 0.08 }
-                : { type: 'spring', stiffness: 360, damping: 28, mass: 0.85 }
-            }
-          >
-            <div className="cmd-panel">
-              <div className="cmd-input-row">
+    <div
+      className="cmd-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label={gardenOpen ? 'Pixel garden' : 'Command palette'}
+      inert={!open}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <div ref={scrimRef} className="cmd-scrim" />
+      <div ref={panelRef} className="cmd-panel-shell">
+        <div className="cmd-panel">
+          <div className="cmd-input-row">
+            {gardenOpen ? (
+              <h2 className="pixel-title">Pixel garden</h2>
+            ) : (
+              <>
                 <SearchIcon />
                 <input
                   ref={inputRef}
@@ -297,17 +357,25 @@ export default function CommandPalette({
                   placeholder="Search or jump to…"
                   aria-label="Search commands"
                 />
-                <button
-                  ref={escBtnRef}
-                  type="button"
-                  className="cmd-esc-btn"
-                  onClick={onClose}
-                  aria-label="Close command palette"
-                >
-                  <Kbd size="sm" listenKey="Escape">ESC</Kbd>
-                  <CloseIcon />
-                </button>
-              </div>
+              </>
+            )}
+            <button
+              type="button"
+              className="cmd-esc-btn"
+              onClick={onClose}
+              aria-label="Close command palette"
+            >
+              <Kbd size="sm" listenKey="Escape">ESC</Kbd>
+              <CloseIcon />
+            </button>
+          </div>
+          {gardenOpen ? (
+            <PixelGarden onBack={() => {
+              setQuery('');
+              setGardenOpen(false);
+            }} />
+          ) : (
+            <>
               <div id="cmd-listbox" className="cmd-list" role="listbox" aria-label="Commands">
                 {grouped.length === 0 ? (
                   <p className="cmd-empty">No matching commands.</p>
@@ -332,12 +400,10 @@ export default function CommandPalette({
                               aria-selected={isActive}
                               tabIndex={-1}
                               className={`cmd-item${isActive ? ' is-active' : ''}`}
-                              onMouseEnter={() => setActiveIndex(flatIndex)}
-                              onClick={() => {
-                                skipRestoreRef.current = item.restoreFocus === false;
-                                onClose();
-                                item.run();
+                              onMouseMove={() => {
+                                if (!isActive) setActiveIndex(flatIndex);
                               }}
+                              onClick={() => activate(item)}
                             >
                               <span>{item.label}</span>
                               <span className="cmd-item-meta">{item.meta}</span>
@@ -365,10 +431,10 @@ export default function CommandPalette({
                   <Kbd size="sm" listenKey="k">K</Kbd>
                 </KbdGroup>
               </div>
-            </div>
-          </m.div>
-        </m.div>
-      )}
-    </AnimatePresence>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
   );
 }

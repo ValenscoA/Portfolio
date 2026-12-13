@@ -3,10 +3,6 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "redirects": [
-    { "source": "/resume/", "destination": "/resume", "permanent": true }
-  ],
-  "rewrites": [
-    { "source": "/resume", "destination": "/index.html" }
-  ]
+  "cleanUrls": true,
+  "trailingSlash": false
 }

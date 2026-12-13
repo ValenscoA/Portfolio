@@ -1,5 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { profile } from '../data/portfolio.js';
+import { ChevronLeftIcon, ChevronRightIcon } from './Icons.jsx';
+import './GitHubHeatmap.css';
 
 const USERNAME = 'ValenscoA';
 const CACHE_KEY = `va-gh-contrib:${USERNAME}`;
@@ -8,33 +10,14 @@ const DAYS_PER_WEEK = 7;
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-function formatDateLabel(iso) {
-  try {
-    const [y, m, d] = iso.split('-').map(Number);
-    const date = new Date(Date.UTC(y, m - 1, d));
-    return `${MONTHS[date.getUTCMonth()]} ${date.getUTCDate()}, ${date.getUTCFullYear()}`;
-  } catch {
-    return iso;
-  }
+function formatDateLabel(iso, includeYear = true) {
+  const month = MONTHS[Number(iso.slice(5, 7)) - 1];
+  return `${month} ${Number(iso.slice(8))}${includeYear ? `, ${iso.slice(0, 4)}` : ''}`;
 }
 
-function buildEmptyDays() {
-  const totalDays = WEEKS * DAYS_PER_WEEK;
-  const end = new Date();
-  end.setUTCHours(0, 0, 0, 0);
-  const padToSaturday = (6 - end.getUTCDay() + 7) % 7;
-  const gridEnd = new Date(end.getTime() + padToSaturday * 864e5);
-
-  const days = [];
-  for (let i = totalDays - 1; i >= 0; i -= 1) {
-    const d = new Date(gridEnd.getTime() - i * 864e5);
-    days.push({
-      date: d.toISOString().slice(0, 10),
-      count: 0,
-      level: 0,
-    });
-  }
-  return days;
+function hasContributions(data) {
+  return Array.isArray(data?.contributions) && data.contributions.length > 0
+    && data.contributions.every((day) => typeof day?.date === 'string' && Number.isInteger(day.count));
 }
 
 function readCachedContributions() {
@@ -42,36 +25,54 @@ function readCachedContributions() {
     const raw = sessionStorage.getItem(CACHE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed?.contributions) && parsed.contributions.length > 0) {
-      return parsed;
-    }
-    return null;
+    return parsed?.live && Number.isInteger(parsed.total) && hasContributions(parsed) ? parsed : null;
   } catch {
     return null;
   }
 }
 
 function groupIntoWeeks(contributions) {
-  const slice = contributions.slice(-(WEEKS * DAYS_PER_WEEK));
   const weeks = [];
-  for (let i = 0; i < slice.length; i += DAYS_PER_WEEK) {
-    weeks.push(slice.slice(i, i + DAYS_PER_WEEK));
+  const start = Math.max(0, contributions.length - WEEKS * DAYS_PER_WEEK);
+  for (let i = start; i < contributions.length; i += 1) {
+    if ((i - start) % DAYS_PER_WEEK === 0) weeks.push([]);
+    const { date, count, level } = contributions[i];
+    weeks.at(-1).push({
+      date,
+      level: level ?? 0,
+      label: `${count} contribution${count === 1 ? '' : 's'} on ${formatDateLabel(date)}`,
+    });
   }
   return weeks;
 }
 
+function useWeekCapacity(container) {
+  const [capacity, setCapacity] = useState(13);
+  useLayoutEffect(() => {
+    const update = (width) => {
+      // The full desktop chart needs 620px. Otherwise reserve a 24px tap pitch.
+      setCapacity(width >= 620 ? WEEKS : Math.max(1, Math.floor(width / 24)));
+    };
+    update(container.current.clientWidth);
+    const observer = new ResizeObserver(([entry]) => update(entry.contentRect.width));
+    observer.observe(container.current);
+    return () => observer.disconnect();
+  }, [container]);
+  return capacity;
+}
+
 export default function GitHubHeatmap() {
-  const [payload, setPayload] = useState(() => readCachedContributions());
-  const [status, setStatus] = useState(() => (readCachedContributions() ? 'live' : 'loading'));
-  const [hovered, setHovered] = useState(null);
-  const [activeCell, setActiveCell] = useState({ row: 0, col: 0 });
-  const cellRefs = useRef(new Map());
+  const [payload, setPayload] = useState(readCachedContributions);
+  const [unavailable, setUnavailable] = useState(false);
+  const [detail, setDetail] = useState(null);
+  const [cursor, setCursor] = useState(null);
+  const container = useRef(null);
+  const currentCell = useRef(null);
+  const focusPending = useRef(false);
+  const capacity = useWeekCapacity(container);
 
   useEffect(() => {
-    if (payload) {
-      setStatus('live');
-      return undefined;
-    }
+    if (payload) return undefined;
 
     const controller = new AbortController();
 
@@ -80,91 +81,92 @@ export default function GitHubHeatmap() {
     })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (data && Array.isArray(data.contributions) && data.contributions.length > 0) {
+        if (hasContributions(data)) {
           const normalized = {
             total: data.total?.lastYear ?? data.contributions.reduce((acc, d) => acc + (d.count || 0), 0),
             contributions: data.contributions,
             live: true,
           };
           setPayload(normalized);
-          setStatus('live');
           try {
             sessionStorage.setItem(CACHE_KEY, JSON.stringify(normalized));
           } catch {
             /* storage may be unavailable */
           }
         } else {
-          setStatus('unavailable');
+          setUnavailable(true);
         }
       })
       .catch((error) => {
         if (error?.name !== 'AbortError') {
-          setStatus('unavailable');
+          setUnavailable(true);
         }
       });
 
     return () => controller.abort();
   }, [payload]);
 
-  const emptyDays = useMemo(() => buildEmptyDays(), []);
-  const isLive = status === 'live' && Boolean(payload?.live);
-  const days = isLive ? payload.contributions : emptyDays;
-  const weeks = useMemo(() => groupIntoWeeks(days), [days]);
+  const weeks = useMemo(() => payload ? groupIntoWeeks(payload.contributions) : null, [payload]);
+  const weekCount = weeks?.length ?? WEEKS;
+  const lastCol = weekCount - 1;
+  const active = cursor ?? { col: lastCol, row: (weeks?.[lastCol].length ?? DAYS_PER_WEEK) - 1 };
 
-  const rows = useMemo(() => {
-    const matrix = Array.from({ length: DAYS_PER_WEEK }, () => []);
-    weeks.forEach((week, colIndex) => {
-      for (let rowIndex = 0; rowIndex < DAYS_PER_WEEK; rowIndex += 1) {
-        if (week[rowIndex]) {
-          matrix[rowIndex].push({ day: week[rowIndex], col: colIndex, row: rowIndex });
-        }
-      }
-    });
-    return matrix;
-  }, [weeks]);
-
-  useEffect(() => {
-    if (!isLive || weeks.length === 0) return;
-    const lastCol = weeks.length - 1;
-    const lastRow = Math.max(0, (weeks[lastCol]?.length ?? 1) - 1);
-    setActiveCell({ row: lastRow, col: lastCol });
-  }, [isLive, weeks]);
+  // Balance pages so the oldest one never degenerates into a few oversized days.
+  // Anchoring the page to the cursor keeps it visible across resizes and key moves.
+  const pageCount = Math.ceil(weekCount / capacity);
+  const page = Math.floor(active.col * pageCount / weekCount);
+  const start = Math.ceil(page * weekCount / pageCount);
+  const end = Math.ceil((page + 1) * weekCount / pageCount);
+  const columns = pageCount === 1 ? capacity : end - start;
+  const paged = capacity < WEEKS;
+  const firstDate = weeks?.[start][0].date;
+  const lastDate = weeks?.[end - 1].at(-1).date;
 
   const monthMarkers = useMemo(() => {
-    const labels = [];
-    let lastMonth = -1;
-    weeks.forEach((week, colIndex) => {
-      const first = week[0];
-      if (!first?.date) return;
-      const month = Number(first.date.slice(5, 7)) - 1;
-      if (month !== lastMonth) {
-        if (colIndex === 0 || colIndex - (labels[labels.length - 1]?.col ?? -4) >= 3) {
-          labels.push({ col: colIndex, label: MONTHS[month] ?? '' });
-        }
-        lastMonth = month;
-      }
-    });
-    return labels;
-  }, [weeks]);
+    if (!weeks) return [];
+    const markers = [];
+    const gap = paged ? 1 : 3;
+    let previousMonth;
+    for (let col = start; col < end; col += 1) {
+      const month = weeks[col][0].date.slice(5, 7);
+      if (month === previousMonth) continue;
+      previousMonth = month;
+      if (markers.length && col - markers.at(-1).col < gap) continue;
+      if (!paged && col === end - 1) continue;
+      markers.push({ col, label: MONTHS[Number(month) - 1] });
+    }
+    return markers;
+  }, [weeks, start, end, paged]);
 
-  const focusCell = useCallback((nextRow, nextCol) => {
-    const targetDay = weeks[nextCol]?.[nextRow];
-    if (!targetDay) return;
-    setActiveCell({ row: nextRow, col: nextCol });
-    setHovered(targetDay);
-    const el = cellRefs.current.get(`${nextRow}:${nextCol}`);
-    el?.focus();
-  }, [weeks]);
+  const rows = useMemo(() => Array.from({ length: DAYS_PER_WEEK }, (_, row) => {
+    const cells = [];
+    for (let col = start; col < end; col += 1) {
+      const day = weeks?.[col][row];
+      if (day || !weeks) cells.push({ day, col });
+    }
+    return cells;
+  }), [weeks, start, end]);
 
-  const handleCellKeyDown = useCallback((event, row, col) => {
-    if (!isLive) return;
-    const maxCol = weeks.length - 1;
+  function navigateTo(col) {
+    if (col < 0 || col >= weekCount) return;
+    setDetail(null);
+    setCursor({ col, row: Math.min(active.row, weeks[col].length - 1) });
+  }
+
+  // A key move can replace the entire page. Focus after the new cells mount.
+  useLayoutEffect(() => {
+    if (!focusPending.current) return;
+    focusPending.current = false;
+    currentCell.current.focus();
+  }, [cursor]);
+
+  function handleCellKeyDown(event, row, col) {
     let nextRow = row;
     let nextCol = col;
 
     switch (event.key) {
       case 'ArrowRight':
-        nextCol = Math.min(maxCol, col + 1);
+        nextCol = Math.min(lastCol, col + 1);
         break;
       case 'ArrowLeft':
         nextCol = Math.max(0, col - 1);
@@ -180,29 +182,26 @@ export default function GitHubHeatmap() {
         if (event.ctrlKey) nextRow = 0;
         break;
       case 'End':
-        nextCol = maxCol;
-        if (event.ctrlKey) nextRow = DAYS_PER_WEEK - 1;
+        nextCol = lastCol;
+        if (event.ctrlKey) nextRow = weeks[lastCol].length - 1;
         break;
       default:
         return;
     }
 
-    if (!weeks[nextCol]?.[nextRow]) return;
     event.preventDefault();
-    focusCell(nextRow, nextCol);
-  }, [focusCell, isLive, weeks]);
+    nextRow = Math.min(nextRow, weeks[nextCol].length - 1);
+    if (nextRow === row && nextCol === col) return;
+    focusPending.current = true;
+    setCursor({ row: nextRow, col: nextCol });
+  }
 
-  const totalCount = payload?.total ?? 0;
-  const summaryText = !isLive
-    ? status === 'loading'
-      ? 'Loading GitHub activity...'
-      : `Live GitHub activity unavailable · @${USERNAME}`
-    : hovered
-      ? `${hovered.count} contribution${hovered.count === 1 ? '' : 's'} on ${formatDateLabel(hovered.date)}`
-      : `${totalCount.toLocaleString()} contributions in the last year`;
+  const summaryText = payload
+    ? detail?.label ?? `${payload.total.toLocaleString()} contributions in the last year`
+    : unavailable ? `Live GitHub activity unavailable · @${USERNAME}` : 'Loading GitHub activity...';
 
   return (
-    <div className="rail-band heatmap-band">
+    <div className="rail-band heatmap-band" data-paged={paged}>
       <div className="heatmap-head">
         <h2 className="card-title" id="activity-heading">GitHub contributions</h2>
         <a
@@ -211,76 +210,95 @@ export default function GitHubHeatmap() {
           target="_blank"
           rel="noreferrer noopener"
         >
-          @{USERNAME} &#8599;
+          @{USERNAME}
         </a>
       </div>
 
-      <div className="heatmap-scroll">
-        <div className="heatmap-wrap">
+      <div className="heatmap-wrap" ref={container} style={{ '--weeks': columns }}>
+        {paged && weeks && (
+          <div className="heatmap-nav" role="group" aria-label="Contribution date range">
+            <button
+              type="button"
+              className="heatmap-page"
+              aria-label="Older contributions"
+              aria-controls="activity-grid"
+              aria-disabled={start === 0}
+              onClick={() => navigateTo(start - 1)}
+            >
+              <ChevronLeftIcon />
+              <span>Older</span>
+            </button>
+            <span className="heatmap-range" aria-live="polite" aria-atomic="true">
+              <time dateTime={firstDate}>{formatDateLabel(firstDate, firstDate.slice(0, 4) !== lastDate.slice(0, 4))}</time>
+              {' – '}
+              <time dateTime={lastDate}>{formatDateLabel(lastDate)}</time>
+            </span>
+            <button
+              type="button"
+              className="heatmap-page"
+              aria-label="Newer contributions"
+              aria-controls="activity-grid"
+              aria-disabled={end === weekCount}
+              onClick={() => navigateTo(end)}
+            >
+              <span>Newer</span>
+              <ChevronRightIcon />
+            </button>
+          </div>
+        )}
+
+        {weeks && (
           <div className="heatmap-months" aria-hidden="true">
-            {monthMarkers.map((marker) => (
-              <span
-                key={`${marker.label}-${marker.col}`}
-                style={{ gridColumnStart: marker.col + 1 }}
-              >
-                {marker.label}
-              </span>
+            {monthMarkers.map(({ col, label }) => (
+              <span key={col} style={{ gridColumnStart: col - start + 1 }}>{label}</span>
             ))}
           </div>
+        )}
 
-          {isLive ? (
-            <div
-              className="heatmap-grid"
-              role="grid"
-              aria-labelledby="activity-heading"
-              onMouseLeave={() => setHovered(null)}
-            >
-              {rows.map((rowCells, rowIdx) => (
-                <div className="heatmap-row" role="row" key={rowIdx}>
-                  {rowCells.map(({ day, col, row }) => {
-                    const isCurrent = activeCell.row === row && activeCell.col === col;
-                    return (
-                      <button
-                        key={day.date}
-                        ref={(node) => {
-                          const key = `${row}:${col}`;
-                          if (node) cellRefs.current.set(key, node);
-                          else cellRefs.current.delete(key);
-                        }}
-                        type="button"
-                        role="gridcell"
-                        tabIndex={isCurrent ? 0 : -1}
-                        className="heatmap-cell"
-                        data-level={day.level ?? 0}
-                        aria-label={`${day.count} contribution${day.count === 1 ? '' : 's'} on ${formatDateLabel(day.date)}`}
-                        onMouseEnter={() => setHovered(day)}
-                        onFocus={() => {
-                          setActiveCell({ row, col });
-                          setHovered(day);
-                        }}
-                        onBlur={() => setHovered(null)}
-                        onKeyDown={(event) => handleCellKeyDown(event, row, col)}
-                      />
-                    );
-                  })}
-                </div>
-              ))}
+        <div
+          id="activity-grid"
+          className="heatmap-grid"
+          role={weeks ? 'grid' : undefined}
+          aria-hidden={!weeks}
+          aria-labelledby="activity-heading"
+          aria-colcount={weekCount}
+          onPointerLeave={(event) => {
+            if (event.pointerType !== 'mouse') return;
+            setDetail(event.currentTarget.contains(document.activeElement) ? weeks[active.col][active.row] : null);
+          }}
+          onBlur={() => setDetail(null)}
+        >
+          {rows.map((cells, row) => (
+            <div className="heatmap-row" role={weeks ? 'row' : undefined} key={row}>
+              {cells.map(({ day, col }) => {
+                if (!day) return <span key={col} className="heatmap-cell" />;
+                const isCurrent = active.row === row && active.col === col;
+                return (
+                  <button
+                    key={day.date}
+                    ref={isCurrent ? currentCell : null}
+                    type="button"
+                    role="gridcell"
+                    aria-colindex={col + 1}
+                    tabIndex={isCurrent ? 0 : -1}
+                    className="heatmap-cell"
+                    data-level={day.level}
+                    aria-label={day.label}
+                    aria-selected={detail === day}
+                    onPointerEnter={(event) => {
+                      if (event.pointerType === 'mouse') setDetail(day);
+                    }}
+                    onFocus={() => {
+                      if (!isCurrent) setCursor({ row, col });
+                      setDetail(day);
+                    }}
+                    onClick={(event) => event.currentTarget.focus()}
+                    onKeyDown={(event) => handleCellKeyDown(event, row, col)}
+                  />
+                );
+              })}
             </div>
-          ) : (
-            <div className="heatmap-grid heatmap-grid--placeholder" aria-hidden="true">
-              {rows.map((rowCells, rowIdx) => (
-                <div className="heatmap-row" key={rowIdx}>
-                  {rowCells.map(({ day }) => (
-                    <span
-                      key={day.date}
-                      className="heatmap-cell"
-                      data-level="0"
-                    />
-                  ))}
-                </div>
-              ))}
-            </div>
-          )}
+          ))}
         </div>
       </div>
 

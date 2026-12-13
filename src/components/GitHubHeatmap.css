@@ -1,0 +1,155 @@
+.rail-band.heatmap-band { gap: 14px; }
+
+.heatmap-head,
+.heatmap-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.heatmap-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 6px;
+  container-type: inline-size;
+}
+
+.heatmap-months,
+.heatmap-row {
+  display: grid;
+  grid-template-columns: repeat(var(--weeks), minmax(0, 1fr));
+  gap: 3px;
+}
+
+.heatmap-months {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--subtle);
+}
+
+.heatmap-grid {
+  display: grid;
+  grid-template-rows: repeat(7, 1fr);
+  gap: 3px;
+}
+
+.heatmap-band .heatmap-cell {
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 1px;
+  background: var(--heat-0);
+}
+
+.heatmap-cell[data-level="1"] { background-color: var(--heat-1); }
+.heatmap-cell[data-level="2"] { background-color: var(--heat-2); }
+.heatmap-cell[data-level="3"] { background-color: var(--heat-3); }
+.heatmap-cell[data-level="4"] { background-color: var(--heat-4); }
+
+.heatmap-grid .heatmap-cell:is([aria-selected="true"], :focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+  z-index: 1;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:not([data-quality="low"]) .heatmap-grid button {
+    transition: transform .12s ease;
+  }
+  html:not([data-quality="low"]) .heatmap-grid button:hover {
+    transform: scale(1.2);
+  }
+}
+
+.heatmap-foot {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.heatmap-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--subtle);
+}
+
+.heatmap-legend .heatmap-cell--legend {
+  width: 10px;
+  height: 10px;
+  flex: none;
+}
+
+.heatmap-nav {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.heatmap-nav .heatmap-page {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  --icon-size: 16px;
+}
+
+.heatmap-page[aria-disabled="true"] {
+  color: var(--subtle);
+  opacity: .55;
+  cursor: default;
+}
+
+.heatmap-page[aria-disabled="false"]:is(:hover, :focus-visible) {
+  background: var(--surface-2);
+}
+
+.heatmap-range {
+  font: 12px/1.5 var(--font-mono);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.heatmap-range time { white-space: nowrap; }
+
+@container (max-width: 349px) {
+  .heatmap-page span { display: none; }
+  .heatmap-range { font-size: 11.5px; }
+}
+
+.heatmap-band[data-paged="true"] {
+  gap: 10px;
+
+  .heatmap-head { gap: 0 8px; }
+  .heatmap-head .link-quiet { letter-spacing: .02em; }
+  .heatmap-wrap { padding-bottom: 0; }
+  .heatmap-months {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .heatmap-months span { padding-left: 2px; }
+  .heatmap-months, .heatmap-row, .heatmap-grid { gap: 0; }
+
+  /* Paint the gutters inside each cell, keeping the entire tile tappable. */
+  .heatmap-grid .heatmap-cell {
+    border: 2px solid transparent;
+    border-radius: 5px;
+    background-clip: padding-box;
+    outline-offset: -1px;
+    touch-action: manipulation;
+  }
+}

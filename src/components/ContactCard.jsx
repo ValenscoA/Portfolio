@@ -1,7 +1,8 @@
 import { profile } from '../data/portfolio.js';
 import { CopyIcon } from './Icons.jsx';
+import LocalStatus from './LocalStatus.jsx';
 
-export default function ContactCard({ onCopy }) {
+export default function ContactCard({ onCopy, copied }) {
   return (
     <div className="rail-band c-contact">
       <div className="contact-copy">
@@ -15,13 +16,10 @@ export default function ContactCard({ onCopy }) {
           onClick={onCopy}
           aria-label={`Copy email address ${profile.email}`}
         >
-          <CopyIcon />
+          <CopyIcon copied={copied} />
           <span>{profile.email}</span>
         </button>
-        <p className="contact-loc">
-          <span className="dot dot-pulse" aria-hidden="true" />
-          {profile.location}
-        </p>
+        <LocalStatus />
       </div>
     </div>
   );

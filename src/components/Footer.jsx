@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { navItems, profile } from '../data/portfolio.js';
-import { MailIcon, SearchIcon } from './Icons.jsx';
+import { CopyIcon, MailIcon, SearchIcon } from './Icons.jsx';
 import { Kbd, KbdGroup } from './ui/Kbd.jsx';
 import { useMotionPrefs } from './ui/motion-prefs.js';
 import '../styles/mobile-dock.css';
@@ -469,8 +469,8 @@ function FooterHalftone({ theme }) {
   );
 }
 
-export function FloatingDock({ onOpenCommandPalette, onCopyEmail, hidden = false }) {
-  const [scrolledDown, setScrolledDown] = useState(false);
+export function FloatingDock({ onOpenCommandPalette, onCopyEmail, copied, hidden = false }) {
+  const [retreat, setRetreat] = useState('');
 
   useEffect(() => {
     const mobile = window.matchMedia('(max-width: 640px)');
@@ -488,18 +488,17 @@ export function FloatingDock({ onOpenCommandPalette, onCopyEmail, hidden = false
       }
       anchor = y;
       collapsed = next;
-      setScrolledDown(next);
+      setRetreat(next ? (mobile.matches ? 'is-hidden' : 'is-retreated') : '');
     };
 
     const sync = () => {
       anchor = window.scrollY;
       collapsed = false;
-      setScrolledDown(false);
-      if (mobile.matches) window.addEventListener('scroll', onScroll, { passive: true });
-      else window.removeEventListener('scroll', onScroll);
+      setRetreat('');
     };
 
     sync();
+    window.addEventListener('scroll', onScroll, { passive: true });
     mobile.addEventListener('change', sync);
     return () => {
       mobile.removeEventListener('change', sync);
@@ -507,12 +506,13 @@ export function FloatingDock({ onOpenCommandPalette, onCopyEmail, hidden = false
     };
   }, []);
 
-  const isHidden = hidden || scrolledDown;
+  const isHidden = hidden || retreat === 'is-hidden';
   const hiddenTabIndex = isHidden ? -1 : undefined;
 
   return (
     <div
-      className={`footer-dock${isHidden ? ' is-hidden' : ''}`}
+      id="command-dock"
+      className={`footer-dock ${retreat}${hidden ? ' is-obscured' : ''}`}
       aria-hidden={isHidden || undefined}
     >
       <button
@@ -534,10 +534,10 @@ export function FloatingDock({ onOpenCommandPalette, onCopyEmail, hidden = false
           type="button"
           className="footer-dock-icon"
           onClick={onCopyEmail}
-          aria-label={`Copy email address ${profile.email}`}
+          aria-label={copied ? 'Email address copied' : `Copy email address ${profile.email}`}
           tabIndex={hiddenTabIndex}
         >
-          <MailIcon />
+          {copied ? <CopyIcon copied={copied} /> : <MailIcon />}
         </button>
         <button
           type="button"

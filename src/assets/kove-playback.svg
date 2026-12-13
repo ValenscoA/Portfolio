@@ -1,36 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 356" fill="white" font-family="-apple-system, BlinkMacSystemFont, system-ui, sans-serif">
-  <defs>
-    <linearGradient id="sky" x2="0" y2="1">
-      <stop stop-color="#4a39a4"/>
-      <stop offset=".36" stop-color="#ee6881"/>
-      <stop offset=".7" stop-color="#ffbd72"/>
-      <stop offset="1" stop-color="#e25657"/>
-    </linearGradient>
-    <clipPath id="cover"><rect width="192" height="192" rx="28"/></clipPath>
-  </defs>
   <text x="36" y="39" font-weight="600" font-size="18" letter-spacing="2.4" fill="#aaa">NOW PLAYING</text>
   <rect x="704" y="12" width="100" height="40" rx="20" fill="#151515"/>
   <rect x="708" y="16" width="44" height="32" rx="16" fill="#363636"/>
   <path d="M728 37V25l7-2v5l-5 1v10c0 4-7 4-7 1 0-2 2-3 5-3Z"/>
   <path d="M769 37v-9m5 9V24m5 13v-7m5 7v-5" fill="none" stroke="#777" stroke-width="4"/>
-  <g transform="translate(36 72)" clip-path="url(#cover)">
-    <rect width="192" height="192" fill="url(#sky)"/>
-    <circle cx="109" cy="93" r="43" fill="#ffebb4"/>
-    <path d="M0 99 35 84 60 98 108 119 158 86 192 97V192H0Z" fill="#b33661"/>
-    <path d="M0 104 54 130 95 116 118 125 166 99 192 90V192H0Z" fill="#642054"/>
-    <path d="M0 118 71 142 101 140 148 127 192 134V192H0Z" fill="#331644"/>
-    <path d="M0 158 93 151 192 116V192H0Z" fill="#17162e"/>
-  </g>
   <g transform="translate(256 0)">
-    <text y="112" font-size="32" font-weight="600">Soft Horizon</text>
-    <text y="148" font-size="25" font-weight="500" fill="#bbb">Solar Atlas</text>
-    <text y="178" font-size="22" fill="#929292">Blue Hour</text>
+    <text y="112" font-size="32" font-weight="600">Man I Need</text>
+    <text y="148" font-size="25" font-weight="500" fill="#bbb">Olivia Dean</text>
+    <text y="178" font-size="22" fill="#929292">The Art of Loving</text>
     <rect y="210" width="548" height="6" rx="3" fill="#343434"/>
-    <rect y="210" width="194" height="6" rx="3"/>
-    <g font-size="19" fill="#929292">
-      <text y="246">1:24</text>
-      <text x="548" y="246" text-anchor="end">3:57</text>
-    </g>
+    <text x="548" y="246" font-size="19" fill="#929292" text-anchor="end">3:04</text>
   </g>
   <circle cx="420" cy="314" r="30" fill="#292929"/>
   <rect x="410" y="302" width="7" height="24" rx="2"/>

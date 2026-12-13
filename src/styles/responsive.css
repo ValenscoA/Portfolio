@@ -22,7 +22,7 @@
   }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 640px) {
   .work-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -31,15 +31,8 @@
 @media (max-width: 360px) {
   .work-filter-btn { padding-inline: 9px; }
   .project-actions { column-gap: 9px; }
-  .project-actions a, .project-actions .link-btn { font-size: 13px; }
 }
 
-@media (max-width: 680px) {
-  .heatmap-scroll {
-    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
-    mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
-  }
-}
 
 @media (max-width: 640px) {
   /* Brand and theme switch share the top line; sections own the second.
@@ -91,6 +84,11 @@
 }
 
 @media (max-width: 480px) {
+  .dialog-head { gap: 8px; }
+  .dialog-title { font-size: 1.45rem; }
+  .dialog-head .eyebrow { font-size: 9px; }
+  .dialog-share { font-size: 12px; }
+  .dialog-inner { padding: 16px; }
   .dialog-nav-kbd {
     display: none;
   }
@@ -137,18 +135,15 @@
   }
 
   .dot-pulse::after,
-  .mk-dot--pulse,
-  .mk-caret,
   .footer-dock-caret {
     animation: none;
   }
 
   .btn:hover,
-  .btn:hover .icon,
+  .btn:hover .icon:not(.copy-icon),
   .link-btn:hover .icon,
   .resume-back:hover .icon,
-  .work-filter-btn:active,
-  .preview-trigger:hover .preview-window {
+  .work-filter-btn:active {
     transform: none;
   }
 

@@ -6,6 +6,25 @@
   background: #13161b;
 }
 
+.carbon-demo,
+.kove-track {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.carbon-demo {
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.carbon-chart {
+  transform-box: fill-box;
+  transform-origin: right center;
+  transform: scaleX(0);
+}
+
 .kove-desktop {
   position: absolute;
   inset: 0;
@@ -53,7 +72,19 @@
 }
 
 .kove-playback {
+  position: relative;
   animation: kove-music var(--kove-cycle);
+}
+
+.kove-playback::before {
+  content: "";
+  position: absolute;
+  left: calc(36 / 840 * 100%);
+  top: calc(72 / 356 * 100%);
+  width: calc(192 / 840 * 100%);
+  aspect-ratio: 1;
+  border-radius: 14%;
+  background: url('../assets/the-art-of-loving.jpg') center / cover;
 }
 
 .kove-usage,
@@ -67,17 +98,83 @@
 .kove-usage { animation: kove-usage var(--kove-cycle); }
 .kove-reading { animation: kove-refresh var(--kove-cycle); }
 
-/* Without motion, the card shows playback and the case study shows usage. */
-@media (prefers-reduced-motion: reduce) {
-  .dialog-media .kove-playback { opacity: 0; }
-  .dialog-media .kove-usage { opacity: 1; }
+.mk-relay-col .mk-relay-text {
+  gap: 1cqw;
 }
 
-/* Play once on preview hover or dialog entry. */
+.mk-relay-text > span {
+  height: 1.4em;
+  white-space: nowrap;
+}
+
+.preview .mk-caret {
+  display: inline-block;
+  height: 1em;
+  vertical-align: text-bottom;
+}
+
+.mk-relay-foot {
+  font-variant-numeric: tabular-nums;
+}
+
+.mk-save {
+  /* Reserve the width of "SQLite · editing", including tracking and the dot. */
+  min-width: calc(16ch + 1em + 3cqw + 10px);
+  text-align: center;
+}
+
+.mk-save:not([data-status="saved"]) .mk-pill-dot {
+  background: currentColor;
+}
+
+.mk-note-list .mk-note-row.is-active {
+  background: var(--accent-soft);
+}
+
+.mk-note-row:not(.is-active) .mk-dot {
+  background: var(--muted);
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-quality="low"]) :is(.preview-trigger:hover, .dialog-media) .kove-desktop {
+  html:not([data-quality="low"]) .is-playing .kove-desktop {
     --kove-cycle: 5s ease-in-out;
   }
+
+  html:not([data-quality="low"]) .is-playing .kove-levels rect {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: kove-level .44s ease-in-out var(--beat, .4s) 4;
+  }
+  .kove-levels rect:nth-child(even) { --beat: .6s; }
+  .kove-levels rect:nth-child(3) { --beat: .5s; }
+
+  html:not([data-quality="low"]) .carbon-whale {
+    animation: carbon-swim 2.4s ease-in-out;
+  }
+
+  html:not([data-quality="low"]) .carbon-chart {
+    animation: carbon-draw 1.2s cubic-bezier(.22, .61, .36, 1) .2s backwards;
+  }
+
+  html:not([data-quality="low"]) .carbon-chart:last-child {
+    animation-delay: .45s;
+  }
+}
+
+@keyframes carbon-swim {
+  24% { transform: translate(-14px, -3px); }
+  52% { transform: translate(-6px, 2px); }
+  78% { transform: translate(9px, -2px); }
+}
+
+@keyframes carbon-draw {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+@keyframes kove-level {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(.32); }
 }
 
 @keyframes kove-expand {

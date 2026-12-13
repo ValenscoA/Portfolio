@@ -48,11 +48,14 @@ export function CloseIcon() {
   );
 }
 
-export function CopyIcon() {
+export function CopyIcon({ copied = false }) {
   return (
-    <Glyph>
-      <rect x="9" y="9" width="11" height="11" rx="2" />
-      <path d="M5 15V6a2 2 0 0 1 2-2h9" />
+    <Glyph className={`copy-icon${copied ? ' is-copied' : ''}`}>
+      <g>
+        <rect x="9" y="9" width="11" height="11" rx="2" />
+        <path d="M5 15V6a2 2 0 0 1 2-2h9" />
+      </g>
+      <path pathLength="1" d="m4 12 5 5L20 6" />
     </Glyph>
   );
 }

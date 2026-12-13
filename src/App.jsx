@@ -12,8 +12,12 @@ import WritingCard from './components/WritingCard.jsx';
 import ContactCard from './components/ContactCard.jsx';
 import Footer, { FloatingDock } from './components/Footer.jsx';
 import CaseDialog from './components/CaseDialog.jsx';
+import NotFound from './components/NotFound.jsx';
+import { pageFor, pageTags, projectPath } from './data/pages.js';
 import Toast from './components/Toast.jsx';
 import { useMotionPrefs } from './components/ui/motion-prefs.js';
+import { transitionCase } from './components/ui/case-transition.js';
+import { useSectionReveals } from './components/ui/use-section-reveals.js';
 import { cases, navItems, profile, projects } from './data/portfolio.js';
 import { runPixelRipTransition } from './pixel-rip.js';
 import { currentTier } from './quality.js';
@@ -23,7 +27,6 @@ const loadResumePage = () => import('./components/ResumePage.jsx');
 const ResumePage = lazy(loadResumePage);
 
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const isResumePath = (pathname) => pathname.replace(/\/+$/, '') === '/resume';
 const caseOrder = projects.map((project) => project.id);
 const navIds = navItems.map((item) => item.id);
 
@@ -33,7 +36,7 @@ const initialTheme = () => {
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 };
 
-async function copyText(text) {
+async function copyText(text, container = document.body) {
   try {
     if (navigator.clipboard && window.isSecureContext) {
       await navigator.clipboard.writeText(text);
@@ -48,7 +51,7 @@ async function copyText(text) {
   field.setAttribute('readonly', '');
   field.style.position = 'fixed';
   field.style.top = '-1000px';
-  document.body.appendChild(field);
+  container.appendChild(field);
   field.select();
 
   let copied = false;
@@ -62,12 +65,10 @@ async function copyText(text) {
 }
 
 export default function App() {
-  const [route, setRoute] = useState(() =>
-    typeof window !== 'undefined' && isResumePath(window.location.pathname) ? 'resume' : 'home',
-  );
+  const [page, setPage] = useState(() => pageFor(window.location.pathname));
+  const { route, projectId: openCaseId } = page;
   const [activeNav, setActiveNav] = useState(navIds[0]);
   const [theme, setTheme] = useState(initialTheme);
-  const [openCaseId, setOpenCaseId] = useState(null);
   const [cmdMounted, setCmdMounted] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
 
@@ -77,6 +78,8 @@ export default function App() {
   }, []);
   const [toast, setToast] = useState({ message: '', visible: false });
   const { calm } = useMotionPrefs();
+  useSectionReveals(route === 'home', calm);
+  const emailCopied = toast.visible && toast.copied;
 
   const sectionEls = useRef({});
   const toastTimer = useRef(null);
@@ -90,7 +93,9 @@ export default function App() {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
 
-  const toggleTheme = useCallback((event) => {
+  const toggleTheme = useCallback(() => {
+    const root = document.documentElement;
+    if (root.classList.contains('is-theme-switching')) return;
     const next = themeRef.current === 'dark' ? 'light' : 'dark';
     try {
       localStorage.setItem('va-theme', next);
@@ -98,7 +103,6 @@ export default function App() {
       /* storage may be unavailable */
     }
 
-    const root = document.documentElement;
     if (
       reduceMotion() ||
       currentTier() === 'low' ||
@@ -109,76 +113,30 @@ export default function App() {
       return;
     }
 
-    const vw = window.visualViewport?.width ?? window.innerWidth;
-    const vh = window.visualViewport?.height ?? window.innerHeight;
-    const rootRect = root.getBoundingClientRect();
-    const rectScale = rootRect.width > 0 ? vw / rootRect.width : 1;
-
-    const trigger =
-      event?.currentTarget instanceof HTMLElement
-        ? event.currentTarget
-        : document.getElementById('theme-toggle');
-    const rect = trigger?.getBoundingClientRect();
-
-    let x = rect ? (rect.left + rect.width / 2) * rectScale : vw / 2;
-    let y = rect ? (rect.top + rect.height / 2) * rectScale : vh / 2;
-
-    if (
-      event &&
-      typeof event.clientX === 'number' &&
-      typeof event.clientY === 'number' &&
-      (event.clientX !== 0 || event.clientY !== 0)
-    ) {
-      const tolerance = Math.max((rect?.width ?? 64) * rectScale, 48);
-      if (Math.hypot(x - event.clientX, y - event.clientY) > tolerance) {
-        x = event.clientX;
-        y = event.clientY;
-      }
-    }
-
-    const originX = Math.max(0, Math.min(100, (x / vw) * 100));
-    const originY = Math.max(0, Math.min(100, (y / vh) * 100));
-    const endRadius =
-      Math.hypot(Math.max(x, vw - x), Math.max(y, vh - y)) * 1.15;
-
+    const rect = document.getElementById('theme-toggle').getBoundingClientRect();
+    const x = Math.max(0, Math.min(window.innerWidth, rect.left + rect.width / 2));
+    const y = Math.max(0, Math.min(window.innerHeight, rect.top + rect.height / 2));
+    const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    root.style.setProperty('--theme-origin', `${x}px ${y}px`);
+    root.style.setProperty('--theme-radius', `${Math.ceil(radius)}px`);
     root.classList.add('is-theme-switching');
 
-    let transition;
+    const cleanup = () => {
+      root.classList.remove('is-theme-switching');
+      root.style.removeProperty('--theme-origin');
+      root.style.removeProperty('--theme-radius');
+    };
     try {
-      transition = document.startViewTransition(() => {
+      const transition = document.startViewTransition(() => {
         root.dataset.theme = next;
         flushSync(() => setTheme(next));
       });
+      transition.finished.finally(cleanup);
     } catch {
-      root.classList.remove('is-theme-switching');
+      cleanup();
       root.dataset.theme = next;
       setTheme(next);
-      return;
     }
-
-    transition.ready
-      .then(() => {
-        root.animate(
-          {
-            clipPath: [
-              `circle(0px at ${originX.toFixed(2)}% ${originY.toFixed(2)}%)`,
-              `circle(${endRadius.toFixed(1)}px at ${originX.toFixed(2)}% ${originY.toFixed(2)}%)`,
-            ],
-          },
-          {
-            duration: 580,
-            easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
-            pseudoElement: '::view-transition-new(root)',
-          },
-        );
-      })
-      .catch(() => {
-        /* transition was skipped */
-      });
-
-    transition.finished.finally(() => {
-      root.classList.remove('is-theme-switching');
-    });
   }, []);
 
   useEffect(() => () => clearTimeout(toastTimer.current), []);
@@ -198,19 +156,28 @@ export default function App() {
 
   useEffect(() => {
     const onPopState = () => {
-      setOpenCaseId(null);
-      setRoute(isResumePath(window.location.pathname) ? 'resume' : 'home');
+      const next = pageFor(window.location.pathname);
+      setCmdOpen(false);
+      if (route === 'home' && next.route === 'home' && (openCaseId || next.projectId)) {
+        transitionCase(openCaseId || next.projectId, Boolean(next.projectId), () => setPage(next));
+      } else {
+        setPage(next);
+      }
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
-  }, []);
+  }, [route, openCaseId]);
 
   useEffect(() => {
-    document.title =
-      route === 'resume'
-        ? `Resume — ${profile.name}`
-        : `${profile.name} — Community Manager & Developer`;
+    document.title = page.title;
+    const tags = pageTags(page);
+    document.querySelector('link[rel="canonical"]').href = tags['og:url'];
+    for (const [name, content] of Object.entries(tags)) {
+      document.querySelector(`meta[name="${name}"],meta[property="${name}"]`).content = content;
+    }
+  }, [page]);
 
+  useEffect(() => {
     if (hasRouteMounted.current) {
       if (route === 'home' && pendingScrollId.current) {
         const targetId = pendingScrollId.current;
@@ -234,9 +201,8 @@ export default function App() {
     runPixelRipTransition({
       preload: () => loadResumePage().then((mod) => mod.preloadResumeImage?.()),
       onSwap: () => {
-        setOpenCaseId(null);
         window.history.pushState(null, '', '/resume');
-        flushSync(() => setRoute('resume'));
+        flushSync(() => setPage(pageFor('/resume')));
         window.scrollTo({ top: 0, behavior: 'auto' });
       },
     });
@@ -255,7 +221,7 @@ export default function App() {
         return;
       }
       window.history.pushState(null, '', '/');
-      setRoute('home');
+      setPage(pageFor('/'));
     },
     [route, scrollToSection],
   );
@@ -268,13 +234,11 @@ export default function App() {
     [openHome, route, scrollToSection],
   );
 
-  const openCase = useCallback(
-    (id) => {
-      if (route !== 'home') openHome();
-      setOpenCaseId(id);
-    },
-    [openHome, route],
-  );
+  const openCase = useCallback((id) => {
+    const path = projectPath(id);
+    window.history.pushState({ fromPortfolio: true }, '', path);
+    setPage(pageFor(path));
+  }, []);
 
   useEffect(() => {
     if (route !== 'home') return undefined;
@@ -350,35 +314,45 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [cmdOpen, openCaseId, openCommandPalette]);
 
-  const showToast = useCallback((message) => {
+  const handleCopyEmail = useCallback(async () => {
+    const copied = await copyText(profile.email);
+    const message = copied ? `Copied ${profile.email}` : 'Copy failed. Select the address and copy it manually.';
     clearTimeout(toastTimer.current);
-    setToast({ message, visible: true });
+    setToast({ message, copied, visible: true });
     toastTimer.current = setTimeout(() => {
       setToast((current) => ({ ...current, visible: false }));
     }, 2400);
   }, []);
 
-  const handleCopyEmail = useCallback(async () => {
-    const copied = await copyText(profile.email);
-    showToast(copied ? `Copied ${profile.email}` : 'Copy failed. Select the address and copy it manually.');
-  }, [showToast]);
+  const openCard = useCallback((id) => {
+    transitionCase(id, true, () => openCase(id));
+  }, [openCase]);
 
-  const closeCase = useCallback(() => setOpenCaseId(null), []);
+  const closeCase = useCallback(() => {
+    if (window.history.state?.fromPortfolio) {
+      window.history.back();
+      return;
+    }
+    // A shared URL may be the first entry in this tab. Keep the visitor on-site.
+    transitionCase(openCaseId, false, () => {
+      window.history.replaceState(null, '', '/');
+      setPage(pageFor('/'));
+      scrollToSection('work');
+    });
+  }, [openCaseId, scrollToSection]);
+
+  const copyProjectLink = useCallback((dialog) =>
+    copyText(new URL(projectPath(openCaseId), window.location.origin).href, dialog), [openCaseId]);
 
   const openCaseIndex = openCaseId ? caseOrder.indexOf(openCaseId) : -1;
   const caseStudy = openCaseId ? cases[openCaseId] ?? null : null;
   const openProject = openCaseIndex >= 0 ? projects[openCaseIndex] : null;
 
-  const handlePrevCase = useCallback(() => {
-    if (openCaseIndex < 0) return;
-    const prevIndex = (openCaseIndex - 1 + caseOrder.length) % caseOrder.length;
-    setOpenCaseId(caseOrder[prevIndex]);
-  }, [openCaseIndex]);
-
-  const handleNextCase = useCallback(() => {
-    if (openCaseIndex < 0) return;
-    const nextIndex = (openCaseIndex + 1) % caseOrder.length;
-    setOpenCaseId(caseOrder[nextIndex]);
+  const moveCase = useCallback((step) => {
+    const index = (openCaseIndex + step + caseOrder.length) % caseOrder.length;
+    const path = projectPath(caseOrder[index]);
+    window.history.replaceState(window.history.state, '', path);
+    setPage(pageFor(path));
   }, [openCaseIndex]);
 
   return (
@@ -394,7 +368,9 @@ export default function App() {
           onToggleTheme={toggleTheme}
         />
         <main className="rail" id="main" tabIndex={-1}>
-          {route === 'resume' ? (
+          {route === 'missing' ? (
+            <NotFound />
+          ) : route === 'resume' ? (
             <Suspense fallback={null}>
               <ResumePage onBack={() => openHome()} />
             </Suspense>
@@ -408,6 +384,7 @@ export default function App() {
               >
                 <HeroProfile
                   theme={theme}
+                  copied={emailCopied}
                   onCopyEmail={handleCopyEmail}
                   onJumpSection={selectSection}
                   onOpenResume={openResume}
@@ -422,7 +399,7 @@ export default function App() {
                 aria-labelledby="work-heading"
                 ref={(el) => { sectionEls.current.work = el; }}
               >
-                <WorkSection onOpenCase={setOpenCaseId} />
+                <WorkSection onOpenCase={openCard} />
               </section>
 
               <SectionDivider />
@@ -462,7 +439,7 @@ export default function App() {
                 aria-labelledby="contact-heading"
                 ref={(el) => { sectionEls.current.contact = el; }}
               >
-                <ContactCard onCopy={handleCopyEmail} />
+                <ContactCard onCopy={handleCopyEmail} copied={emailCopied} />
               </section>
 
               <SectionDivider />
@@ -476,6 +453,7 @@ export default function App() {
           onOpenResume={openResume}
         />
         <FloatingDock
+          copied={emailCopied}
           onOpenCommandPalette={openCommandPalette}
           onCopyEmail={handleCopyEmail}
           hidden={cmdOpen || Boolean(openCaseId)}
@@ -485,8 +463,8 @@ export default function App() {
           caseStudy={caseStudy}
           caseIndex={openCaseIndex}
           caseCount={caseOrder.length}
-          onPrev={handlePrevCase}
-          onNext={handleNextCase}
+          onMove={moveCase}
+          onCopyLink={copyProjectLink}
           onClose={closeCase}
         />
         <Suspense fallback={null}>

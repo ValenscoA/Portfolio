@@ -5,7 +5,7 @@ import PixelMosaicBanner from './PixelMosaicBanner.jsx';
 import avatarImg from '../assets/avatar.jpg';
 import avatarWebp from '../assets/avatar.webp';
 
-export default function HeroProfile({ theme, onCopyEmail, onJumpSection, onOpenResume }) {
+export default function HeroProfile({ theme, copied, onCopyEmail, onJumpSection, onOpenResume }) {
   const [avatarFailed, setAvatarFailed] = useState(false);
 
   const jump = (id) => (event) => {
@@ -62,15 +62,15 @@ export default function HeroProfile({ theme, onCopyEmail, onJumpSection, onOpenR
 
         <div className="hero-meta-row">
           <a href={profile.github} target="_blank" rel="noreferrer noopener">
-            GitHub &#8599;
+            GitHub
           </a>
           <span aria-hidden="true">&middot;</span>
           <a href={profile.linkedin} target="_blank" rel="noreferrer noopener">
-            LinkedIn &#8599;
+            LinkedIn
           </a>
           <span aria-hidden="true">&middot;</span>
           <a href={profile.x} target="_blank" rel="noreferrer noopener">
-            X &#8599;
+            X
           </a>
           <span aria-hidden="true">&middot;</span>
           <a href={profile.resume} onClick={openResume}>
@@ -89,7 +89,7 @@ export default function HeroProfile({ theme, onCopyEmail, onJumpSection, onOpenR
             onClick={onCopyEmail}
             aria-label={`Copy email address ${profile.email}`}
           >
-            <CopyIcon />
+            <CopyIcon copied={copied} />
             <span>{profile.email}</span>
           </button>
         </div>

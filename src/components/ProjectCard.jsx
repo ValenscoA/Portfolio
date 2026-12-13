@@ -1,101 +1,9 @@
+import { useEffect, useRef, useState } from 'react';
 import { ArrowIcon, GitHubIcon } from './Icons.jsx';
-import { CarbonPreview, KovePreview } from './ProductPreviews.jsx';
-
-function RelayPreview() {
-  return (
-    <div className="preview" aria-hidden="true">
-      <div className="mk-head">
-        <span>Relay &middot; compare</span>
-        <span className="mk-pill">Rust SSE</span>
-      </div>
-      <div className="mk-prompt">
-        <span className="mk-prompt-tag">Prompt</span>
-        <span>Explain SQLite WAL mode</span>
-      </div>
-      <div className="mk-relay">
-        <div className="mk-relay-col">
-          <div className="mk-relay-top">
-            <span className="mk-dot mk-dot--pulse" />
-            <span>gpt-4.1</span>
-            <span className="mk-state is-live">48 tok/s</span>
-          </div>
-          <div className="mk-relay-text">
-            <span>Readers never block writers;</span>
-            <span>writes append to -wal first</span>
-            <span className="mk-stream-line">
-              <span>before checkpoint sync.</span>
-              <span className="mk-caret" />
-            </span>
-          </div>
-          <div className="mk-relay-foot">
-            <span>142 tok</span>
-            <span>0.62s</span>
-          </div>
-        </div>
-        <div className="mk-relay-col">
-          <div className="mk-relay-top">
-            <span className="mk-dot mk-dot--pulse" />
-            <span>deepseek-r1</span>
-            <span className="mk-state">36 tok/s</span>
-          </div>
-          <div className="mk-relay-text">
-            <span>WAL separates append log</span>
-            <span>from main DB pages for</span>
-            <span className="mk-stream-line">
-              <span>concurrent read snapshots.</span>
-              <span className="mk-caret" />
-            </span>
-          </div>
-          <div className="mk-relay-foot">
-            <span>168 tok</span>
-            <span>0.89s</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function NotesPreview() {
-  return (
-    <div className="preview" aria-hidden="true">
-      <div className="mk-head">
-        <span>Note Manager &middot; workspace</span>
-        <span className="mk-pill">
-          <span className="mk-pill-dot" />
-          SQLite &middot; saved
-        </span>
-      </div>
-      <div className="mk-notes">
-        <div className="mk-note-pane">
-          <div className="mk-search">
-            <span>Search notes...</span>
-            <span className="mk-search-key">/</span>
-          </div>
-          <div className="mk-note-list">
-            {[
-              ['API Error Spec', true],
-              ['SQLite Schema', false],
-              ['Release Checklist', false],
-            ].map(([title, active]) => (
-              <div className={`mk-note-row${active ? ' is-active' : ''}`} key={title}>
-                <span className="mk-dot" />
-                <span className="mk-note-title">{title}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-        <div className="mk-md-pane">
-          <div className="mk-md-head"># API Error Spec</div>
-          <div className="mk-md-line">- Always return JSON body</div>
-          <div className="mk-md-line">- Validate title &amp; content</div>
-          <div className="mk-md-line">- Keep loading &amp; empty states</div>
-          <div className="mk-md-line">- Confirm delete actions</div>
-        </div>
-      </div>
-    </div>
-  );
-}
+import ProjectFacts from './ProjectFacts.jsx';
+import { projectPath } from '../data/pages.js';
+import { CarbonPreview, KovePreview, NotesPreview, RelayPreview } from './ProductPreviews.jsx';
+import { useMotionPrefs } from './ui/motion-prefs.js';
 
 const previews = {
   kove: KovePreview,
@@ -110,17 +18,58 @@ function formatLinkLabel(label) {
   return label;
 }
 
+function PreviewStage({ project, interactive, active }) {
+  const stage = useRef(null);
+  const { calm, tier } = useMotionPrefs();
+  const [autoplay, setAutoplay] = useState(false);
 
-export function ProjectPreview({ project, interactive = true, onOpenCase }) {
-  if (!project) return null;
+  useEffect(() => {
+    if (calm) return;
+
+    if (!interactive) {
+      // Let the card-to-case transition finish before starting the demo.
+      const timer = window.setTimeout(() => setAutoplay(true), 500);
+      return () => window.clearTimeout(timer);
+    }
+
+    const phone = window.matchMedia('(max-width: 640px), (hover: none)');
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.intersectionRatio < 0.55) return;
+      setAutoplay(true);
+      observer.disconnect();
+    }, { threshold: 0.55 });
+
+    const sync = () => {
+      if (phone.matches) {
+        observer.observe(stage.current);
+      } else {
+        observer.disconnect();
+        setAutoplay(false);
+      }
+    };
+    sync();
+    phone.addEventListener('change', sync);
+    return () => {
+      phone.removeEventListener('change', sync);
+      observer.disconnect();
+    };
+  }, [calm, interactive]);
+
   const Preview = previews[project.preview];
-
-  const stage = (
-    <div className="preview-stage">
-      <div className="preview-window preview-window--ui">
-        <Preview />
+  const playing = !calm && (active || autoplay);
+  return (
+    <div ref={stage} className={interactive ? 'preview-stage' : 'preview-stage preview-stage--demo'}>
+      <div className={`preview-window preview-window--ui${playing ? ' is-playing' : ''}`}>
+        <Preview playing={playing} tier={tier} calm={calm} demo={!interactive} />
       </div>
     </div>
+  );
+}
+
+export function ProjectPreview({ project, interactive = true, onOpenCase, active = false }) {
+  if (!project) return null;
+  const stage = (
+    <PreviewStage key={project.id} project={project} interactive={interactive} active={active} />
   );
 
   if (interactive && onOpenCase) {
@@ -141,22 +90,38 @@ export function ProjectPreview({ project, interactive = true, onOpenCase }) {
 }
 
 export default function ProjectCard({ project, onOpenCase }) {
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+
   return (
-    <article className="c-project">
-      <ProjectPreview project={project} onOpenCase={onOpenCase} />
+    <article
+      className="c-project"
+      onPointerEnter={(event) => setHovered(event.pointerType !== 'touch')}
+      onPointerLeave={() => setHovered(false)}
+      onFocus={(event) => setFocused(event.target.matches(':focus-visible'))}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
+      }}
+    >
+      <ProjectPreview project={project} onOpenCase={onOpenCase} active={hovered || focused} />
       <div className="project-body">
         <h3 className="project-title">{project.title}</h3>
         <p className="project-desc">{project.description}</p>
         <p className="project-stack">{project.stack.join(' · ')}</p>
+        <ProjectFacts project={project} />
         <div className="project-actions">
-          <button
-            type="button"
+          <a
             className="link-btn"
+            href={projectPath(project.id)}
             aria-label={`View ${project.title} case study`}
-            onClick={() => onOpenCase(project.id)}
+            onClick={(event) => {
+              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+              event.preventDefault();
+              onOpenCase(project.id);
+            }}
           >
             View case study <ArrowIcon />
-          </button>
+          </a>
           {project.links.map(({ label, href }) => (
             <a
               key={label}

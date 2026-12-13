@@ -61,158 +61,268 @@ function sampleRamp(stops, value) {
   return `rgb(${last[1]}, ${last[2]}, ${last[3]})`;
 }
 
+// Only rebuild the occupied cells and their base colors when the layout changes.
+function createMosaic(width, height, stops) {
+  const gap = 2;
+  const targetStep = width < 520 ? 11 : 13;
+  const cols = Math.max(1, Math.round((width - gap) / targetStep));
+  const stepX = (width - gap) / cols;
+  const stepY = Math.max(4, Math.round(stepX));
+  const tileW = Math.max(1, stepX - gap);
+  const tileH = stepY - gap;
+  const rows = Math.ceil((height - gap) / stepY) - 2;
+  const cells = [];
+
+  for (let r = 0; r < rows; r += 1) {
+    const t = rows > 1 ? r / (rows - 1) : 0;
+    const density = (1 - t) ** 1.65;
+    const base = (1 - t * 0.78) ** 1.25;
+    for (let c = 0; c < cols; c += 1) {
+      if (t > 0.18 && hashCell(c, r) > density * 1.15) continue;
+      const level = Math.max(0.24, base + (hashCell(c + 137, r + 53) - 0.5) * 0.34);
+      cells.push({
+        x: gap + c * stepX + tileW / 2,
+        y: gap + r * stepY + tileH / 2,
+        color: sampleRamp(stops, level),
+        dissolveAt: hashCell(c + 71, r + 29) * 2.5,
+        dx: 0,
+        dy: 0,
+      });
+    }
+  }
+  return { cells, tileW, tileH, stepY };
+}
+
 export default function PixelMosaicBanner({ theme }) {
-  const wrapRef = useRef(null);
   const canvasRef = useRef(null);
   const { calm, tier } = useMotionPrefs();
 
   useEffect(() => {
-    const wrap = wrapRef.current;
     const canvas = canvasRef.current;
-    if (!wrap || !canvas) return undefined;
+    if (!canvas) return undefined;
     const ctx = canvas.getContext('2d');
     if (!ctx) return undefined;
 
     const canvasStop = readCanvasStop(theme);
     const stops = [canvasStop, ...(theme === 'light' ? LIGHT_RAMP : DARK_RAMP)];
-    const finePointer =
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const background = sampleRamp(stops, 0);
+    const highlight = theme === 'light' ? '#4bb4ff' : '#72caff';
+    const animate = !calm && typeof IntersectionObserver === 'function';
+    const medium = tier === 'medium';
+    const reach = medium ? 38 : 52;
+    const push = medium ? 3 : 4.5;
+    const rippleDuration = medium ? 560 : 720;
+    const glintDuration = 1850;
 
-    const gap = 2;
     let width = 0;
     let height = 0;
-    let stepX = 13;
-    let stepY = 13;
-    let cols = 0;
-    let rows = 0;
-    let cachedRect = null;
+    let mosaic;
+    let visible = !document.hidden;
+    let intersecting = true;
     let raf = 0;
-    const hovered = { c: -1, r: -1 };
+    let lastFrame = 0;
+    let glintTimer = 0;
+    let glintStart = 0;
+    let rippleStart = 0;
+    let rippleX = 0;
+    let rippleY = 0;
+    let hovering = false;
+    let pointerX = 0;
+    let pointerYAtTop = 0;
 
-    const draw = () => {
-      width = wrap.clientWidth;
-      height = wrap.clientHeight;
-      if (!width || !height) return;
+    function scheduleDraw() {
+      if (visible && !raf) raf = requestAnimationFrame(draw);
+    }
 
-      const dpr = tier === 'low' ? 1 : Math.min(window.devicePixelRatio || 1, 2);
-      const cw = Math.max(1, Math.round(width * dpr));
-      const ch = Math.max(1, Math.round(height * dpr));
-      if (canvas.width !== cw || canvas.height !== ch) {
-        canvas.width = cw;
-        canvas.height = ch;
+    function scheduleGlint() {
+      glintTimer = window.setTimeout(() => {
+        glintStart = performance.now();
+        scheduleDraw();
+      }, (medium ? 9500 : 5500) + Math.random() * 4500);
+    }
+
+    function draw(now) {
+      raf = 0;
+      if (!mosaic) return;
+      const { cells, tileW, tileH, stepY } = mosaic;
+      const elapsed = lastFrame ? Math.min(now - lastFrame, 50) : 16;
+      const ease = 1 - Math.exp(-elapsed / 65);
+      const scroll = animate ? window.scrollY : 0;
+      const pointerY = pointerYAtTop + scroll;
+      const dissolve = Math.min(1, Math.max(0, scroll / height));
+      const ripple = rippleStart ? Math.max(0, now - rippleStart) / rippleDuration : 0;
+      const radius = ripple * Math.min(width * 0.7, medium ? 210 : 300);
+      if (ripple >= 1) rippleStart = 0;
+
+      const glint = glintStart ? (now - glintStart) / glintDuration : 0;
+      if (glintStart && glint >= 1) {
+        glintStart = 0;
+        scheduleGlint();
       }
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const glintX = glint * (width + 80) - 40;
+      const glintY = glintStart ? stepY * (1.5 + Math.sin(glint * Math.PI * 2)) : 0;
 
-      const targetStep = width < 520 ? 11 : 13;
-      cols = Math.max(1, Math.round((width - gap) / targetStep));
-      stepX = (width - gap) / cols;
-      const tileW = Math.max(1, stepX - gap);
-      stepY = Math.max(4, Math.round(stepX));
-      const tileH = Math.max(1, stepY - gap);
-      rows = Math.max(1, Math.ceil((height - gap) / stepY));
-
-      ctx.fillStyle = `rgb(${canvasStop[1]}, ${canvasStop[2]}, ${canvasStop[3]})`;
+      ctx.fillStyle = background;
       ctx.fillRect(0, 0, width, height);
-
-      const activeRows = Math.max(1, rows - 2);
-
-      for (let r = 0; r < rows - 2; r += 1) {
-        const t = activeRows > 1 ? r / (activeRows - 1) : 0;
-        const density = Math.pow(Math.max(0, 1 - t), 1.65);
-
-        for (let c = 0; c < cols; c += 1) {
-          let level = 0;
-          if (!(t > 0.18 && hashCell(c, r) > density * 1.15)) {
-            level = Math.max(
-              0.24,
-              Math.min(
-                1,
-                Math.pow(Math.max(0, 1 - t * 0.78), 1.25) +
-                  (hashCell(c + 137, r + 53) - 0.5) * 0.34,
-              ),
-            );
+      let settling = false;
+      for (const cell of cells) {
+        let glow = 0;
+        if (hovering || cell.dx || cell.dy) {
+          let dx = 0;
+          let dy = 0;
+          if (hovering) {
+            const x = cell.x - pointerX;
+            const y = cell.y - pointerY;
+            const distance = Math.sqrt(x * x + y * y);
+            if (distance < reach) {
+              const force = push * (1 - distance / reach) ** 2 / Math.max(6, distance);
+              dx = x * force;
+              dy = y * force;
+            }
           }
-
-          if (hovered.c >= 0 && hovered.r >= 0) {
-            const dist = Math.abs(c - hovered.c) + Math.abs(r - hovered.r);
-            if (dist === 0) level = Math.max(0.72, Math.min(1, level + 0.35));
-            else if (dist === 1) level = level > 0 ? Math.min(1, level + 0.16) : 0.36;
+          if (Math.abs(dx - cell.dx) + Math.abs(dy - cell.dy) > 0.03) {
+            cell.dx += (dx - cell.dx) * ease;
+            cell.dy += (dy - cell.dy) * ease;
+            settling = true;
+          } else {
+            cell.dx = dx;
+            cell.dy = dy;
           }
+          glow = (Math.abs(cell.dx) + Math.abs(cell.dy)) * 0.08;
+        }
 
-          if (level > 0) {
-            ctx.fillStyle = sampleRamp(stops, level);
-            ctx.fillRect(gap + c * stepX, gap + r * stepY, tileW, tileH);
-          }
+        if (rippleStart) {
+          const x = cell.x - rippleX;
+          const y = cell.y - rippleY;
+          const distance = Math.abs(Math.sqrt(x * x + y * y) - radius);
+          glow = Math.max(glow, (1 - distance / 24) * (1 - ripple) * 0.85);
+        }
+        if (glintStart) {
+          const falloff = Math.abs(cell.x - glintX) / 34 + Math.abs(cell.y - glintY) / 20;
+          glow = Math.max(glow, (1 - falloff) * 0.75);
+        }
+
+        const alpha = 1 - Math.min(1, Math.max(0, dissolve - cell.dissolveAt) * 2);
+        if (!alpha) continue;
+        const left = cell.x - tileW / 2 + cell.dx;
+        const top = cell.y - tileH / 2 + cell.dy;
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = cell.color;
+        ctx.fillRect(left, top, tileW, tileH);
+        if (glow > 0) {
+          ctx.globalAlpha = glow * alpha;
+          ctx.fillStyle = highlight;
+          ctx.fillRect(left, top, tileW, tileH);
         }
       }
-    };
+      ctx.globalAlpha = 1;
 
-    const scheduleDraw = () => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        draw();
-      });
-    };
+      // A stationary pointer holds its shape without keeping a frame loop alive.
+      if (settling || rippleStart || glintStart) {
+        lastFrame = now;
+        scheduleDraw();
+      } else {
+        lastFrame = 0;
+      }
+    }
 
-    const canHover = finePointer && !calm && tier !== 'low';
+    function resize() {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, tier === 'low' ? 1 : medium ? 1.5 : 2);
+      const cw = Math.round(w * dpr);
+      const ch = Math.round(h * dpr);
+      if (!w || !h || (width === w && height === h && canvas.width === cw && canvas.height === ch)) return;
+      width = w;
+      height = h;
+      canvas.width = cw;
+      canvas.height = ch;
+      ctx.setTransform(cw / w, 0, 0, ch / h, 0, 0);
+      mosaic = createMosaic(w, h, stops);
+      if (visible || !animate) {
+        cancelAnimationFrame(raf);
+        draw(performance.now());
+      }
+    }
 
-    const onPointerEnter = () => {
-      if (!canHover) return;
-      cachedRect = wrap.getBoundingClientRect();
-    };
-
-    const onPointerMove = (event) => {
-      if (!canHover || event.pointerType !== 'mouse') return;
-      const rect = cachedRect || (cachedRect = wrap.getBoundingClientRect());
-      if (!rect.width || !rect.height) return;
-      const rawC = Math.floor(((event.clientX - rect.left) * (width / rect.width) - gap * 0.5) / stepX);
-      const rawR = Math.floor(((event.clientY - rect.top) * (height / rect.height) - gap * 0.5) / stepY);
-      const inActive = rawC >= 0 && rawC < cols && rawR >= 0 && rawR < rows - 2;
-      const nextC = inActive ? rawC : -1;
-      const nextR = inActive ? rawR : -1;
-      if (nextC === hovered.c && nextR === hovered.r) return;
-      hovered.c = nextC;
-      hovered.r = nextR;
+    function onPointerMove(event) {
+      if (event.pointerType !== 'mouse') return;
+      hovering = true;
+      pointerX = event.offsetX;
+      pointerYAtTop = event.offsetY - window.scrollY;
       scheduleDraw();
-    };
+    }
 
-    const onPointerLeave = () => {
-      cachedRect = null;
-      if (hovered.c === -1 && hovered.r === -1) return;
-      hovered.c = -1;
-      hovered.r = -1;
+    function onPointerLeave() {
+      if (!hovering) return;
+      hovering = false;
       scheduleDraw();
-    };
+    }
 
-    const invalidateRect = () => {
-      cachedRect = null;
-    };
+    function onClick(event) {
+      rippleX = event.offsetX;
+      rippleY = event.offsetY;
+      rippleStart = performance.now();
+      scheduleDraw();
+    }
 
-    draw();
+    function stop() {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(glintTimer);
+      raf = lastFrame = glintStart = rippleStart = 0;
+      hovering = false;
+    }
 
-    const resizeObserver =
-      typeof ResizeObserver === 'function' ? new ResizeObserver(draw) : null;
-    resizeObserver?.observe(wrap);
+    function updateVisibility() {
+      const next = intersecting && !document.hidden;
+      if (visible === next) return;
+      visible = next;
+      if (!visible) {
+        stop();
+        return;
+      }
+      scheduleDraw();
+      scheduleGlint();
+    }
 
-    wrap.addEventListener('pointerenter', onPointerEnter, { passive: true });
-    wrap.addEventListener('pointermove', onPointerMove, { passive: true });
-    wrap.addEventListener('pointerleave', onPointerLeave, { passive: true });
-    window.addEventListener('scroll', invalidateRect, { passive: true });
+    resize();
+    const resizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null;
+    resizeObserver?.observe(canvas);
+    window.addEventListener('resize', resize);
+    function stopResize() {
+      resizeObserver?.disconnect();
+      window.removeEventListener('resize', resize);
+    }
+    if (!animate) return stopResize;
+
+    const visibilityObserver = new IntersectionObserver((entries) => {
+      intersecting = entries[entries.length - 1].isIntersecting;
+      updateVisibility();
+    });
+    visibilityObserver.observe(canvas);
+    document.addEventListener('visibilitychange', updateVisibility);
+    if (visible) scheduleGlint();
+    canvas.addEventListener('pointermove', onPointerMove, { passive: true });
+    canvas.addEventListener('pointerleave', onPointerLeave);
+    canvas.addEventListener('pointercancel', onPointerLeave);
+    canvas.addEventListener('click', onClick);
+    window.addEventListener('scroll', scheduleDraw, { passive: true });
 
     return () => {
-      if (raf) cancelAnimationFrame(raf);
-      resizeObserver?.disconnect();
-      wrap.removeEventListener('pointerenter', onPointerEnter);
-      wrap.removeEventListener('pointermove', onPointerMove);
-      wrap.removeEventListener('pointerleave', onPointerLeave);
-      window.removeEventListener('scroll', invalidateRect);
+      stop();
+      stopResize();
+      visibilityObserver.disconnect();
+      document.removeEventListener('visibilitychange', updateVisibility);
+      canvas.removeEventListener('pointermove', onPointerMove);
+      canvas.removeEventListener('pointerleave', onPointerLeave);
+      canvas.removeEventListener('pointercancel', onPointerLeave);
+      canvas.removeEventListener('click', onClick);
+      window.removeEventListener('scroll', scheduleDraw);
     };
   }, [calm, theme, tier]);
 
   return (
-    <div className="hero-mosaic" ref={wrapRef} aria-hidden="true">
+    <div className="hero-mosaic" aria-hidden="true">
       <canvas ref={canvasRef} />
     </div>
   );

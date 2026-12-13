@@ -1,4 +1,4 @@
-import openKodoLogo from '../assets/openkodo.svg';
+const openKodoLogo = new URL('../assets/openkodo.svg', import.meta.url).href;
 
 export const profile = {
   name: 'Valensco Aurelius',
@@ -115,7 +115,7 @@ export const cases = {
     title: 'dsh-carbon',
     problem: 'Token counts alone can’t tell you exactly how much energy a session used.',
     solution: 'I built a DeepSeek Harness plugin that reports an emissions range and flags sessions without published energy measurements.',
-    result: 'I published the plugin on npm with 65 tests. The terminal report and web panel use the same estimates.',
+    result: 'npm recorded 535 downloads in the plugin’s first four days (Oct 28–31, 2026). The terminal and web reports share one calculation, backed by 65 tests.',
     points: [
       'Grounded the estimate in published DeepSeek factors, and showed the low/high band plus how many sessions had no published energy measurement at all.',
       'Shipped two surfaces from one model: a terminal report and a web panel with per-session stripes, token-versus-emissions bars, equivalents, and a fleet/Azure switch.',
@@ -131,7 +131,7 @@ export const cases = {
     title: 'Kove',
     problem: 'Checking a usage limit or changing tracks can pull focus away from the editor.',
     solution: 'I built a panel that expands from the MacBook notch to show playback controls or Command Code usage.',
-    result: 'I shipped a signed universal DMG. The panel works across desktop spaces without taking keyboard focus.',
+    result: 'I shipped Kove v1.0.1 as a single 1.73 MB download for Intel and Apple silicon. You can control Apple Music and Spotify without taking focus away from your editor.',
     points: [
       'Pinned a click-through NSPanel above the menu bar: clicks land only on the pill, it joins every space, and a 4 Hz watchdog yields to full-screen apps.',
       'Abstracted players behind a MediaPlayer protocol, so Apple Music and Spotify are single-file adapters driven by their own change notifications.',
@@ -147,7 +147,7 @@ export const cases = {
     title: 'Relay',
     problem: 'Comparing models across separate chats makes it hard to keep prompts and responses together.',
     solution: 'I built a desktop workspace that sends one prompt to multiple models and streams their answers side by side.',
-    result: 'A failed request no longer interrupts the other responses. Chat history stays local and API keys stay out of the WebView.',
+    result: 'I shipped Relay 1.0 as a 3.85 MB Windows installer. One prompt can compare two or more models, and if one request fails, the other answers keep streaming.',
     points: [
       'Streamed SSE from the Rust backend into a React renderer, with stop-generation and isolated failures when comparing models side by side.',
       'Kept conversations, attempts, and usage metrics in SQLite while storing only a masked key marker; credentials stay in the OS vault.',
@@ -163,7 +163,7 @@ export const cases = {
     title: 'Note Manager',
     problem: 'An empty notes list can mean there are no notes, the request is still loading, or the server failed.',
     solution: 'For an internship task, I built a searchable two-pane editor with separate loading, empty, and error states.',
-    result: 'I deployed the Vue frontend on Vercel and the Dockerized Express API on Railway, with SQLite for storage.',
+    result: 'The deployed editor loads the notes list in one request. Searching titles and note contents makes no further API calls as you type, and saved notes survive server restarts.',
     points: [
       'Built a responsive two-pane editor with create, read, update, delete, search, and confirmation before destructive actions.',
       'Validated titles and content on both sides, with centralized JSON error handling and consistent API responses.',

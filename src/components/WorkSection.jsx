@@ -124,6 +124,7 @@ export default function WorkSection({ onOpenCase }) {
           {visibleProjects.map((project) => (
             <m.div
               key={project.id}
+              id={`project-${project.id}`}
               className="work-slot"
               initial={calm ? false : { opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}

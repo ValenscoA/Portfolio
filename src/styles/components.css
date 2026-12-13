@@ -6,7 +6,7 @@
 
 .hero-mosaic {
   width: 100%;
-  height: clamp(96px, 13vw, 132px);
+  height: clamp(84px, 11vw, 108px);
   display: block;
   overflow: hidden;
   background: var(--canvas);
@@ -21,7 +21,7 @@
 
 .hero-body {
   padding-top: 0;
-  gap: 14px;
+  gap: 10px;
 }
 
 .hero-identity {
@@ -77,7 +77,7 @@
   font-family: var(--font-name);
   font-weight: 700;
   font-optical-sizing: auto;
-  font-size: clamp(1.55rem, 1rem + 2vw, 2.5rem);
+  font-size: clamp(1.4rem, 1.1rem + 1vw, 1.875rem);
   line-height: 1.1;
   letter-spacing: -.025em;
   color: var(--ink);
@@ -95,8 +95,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 8px;
-  font-size: 14px;
+  gap: 2px 8px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -107,7 +107,7 @@
 .hero-lead {
   color: var(--ink);
   opacity: .88;
-  font-size: clamp(16px, 1.5vw, 18px);
+  font-size: 15px;
   line-height: 1.55;
   max-width: 63ch;
   text-wrap: pretty;
@@ -119,7 +119,7 @@
   align-items: center;
   gap: 6px clamp(6px, 1.8vw, 12px);
   font-family: var(--font-mono);
-  font-size: clamp(12px, 1.2vw, 14px);
+  font-size: 12px;
   color: var(--muted);
 }
 
@@ -144,114 +144,6 @@
   align-items: center;
   gap: 10px;
   padding-top: 2px;
-}
-
-/* GitHub Contribution Heatmap */
-.heatmap-band {
-  gap: 14px;
-}
-
-.heatmap-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 10px 16px;
-}
-
-.heatmap-scroll {
-  overflow-x: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--line-strong) transparent;
-  padding-bottom: 6px;
-}
-.heatmap-scroll::-webkit-scrollbar { height: 6px; }
-.heatmap-scroll::-webkit-scrollbar-track { background: transparent; }
-.heatmap-scroll::-webkit-scrollbar-thumb {
-  background: var(--line-strong);
-  border-radius: 999px;
-}
-
-.heatmap-wrap {
-  min-width: 620px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.heatmap-months {
-  display: grid;
-  grid-template-columns: repeat(52, minmax(0, 1fr));
-  gap: 3px;
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  color: var(--subtle);
-}
-
-.heatmap-months span {
-  white-space: nowrap;
-}
-
-.heatmap-grid {
-  display: grid;
-  grid-template-rows: repeat(7, 1fr);
-  gap: 3px;
-}
-
-.heatmap-row {
-  display: grid;
-  grid-template-columns: repeat(52, minmax(0, 1fr));
-  gap: 3px;
-}
-
-.heatmap-cell {
-  width: 100%;
-  aspect-ratio: 1;
-  padding: 0;
-  border-radius: 1px;
-  background: var(--heat-0);
-  transition: transform .12s ease, outline-color .12s ease;
-}
-
-.heatmap-cell[data-level="1"] { background: var(--heat-1); }
-.heatmap-cell[data-level="2"] { background: var(--heat-2); }
-.heatmap-cell[data-level="3"] { background: var(--heat-3); }
-.heatmap-cell[data-level="4"] { background: var(--heat-4); }
-
-@media (hover: hover) {
-  .heatmap-cell:hover {
-    transform: scale(1.25);
-    outline: 1px solid var(--ink);
-    outline-offset: 0;
-    position: relative;
-    z-index: 2;
-  }
-}
-
-.heatmap-cell--legend {
-  width: 10px;
-  height: 10px;
-  aspect-ratio: auto;
-  flex: none;
-}
-
-.heatmap-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.heatmap-legend {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 11px;
-  color: var(--subtle);
 }
 
 /* Skills. */
@@ -320,7 +212,7 @@
 
 .section-title--projects {
   font-weight: 500;
-  font-size: clamp(1.45rem, 1.25rem + .8vw, 1.8rem);
+  font-size: clamp(1.25rem, 1.1rem + .4vw, 1.45rem);
   letter-spacing: -.025em;
 }
 
@@ -373,7 +265,7 @@
 .work-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 32px clamp(18px, 3vw, 30px);
+  gap: 24px 22px;
   padding: 0 var(--gutter) var(--gutter);
 }
 
@@ -389,10 +281,10 @@
   flex-direction: column;
   width: 100%;
   min-width: 0;
-  gap: 16px;
+  gap: 12px;
 }
 
-@media (min-width: 721px) {
+@media (min-width: 641px) {
   .work-grid--single .work-slot {
     grid-column: 1 / -1;
   }
@@ -424,11 +316,11 @@
   position: relative;
   container-type: inline-size;
   height: 100%;
-  transition: transform .36s cubic-bezier(.22, .61, .36, 1);
+  transition: transform .22s cubic-bezier(.22, .61, .36, 1);
 }
 
-@media (hover: hover) {
-  .preview-trigger:hover .preview-window {
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html:not([data-quality="low"]) .preview-trigger:hover .preview-window {
     transform: scale(1.02);
   }
 }
@@ -476,34 +368,14 @@
   margin-right: 5px;
   vertical-align: middle;
 }
-.mk-stream-line {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
 .mk-caret {
   width: 2px;
   height: 8px;
   border-radius: 1px;
   background: var(--accent);
 }
-@media (hover: hover) {
-  .c-project:hover .mk-dot--pulse {
-    animation: mk-dot-blink 1.8s ease-in-out infinite;
-  }
-  .c-project:hover .mk-caret {
-    animation: mk-caret-blink 1.1s steps(2, start) infinite;
-  }
-}
 .mk-note-row.is-active {
   border-color: var(--line-strong);
-}
-@keyframes mk-dot-blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: .45; }
-}
-@keyframes mk-caret-blink {
-  to { opacity: 0; }
 }
 
 .mk-state {
@@ -672,12 +544,13 @@
 }
 
 .project-title {
-  font: 600 1.4rem/1.2 var(--font-display);
+  font: 600 1.15rem/1.2 var(--font-display);
   letter-spacing: -.02em;
 }
 
 .project-desc {
   color: var(--muted);
+  font-size: 14px;
   line-height: 1.5;
   text-wrap: pretty;
 }
@@ -686,17 +559,18 @@
   margin-top: auto;
   padding-top: 4px;
   color: var(--muted);
-  font: 13px/1.6 var(--font-mono);
+  font: 12px/1.5 var(--font-mono);
 }
 
 .project-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 14px;
+  gap: 4px 10px;
 }
 
 .project-actions .link-btn {
+  font-size: 13px;
   margin-right: auto;
   color: var(--cobalt);
 }
@@ -711,18 +585,20 @@
   inset: 0;
 }
 
-.project-actions a {
+.project-actions a[target] {
   position: relative;
   display: inline-flex;
   align-items: center;
   gap: 5px;
   color: var(--muted);
-  font-size: 14px;
-  --icon-size: 14px;
+  font-size: 13px;
+  --icon-size: 13px;
   text-decoration: none;
 }
 
-.project-actions a:hover {
+.project-actions .link-btn { text-decoration: none; }
+
+.project-actions a[target]:hover {
   color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -930,6 +806,17 @@
 .write-details li { margin-left: 16px; text-wrap: pretty; }
 .write-details li::marker { color: var(--ink); }
 
+.missing-page {
+  align-items: center;
+  justify-content: center;
+  min-height: 58vh;
+  text-align: center;
+}
+
+.missing-page svg { width: min(300px, 80%); }
+.missing-page h1 { font-family: var(--font-display); }
+.missing-page p { color: var(--muted); margin-bottom: 10px; }
+
 /* Contact */
 .c-contact {
   background: var(--canvas);
@@ -979,6 +866,22 @@
   text-transform: uppercase;
   color: var(--muted);
 }
+
+.lastfm {
+  font-size: 13px;
+  color: var(--muted);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.lastfm span {
+  display: block;
+  font: 11px/1.7 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+
+.lastfm:hover { color: var(--ink); text-decoration: underline; }
 
 /* Footer */
 .site-footer {
@@ -1210,7 +1113,6 @@
   border-radius: 1px;
   background: var(--ink);
   opacity: .75;
-  animation: mk-caret-blink 1.1s steps(2, start) infinite;
 }
 
 .footer-dock-actions {
@@ -1277,7 +1179,7 @@
 
 /* Dialog */
 dialog {
-  width: min(680px, calc(100vw - 32px));
+  width: min(784px, calc(100vw - 24px));
   max-height: min(86vh, 800px);
   padding: 0;
   border: 1px solid var(--line-strong);
@@ -1286,6 +1188,7 @@ dialog {
   color: var(--ink);
   box-shadow: var(--panel-shadow);
   overflow: auto;
+  overscroll-behavior: contain;
   opacity: 0;
   transform: translateY(8px) scale(.985);
   transition:
@@ -1320,9 +1223,13 @@ dialog[open]::backdrop {
   }
 }
 
-.dialog-media {
-  pointer-events: none;
+.dialog-share {
+  margin-left: auto;
+  font-size: 13px;
+  white-space: nowrap;
 }
+
+.dialog-head .icon-btn { flex-shrink: 0; }
 
 .dialog-footer {
   display: flex;

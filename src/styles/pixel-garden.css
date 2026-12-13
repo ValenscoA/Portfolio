@@ -1,0 +1,67 @@
+.pixel-title {
+  flex: 1;
+  color: var(--ink);
+  font: 600 18px/1.25 var(--font-display);
+}
+
+.cmd-panel:has(.pixel-garden) {
+  max-height: calc(var(--cmd-viewport-height, 100dvh) - var(--cmd-top, min(14vh, 110px)) - 24px);
+}
+
+.pixel-garden {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.pixel-bed {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 18px clamp(10px, 5vw, 32px);
+  background: radial-gradient(var(--line-strong) .7px, transparent .9px) center / 12px 12px var(--canvas);
+}
+
+.pixel-plot {
+  padding: 6px 0;
+  border-radius: 8px;
+  touch-action: manipulation;
+}
+
+.pixel-plot:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--cobalt) 8%, transparent);
+}
+
+.pixel-plot svg {
+  display: block;
+  width: 100%;
+}
+
+.pixel-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  padding: 8px 16px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.pixel-tools button {
+  min-height: 44px;
+  padding: 0;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-quality="low"]) .pixel-bloom {
+    transform-origin: 50% 91%;
+    animation: pixel-bloom .24s cubic-bezier(.2, .8, .3, 1.35);
+  }
+}
+
+@keyframes pixel-bloom {
+  from { transform: scaleY(.6); }
+}
