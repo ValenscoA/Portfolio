@@ -24,8 +24,8 @@ npm run preview
 
 ## Deployment
 
-Deploy `dist` at the site root with extensionless HTML URLs and `404.html`
-as the missing-page response. `vercel.json` configures clean URLs. Each
+Deploy `dist` at the site root. On OCI, Caddy should serve directory indexes
+before falling back to `404.html` with a 404 status. Each
 `/projects/<id>` page has its own title, description and 1200 × 630 share
 image in `public/social`. The resume is available at `/resume`.
 

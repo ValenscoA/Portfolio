@@ -30,17 +30,20 @@ export function portfolioPages() {
       for (const page of [...pages, notFound]) {
         const source = render(html, page);
         if (page.path === '/') index.source = source;
-        else this.emitFile({ type: 'asset', fileName: `${page.path?.slice(1) ?? '404'}.html`, source });
+        else {
+          const fileName = page === notFound ? '404.html' : `${page.path.slice(1)}/index.html`;
+          this.emitFile({ type: 'asset', fileName, source });
+        }
       }
     },
-    // Match Vercel's extensionless pages in the local production preview.
+    // Serve directory indexes for deep links without relying on HTML extension rewrites.
     configurePreviewServer(server) {
       server.middlewares.use(async (req, res, next) => {
         const path = req.url.split('?')[0];
         if (path === '/' || /\.[^/]+$/.test(path)) return next();
         const page = pageFor(path);
         if (page !== notFound) {
-          req.url = (page.path === '/' ? '/index' : page.path) + '.html';
+          req.url = `${page.path === '/' ? '' : page.path}/index.html`;
           return next();
         }
         try {
