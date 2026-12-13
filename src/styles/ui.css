@@ -266,6 +266,8 @@
   color: var(--subtle);
 }
 
+.cmd-shortcuts-btn,
+.cmd-back-btn,
 .cmd-esc-btn {
   display: inline-flex;
   align-items: center;
@@ -276,6 +278,45 @@
   border: 0;
   background: transparent;
   cursor: pointer;
+}
+
+.cmd-shortcuts-btn,
+.cmd-back-btn {
+  flex: none;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.cmd-shortcuts-btn {
+  padding-inline: 6px;
+}
+
+:is(.cmd-shortcuts-btn, .cmd-back-btn):is(:hover, :focus-visible) {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+#cmd-shortcuts-title {
+  flex: 1;
+  color: var(--ink);
+  font: 600 16px/1.25 var(--font-display);
+}
+
+@media (max-width: 640px) {
+  .cmd-shortcuts-btn,
+  .cmd-back-btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .cmd-shortcuts-btn {
+    padding-inline: 2px;
+  }
+
+  .cmd-back-btn {
+    margin-left: -10px;
+    --icon-size: 20px;
+  }
 }
 
 .cmd-esc-btn:hover .ui-kbd {
@@ -306,6 +347,49 @@
   text-transform: uppercase;
   color: var(--subtle);
   padding: 8px 10px 4px;
+}
+
+.cmd-list.cmd-shortcuts {
+  max-height: min(64vh, 440px);
+  overscroll-behavior: contain;
+  outline-offset: -3px;
+}
+
+.cmd-shortcuts .cmd-group-label {
+  padding-block: 7px 3px;
+  font-weight: 500;
+}
+
+.cmd-shortcut-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 3px 10px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.cmd-shortcut-row dd {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.cmd-shortcut-row .ui-kbd {
+  white-space: nowrap;
+}
+
+@media (max-width: 360px) {
+  .cmd-shortcut-row {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-block: 6px;
+  }
 }
 
 .cmd-item {

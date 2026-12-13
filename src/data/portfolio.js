@@ -198,6 +198,22 @@ export const experience = [
 export const writing = [
   {
     date: '2026',
+    slug: 'emissions-estimates',
+    projectId: 'dsh-carbon',
+    sections: [
+      {
+        heading: 'What does a token count tell us?',
+        text: 'A terminal can count the tokens in a session. It can’t tell us which hardware ran the model or how much electricity that hardware used. Printing a single emissions figure next to the token count would make both numbers look equally certain.',
+      },
+      {
+        heading: 'Leave the gaps visible',
+        text: 'For sessions covered by published DeepSeek inference factors, dsh-carbon shows a low and a high estimate. The report counts sessions without a matching measurement separately. If only two of three sessions are covered, the range describes those two. The third isn’t free, and borrowing the average of the other two would hide what’s missing.',
+      },
+      {
+        heading: 'One calculation, two views',
+        text: 'The terminal table and the web panel read the same report. The table is useful for a quick check. The panel puts tokens and estimated emissions side by side so it’s easier to see where they diverge. Switching views changes how you read the estimate, not which sessions it covers.',
+      },
+    ],
     title: 'dsh-carbon: a range, not a number',
     note: 'How the emissions estimate is sourced, and where it deliberately stops.',
     details: [
@@ -207,6 +223,22 @@ export const writing = [
   },
   {
     date: '2026',
+    slug: 'relay-provider-traffic',
+    projectId: 'relay-ai',
+    sections: [
+      {
+        heading: 'What the window actually needs',
+        text: 'Relay shows several model responses side by side. Each column needs the answer as it arrives, a way to stop it, and a useful error if it fails. None of those things requires the renderer to hold the provider’s API key.',
+      },
+      {
+        heading: 'Keep the key with the request',
+        text: 'The Rust backend retrieves the credential from the operating system’s vault and opens the provider stream. React gets the text to display. A masked marker in SQLite is enough to identify the configured key without saving a second copy of it alongside the conversation.',
+      },
+      {
+        heading: 'Treat each stream independently',
+        text: 'Picture a comparison where one provider rejects the request while another is still writing. The failed column needs to explain what happened without clearing the answer next to it. Giving each attempt its own lifecycle also means you can stop one response and keep reading the others.',
+      },
+    ],
     title: 'Keeping provider traffic out of the WebView',
     note: "Relay's threat model: HTTPS only, redirects denied, private ranges blocked.",
     details: [
@@ -216,6 +248,22 @@ export const writing = [
   },
   {
     date: '2026',
+    slug: 'notes-list-states',
+    projectId: 'notemanager',
+    sections: [
+      {
+        heading: 'An empty array is ambiguous',
+        text: 'Open a notes app on a slow connection. For a moment, the list has no items. If the interface immediately invites you to create your first note, it looks as though the notes you wrote yesterday have disappeared.',
+      },
+      {
+        heading: 'Wait for an answer before explaining it',
+        text: 'In Note Manager, the list keeps its place while the request runs. Only a successful response can establish that there are no notes. A failed request gets its own explanation and a way to try again. The editor stays in the same position throughout.',
+      },
+      {
+        heading: 'An empty search is different again',
+        text: 'Once the notes arrive, the app searches titles and content locally. If a query matches nothing, the useful next step is to clear the search, not to create a new note. The simplest way to check the wording is to ask what the reader should do next.',
+      },
+    ],
     title: 'Loading, empty, and error states',
     note: 'Treating the three states everyone skips as part of the feature.',
     details: [

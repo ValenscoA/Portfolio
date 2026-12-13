@@ -102,6 +102,8 @@
     align-items: center;
   }
 
+  .btn,
+  .hero-collab,
   .footer-link,
   .hero-meta-row a,
   .link-quiet,
@@ -114,8 +116,33 @@
   }
 
   .project-actions a,
-  .project-actions .link-btn {
+  .project-actions .link-btn,
+  .dialog-head .icon-btn,
+  .dialog-share {
     min-height: 44px;
+  }
+
+  .dialog-head .icon-btn { min-width: 44px; }
+  .dialog-share { border-radius: 8px; }
+
+  :is(.c-project, .dialog-inner) :is(a, button) {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: color-mix(in srgb, var(--cobalt) 12%, transparent);
+  }
+
+  .preview-trigger:active .preview-stage {
+    border-color: var(--cobalt);
+  }
+
+  :is(.c-project, .dialog-inner) a:active {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .dialog-head button:active,
+  .dialog-nav-btn:active {
+    background-color: var(--surface-2);
+    box-shadow: inset 0 0 0 1px var(--cobalt);
   }
 
   .footer-dock-icon,
@@ -127,6 +154,15 @@
   .footer-dock-actions {
     gap: 2px;
   }
+}
+
+@media (pointer: coarse) {
+  .write-trigger:active { background: var(--surface-2); }
+  :is(.hero-collab, .hero-meta-row a, .footer-link, .link-quiet):active { color: var(--ink); }
+}
+
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  .btn:active { transform: scale(.97); }
 }
 
 @media (prefers-reduced-motion: reduce) {

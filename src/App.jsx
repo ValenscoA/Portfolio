@@ -13,7 +13,8 @@ import ContactCard from './components/ContactCard.jsx';
 import Footer, { FloatingDock } from './components/Footer.jsx';
 import CaseDialog from './components/CaseDialog.jsx';
 import NotFound from './components/NotFound.jsx';
-import { pageFor, pageTags, projectPath } from './data/pages.js';
+import ArticlePage from './components/ArticlePage.jsx';
+import { pageFor, pageTags, projectPath, structuredData } from './data/pages.js';
 import Toast from './components/Toast.jsx';
 import { useMotionPrefs } from './components/ui/motion-prefs.js';
 import { transitionCase } from './components/ui/case-transition.js';
@@ -170,8 +171,13 @@ export default function App() {
 
   useEffect(() => {
     document.title = page.title;
+    const schema = document.getElementById('page-schema');
+    const data = structuredData(page);
+    if (schema.textContent !== data) schema.textContent = data;
     const tags = pageTags(page);
-    document.querySelector('link[rel="canonical"]').href = tags['og:url'];
+    const canonical = document.querySelector('link[rel="canonical"]');
+    if (page.path) canonical.href = tags['og:url'];
+    else canonical.removeAttribute('href');
     for (const [name, content] of Object.entries(tags)) {
       document.querySelector(`meta[name="${name}"],meta[property="${name}"]`).content = content;
     }
@@ -370,6 +376,8 @@ export default function App() {
         <main className="rail" id="main" tabIndex={-1}>
           {route === 'missing' ? (
             <NotFound />
+          ) : route === 'article' ? (
+            <ArticlePage article={page.article} onBack={() => openHome('writing')} onCopy={() => copyText(new URL(page.path, location.origin).href)} />
           ) : route === 'resume' ? (
             <Suspense fallback={null}>
               <ResumePage onBack={() => openHome()} />

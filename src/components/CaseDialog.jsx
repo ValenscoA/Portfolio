@@ -3,6 +3,8 @@ import ProjectFacts from './ProjectFacts.jsx';
 import { ChevronLeftIcon, ChevronRightIcon, CloseIcon } from './Icons.jsx';
 import { ProjectPreview } from './ProjectCard.jsx';
 import { Kbd } from './ui/Kbd.jsx';
+import editorRecording from '../assets/note-editor.mp4';
+import editorPoster from '../assets/note-editor.png';
 
 export default function CaseDialog({
   project,
@@ -14,6 +16,8 @@ export default function CaseDialog({
   onClose,
 }) {
   const dialogRef = useRef(null);
+  const contentRef = useRef(null);
+  const progressRef = useRef(null);
   const [shareStatus, setShareStatus] = useState('');
   useEffect(() => {
     if (!shareStatus) return;
@@ -24,15 +28,35 @@ export default function CaseDialog({
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
     setShareStatus('');
-    if (caseStudy && !dialog.open) {
+    if (!caseStudy) {
+      if (dialog.open) dialog.close();
+      return;
+    }
+    if (!dialog.open) {
       if (typeof dialog.showModal === 'function') dialog.showModal();
       else dialog.setAttribute('open', '');
-      dialog.scrollTop = 0;
-    } else if (!caseStudy && dialog.open) {
-      dialog.close();
-    } else if (caseStudy && dialog.open) {
-      dialog.scrollTop = 0;
     }
+    dialog.scrollTop = 0;
+
+    const progress = progressRef.current;
+    let range = 0;
+    const updateProgress = () => {
+      const fraction = range > 0 ? Math.min(1, Math.max(0, dialog.scrollTop / range)) : 0;
+      progress.style.transform = `scaleX(${fraction})`;
+    };
+    // The dialog scrolls; its contents can also resize as project facts arrive.
+    const observer = new ResizeObserver(() => {
+      range = dialog.scrollHeight - dialog.clientHeight;
+      updateProgress();
+    });
+    observer.observe(dialog);
+    observer.observe(contentRef.current);
+    dialog.addEventListener('scroll', updateProgress, { passive: true });
+    return () => {
+      observer.disconnect();
+      dialog.removeEventListener('scroll', updateProgress);
+      progress.style.transform = '';
+    };
   }, [caseStudy]);
 
   useEffect(() => {
@@ -66,8 +90,9 @@ export default function CaseDialog({
         onClose();
       }}
     >
+      <div ref={progressRef} className="dialog-progress" aria-hidden="true" />
       {caseStudy && (
-        <div className="dialog-inner">
+        <div ref={contentRef} className="dialog-inner">
           <div className="dialog-head">
             <div>
               <p className="eyebrow">{caseStudy.kicker}</p>
@@ -91,6 +116,15 @@ export default function CaseDialog({
           {project && (
             <div className="dialog-media">
               <ProjectPreview project={project} interactive={false} />
+              {project.id === 'notemanager' && (
+                <details className="editor-recording" onToggle={({ currentTarget }) => {
+                  if (!currentTarget.open) currentTarget.querySelector('video').pause();
+                }}>
+                  <summary>Screen recording · 8s</summary>
+                  <video src={editorRecording} poster={editorPoster} width="736" height="414" controls playsInline preload="none"
+                    aria-label="Silent recording: drafting a Weekend in Penang note, adding a title and two plans for Saturday morning." />
+                </details>
+              )}
             </div>
           )}
           <p className="sr-only" aria-live="polite">

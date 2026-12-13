@@ -1,0 +1,27 @@
+.rail-band.build-note {
+  gap: clamp(24px, 4vw, 36px);
+  padding-inline: clamp(var(--gutter), 6vw, 58px);
+  padding-bottom: 56px;
+}
+.build-note nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.build-note h1,
+.build-note h2 {
+  font-family: var(--font-display);
+  text-wrap: balance;
+  line-height: 1.15;
+  font-weight: 600;
+}
+.build-note h1 {
+  font-size: clamp(28px, 5vw, 40px);
+  letter-spacing: -.035em;
+  margin-block: 10px;
+}
+.build-note header p { color: var(--muted); }
+.build-note h2 { font-size: 20px; margin-bottom: 8px; }
+.build-note section p { font-size: 16px; line-height: 1.72; text-wrap: pretty; }
+.build-note footer { border-top: 1px solid var(--line); padding-top: 24px; }

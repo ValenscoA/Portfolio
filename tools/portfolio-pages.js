@@ -1,6 +1,14 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { notFound, pageFor, pages, pageTags } from '../src/data/pages.js';
+import { notFound, pageFor, pages, pageTags, structuredData } from '../src/data/pages.js';
+import { profile } from '../src/data/portfolio.js';
+
+function pageFile(page) {
+  if (page === notFound) return '404.html';
+  if (page.path === '/') return 'index.html';
+  const path = page.path.slice(1);
+  return path.endsWith('.html') ? path : `${path}.html`;
+}
 
 const escape = (text) => text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 
@@ -11,8 +19,9 @@ function render(html, page) {
   );
   return html.replace('<!-- page-metadata -->', [
     `<title>${escape(page.title)}</title>`,
-    `<link rel="canonical" href="${tags['og:url']}">`,
+    page.path ? `<link rel="canonical" href="${tags['og:url']}">` : '<link rel="canonical">',
     ...metadata,
+    `<script id="page-schema" type="application/ld+json">${structuredData(page)}</script>`,
   ].join('\n'));
 }
 
@@ -31,10 +40,18 @@ export function portfolioPages() {
         const source = render(html, page);
         if (page.path === '/') index.source = source;
         else {
-          const fileName = page === notFound ? '404.html' : page.projectId ? page.path.slice(1) : 'resume.html';
-          this.emitFile({ type: 'asset', fileName, source });
+          this.emitFile({ type: 'asset', fileName: pageFile(page), source });
         }
       }
+      const urls = pages.map(({ path }) => `  <url><loc>${escape(profile.site + path)}</loc></url>`);
+      this.emitFile({
+        type: 'asset', fileName: 'sitemap.xml',
+        source: ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', ...urls, '</urlset>'].join('\n'),
+      });
+      this.emitFile({
+        type: 'asset', fileName: 'robots.txt',
+        source: `User-agent: *\nAllow: /\nSitemap: ${profile.site}/sitemap.xml\n`,
+      });
     },
     // Keep previously shared extensionless links working in preview.
     configurePreviewServer(server) {
@@ -43,7 +60,7 @@ export function portfolioPages() {
         if (path === '/' || /\.[^/]+$/.test(path)) return next();
         const page = pageFor(path);
         if (page !== notFound) {
-          req.url = page.projectId ? page.path : page.path === '/' ? '/index.html' : '/resume.html';
+          req.url = `/${pageFile(page)}`;
           return next();
         }
         try {

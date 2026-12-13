@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { writing } from '../data/portfolio.js';
+import { articlePath } from '../data/pages.js';
 import { ChevronIcon } from './Icons.jsx';
 
 export default function WritingCard() {
@@ -41,6 +42,7 @@ export default function WritingCard() {
                   aria-labelledby={triggerId}
                   className={`write-panel${isOpen ? ' is-open' : ''}`}
                   aria-hidden={!isOpen}
+                  inert={!isOpen}
                 >
                   <div className="write-panel-inner">
                     <ul className="write-details">
@@ -48,6 +50,9 @@ export default function WritingCard() {
                         <li key={detail}>{detail}</li>
                       ))}
                     </ul>
+                    <a className="link-quiet write-link" href={articlePath(item.slug)} aria-label={`Read article: ${item.title}`}>
+                      Read article →
+                    </a>
                   </div>
                 </div>
               )}

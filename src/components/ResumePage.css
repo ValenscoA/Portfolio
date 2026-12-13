@@ -1,0 +1,49 @@
+.resume-actions button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+@media screen and (max-width: 400px) {
+  .resume-actions .btn { padding-inline: 9px; }
+}
+
+/* Match the PDF's Letter sheet without changing print defaults on other routes. */
+@page resume {
+  size: letter portrait;
+  margin: 0;
+}
+
+@media print {
+  html:has(.resume-viewer) {
+    page: resume;
+    height: 100%;
+    color-scheme: only light;
+    background: white;
+  }
+
+  body:has(.resume-viewer) > :not(#root),
+  #root:has(.resume-viewer) > :not(#main),
+  #main:has(.resume-viewer) > :not(.rail-section),
+  .resume-head > :not(.resume-viewer) {
+    display: none !important;
+  }
+
+  /* Pass the printable area down to the already-loaded, full-resolution image. */
+  html:has(.resume-viewer) :is(body, #root, #main, .rail-section, .resume-head, .resume-viewer, picture) {
+    display: block;
+    height: 100%;
+    max-width: none;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: white;
+  }
+
+  .resume-pdf-page {
+    height: 100%;
+    object-fit: contain;
+    break-inside: avoid;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

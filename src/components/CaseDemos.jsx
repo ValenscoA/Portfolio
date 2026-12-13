@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import artwork from '../assets/the-art-of-loving.jpg';
+import { useImageLoad } from './useImageLoad.js';
 import './CaseDemos.css';
 
 function Choices({ label, options, value, onChange }) {
@@ -22,6 +23,7 @@ function timestamp(seconds) {
 
 // The transport controls a silent timeline. No music or account access is needed.
 function MusicControls() {
+  const cover = useImageLoad();
   const [seconds, setSeconds] = useState(84);
   const [playing, setPlaying] = useState(false);
 
@@ -39,7 +41,7 @@ function MusicControls() {
   return (
     <>
       <div className="music-track">
-        <img src={artwork} alt="" />
+        {!cover.failed && <img src={artwork} alt="" decoding="async" {...cover.imageProps} />}
         <div>
           <strong>Man I Need</strong>
           <span>Olivia Dean</span>

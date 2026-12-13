@@ -1,3 +1,13 @@
+.preview-summary {
+  display: grid;
+  place-content: center;
+  height: 100%;
+  text-align: center;
+  color: var(--ink);
+  font-size: 4.5cqw;
+  line-height: 1.6;
+}
+
 .carbon-panel {
   display: block;
   width: 100%;
@@ -61,6 +71,7 @@
 .kove-island img {
   display: block;
   width: 100%;
+  height: auto;
 }
 
 .kove-island .kove-collapsed {
@@ -136,11 +147,11 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-quality="low"]) .is-playing .kove-desktop {
+  html:not([data-quality="low"]) .is-playing .kove-desktop.is-ready {
     --kove-cycle: 5s ease-in-out;
   }
 
-  html:not([data-quality="low"]) .is-playing .kove-levels rect {
+  html:not([data-quality="low"]) .is-playing .kove-desktop.is-ready .kove-levels rect {
     transform-box: fill-box;
     transform-origin: center;
     animation: kove-level .44s ease-in-out var(--beat, .4s) 4;

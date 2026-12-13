@@ -1,0 +1,37 @@
+# Import at site scope alongside the root and webhook handle.
+# Keep only document request counts, not client details or query strings.
+log {
+	output file {$PORTFOLIO_LOG:/var/log/caddy/portfolio.json} {
+		roll_size 5MiB
+		roll_keep 3
+		roll_keep_for 168h
+	}
+	format filter {
+		wrap json
+		fields {
+			request delete
+			resp_headers delete
+			user_id delete
+			err_trace delete
+			err_id delete
+			err_msg delete
+		}
+	}
+}
+handle {
+	encode zstd gzip
+	route {
+		rewrite / /index.html
+		uri strip_suffix /
+		try_files {path} {path}.html =404
+		@document path *.html
+		log_append @document document {path}
+		@asset not path *.html
+		log_skip @asset
+		file_server
+	}
+}
+handle_errors 404 {
+	rewrite * /404.html
+	file_server
+}

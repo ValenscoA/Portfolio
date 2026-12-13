@@ -52,6 +52,8 @@
 }
 
 .hero-avatar picture {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   border-radius: inherit;
@@ -64,6 +66,16 @@
   object-fit: cover;
   border-radius: inherit;
   display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(html:not([data-quality="low"])) img[data-image-state] {
+    transition: opacity .18s ease-out;
+  }
+
+  :where(html:not([data-quality="low"])) img[data-image-state="loading"] {
+    opacity: .6;
+  }
 }
 
 .hero-heading {
@@ -144,6 +156,21 @@
   align-items: center;
   gap: 10px;
   padding-top: 2px;
+}
+
+.hero-collab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+  min-height: 32px;
+  font-size: 13px;
+  color: var(--muted);
+  text-decoration: none;
+}
+.hero-collab:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 600px) {
+  .hero-collab { margin-inline-start: 2px; }
 }
 
 /* Skills. */
@@ -558,8 +585,12 @@
 .project-stack {
   margin-top: auto;
   padding-top: 4px;
-  color: var(--muted);
-  font: 12px/1.5 var(--font-mono);
+}
+
+.project-stack,
+.dialog-inner .tags li {
+  color: var(--ink);
+  font: 500 13px/1.4 var(--font-mono);
 }
 
 .project-actions {
@@ -805,6 +836,25 @@
 }
 .write-details li { margin-left: 16px; text-wrap: pretty; }
 .write-details li::marker { color: var(--ink); }
+.write-link { margin: 4px 0 4px 60px; }
+@media (max-width: 760px) {
+  .write-link { margin-left: 16px; }
+}
+
+.editor-recording summary {
+  padding-top: 12px;
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.editor-recording video {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 10px;
+  border-radius: 10px;
+  background: var(--surface-2);
+}
 
 .missing-page {
   align-items: center;
@@ -1223,6 +1273,18 @@ dialog[open]::backdrop {
   }
 }
 
+.dialog-progress {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 2px;
+  margin: 0 16px -2px;
+  pointer-events: none;
+  background: var(--cobalt);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
 .dialog-share {
   margin-left: auto;
   font-size: 13px;
@@ -1284,6 +1346,7 @@ dialog[open]::backdrop {
 }
 
 .dialog-title {
+  overflow-wrap: anywhere;
   font-family: var(--font-display);
   font-weight: 500;
   font-size: 2rem;

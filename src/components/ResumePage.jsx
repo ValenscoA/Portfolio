@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import { profile } from '../data/portfolio.js';
 import resumePng from '../assets/resume.png';
 import resumeWebp from '../assets/resume.webp';
 import { ArrowLeftIcon, DownloadIcon } from './Icons.jsx';
 import SectionDivider from './SectionDivider.jsx';
+import './ResumePage.css';
 
 export function preloadResumeImage() {
   return new Promise((resolve) => {
@@ -20,6 +22,8 @@ export function preloadResumeImage() {
 }
 
 export default function ResumePage({ onBack }) {
+  const [printReady, setPrintReady] = useState(false);
+
   const handleBack = (event) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
       return;
@@ -46,6 +50,15 @@ export default function ResumePage({ onBack }) {
               >
                 Open PDF
               </a>
+              <button
+                type="button"
+                className="btn btn--quiet"
+                aria-label="Print resume"
+                disabled={!printReady}
+                onClick={() => window.print()}
+              >
+                Print
+              </button>
               <a
                 className="btn"
                 href={profile.resumePdf}
@@ -71,7 +84,7 @@ export default function ResumePage({ onBack }) {
                 width={1836}
                 height={2376}
                 fetchPriority="high"
-                decoding="async"
+                onLoad={() => setPrintReady(true)}
               />
             </picture>
           </div>

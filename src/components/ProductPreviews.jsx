@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { useImageLoad } from './useImageLoad.js';
 import carbonPanel from '../assets/carbon-panel.webp';
 import koveCollapsed from '../assets/kove-collapsed.webp';
 import kovePlayback from '../assets/kove-playback.svg';
@@ -71,6 +72,14 @@ function CarbonDemo(props) {
 
 export function CarbonPreview(props) {
   if (props.demo) return <CarbonExplorer panel={carbonPanel} />;
+  return <CarbonCard {...props} />;
+}
+
+function CarbonCard(props) {
+  const panel = useImageLoad();
+  if (panel.failed) {
+    return <span className="preview-summary">Carbon · 2.15 kg CO₂e<br />Range: 1.07–6.44 kg</span>;
+  }
   return (
     <>
       <img
@@ -79,9 +88,10 @@ export function CarbonPreview(props) {
         width="1056"
         height="660"
         decoding="async"
+        {...panel.imageProps}
         alt="Carbon estimates 2.15 kg CO₂e, with a plausible range of 1.07–6.44 kg, and compares token share with emissions."
       />
-      {props.playing && <CarbonDemo {...props} />}
+      {panel.ready && props.playing && <CarbonDemo {...props} />}
     </>
   );
 }
@@ -134,9 +144,21 @@ function PlaybackProgress(props) {
 
 export function KovePreview(props) {
   if (props.demo) return <KovePlayer />;
+  return <KoveCard {...props} />;
+}
+
+function KoveCard(props) {
+  const playback = useImageLoad();
+  const collapsed = useImageLoad();
+  const usage = useImageLoad();
+  if (playback.failed) {
+    return <span className="preview-summary">Kove · Music and usage<br />in your Mac’s notch</span>;
+  }
+  const animate = !props.calm && !collapsed.failed && !usage.failed;
+  const ready = animate && playback.ready && collapsed.ready && usage.ready;
   return (
     <div
-      className="kove-desktop"
+      className={`kove-desktop${ready ? ' is-ready' : ''}`}
       role="img"
       aria-label="Kove expands from the Mac notch to show music playback controls and updated session and weekly Command Code usage."
     >
@@ -145,15 +167,28 @@ export function KovePreview(props) {
         <span>10:16</span>
       </div>
       <div className="kove-island" aria-hidden="true">
-        <img className="kove-collapsed" src={koveCollapsed} alt="" />
+        {animate && (
+          <img
+            className="kove-collapsed" src={koveCollapsed} alt="" width="496" height="64"
+            loading="lazy" decoding="async" fetchPriority="low" {...collapsed.imageProps}
+          />
+        )}
         <div className="kove-playback">
-          <img src={kovePlayback} alt="Now playing: Man I Need by Olivia Dean" />
-          <PlaybackProgress {...props} />
+          <img
+            src={kovePlayback} alt="" width="840" height="356"
+            decoding="async" {...playback.imageProps}
+          />
+          {playback.ready && <PlaybackProgress playing={ready && props.playing} tier={props.tier} />}
         </div>
-        <div className="kove-usage">
-          <img src={koveUsage} alt="" />
-          <PreviousReading />
-        </div>
+        {animate && (
+          <div className="kove-usage">
+            <img
+              src={koveUsage} alt="" width="840" height="356"
+              loading="lazy" decoding="async" fetchPriority="low" {...usage.imageProps}
+            />
+            <PreviousReading />
+          </div>
+        )}
       </div>
     </div>
   );

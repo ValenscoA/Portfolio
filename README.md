@@ -24,10 +24,22 @@ npm run preview
 
 ## Deployment
 
-Deploy `dist` at the site root. Each `/projects/<id>.html` page has its own
-title, description and 1200 × 630 share image in `public/social`. The resume
-is available at `/resume`. For extensionless links on OCI, configure Caddy
-to try `{path}` and `{path}.html` before serving `404.html` with a 404 status.
+Deploy `dist` at the site root. Project and writing links include `.html`
+so their social previews work even on hosts with a single-page fallback.
+The build also publishes `sitemap.xml`, `robots.txt` and page-specific JSON-LD.
+
+On OCI, keep the existing Caddy site address, `root` and deployment webhook
+`handle`. Replace the static fallback and site access log with an `import`
+of this repository’s `Caddyfile` at site scope, outside the webhook handle.
+Validate the full server configuration before reloading. The import serves
+extensionless links, returns `404.html` with status 404, and logs document
+requests without client IPs, headers, or query strings. Set `PORTFOLIO_LOG`
+to change the log path. Count direct page requests (not visitors or in-app
+transitions) with:
+
+```sh
+jq -r 'select(.status == 200 and .document) | .document' /var/log/caddy/portfolio.json | sort | uniq -c | sort -rn
+```
 
 ## Layout
 

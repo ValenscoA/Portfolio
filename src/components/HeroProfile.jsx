@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useImageLoad } from './useImageLoad.js';
 import { profile } from '../data/portfolio.js';
 import { ArrowIcon, CopyIcon } from './Icons.jsx';
 import PixelMosaicBanner from './PixelMosaicBanner.jsx';
@@ -6,7 +6,7 @@ import avatarImg from '../assets/avatar.jpg';
 import avatarWebp from '../assets/avatar.webp';
 
 export default function HeroProfile({ theme, copied, onCopyEmail, onJumpSection, onOpenResume }) {
-  const [avatarFailed, setAvatarFailed] = useState(false);
+  const avatar = useImageLoad();
 
   const jump = (id) => (event) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
@@ -30,9 +30,8 @@ export default function HeroProfile({ theme, copied, onCopyEmail, onJumpSection,
       <div className="rail-band hero-body">
         <div className="hero-identity">
           <div className="hero-avatar">
-            {avatarFailed ? (
-              <span aria-hidden="true">{profile.initials}</span>
-            ) : (
+            {!avatar.ready && <span aria-hidden="true">{profile.initials}</span>}
+            {!avatar.failed && (
               <picture>
                 <source type="image/webp" srcSet={avatarWebp} />
                 <img
@@ -43,7 +42,7 @@ export default function HeroProfile({ theme, copied, onCopyEmail, onJumpSection,
                   height="64"
                   fetchPriority="high"
                   decoding="async"
-                  onError={() => setAvatarFailed(true)}
+                  {...avatar.imageProps}
                 />
               </picture>
             )}
@@ -92,6 +91,10 @@ export default function HeroProfile({ theme, copied, onCopyEmail, onJumpSection,
             <CopyIcon copied={copied} />
             <span>{profile.email}</span>
           </button>
+          <a className="hero-collab" href="#contact" onClick={jump('contact')}>
+            <span className="dot" aria-hidden="true" />
+            Open to collaboration
+          </a>
         </div>
       </div>
     </div>

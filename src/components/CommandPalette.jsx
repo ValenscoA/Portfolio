@@ -1,10 +1,67 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, usePresence } from 'motion/react';
 import { navItems, profile, projects } from '../data/portfolio.js';
-import { CloseIcon, SearchIcon } from './Icons.jsx';
+import { ArrowLeftIcon, CloseIcon, SearchIcon } from './Icons.jsx';
 import PixelGarden from './PixelGarden.jsx';
 import { Kbd, KbdGroup } from './ui/Kbd.jsx';
 import { useMotionPrefs } from './ui/motion-prefs.js';
+
+const shortcutGroups = [
+  {
+    title: 'Outside case studies',
+    rows: [
+      ['Toggle command palette', 'Cmd + K', 'Ctrl + K'],
+      ['Open palette outside form fields', '/'],
+    ],
+  },
+  {
+    title: 'Command palette',
+    rows: [
+      ['Highlight a result', 'Up', 'Down'],
+      ['Run highlighted command from search', 'Enter'],
+      ['Move between controls', 'Tab', 'Shift + Tab'],
+      ['Close palette', 'Esc'],
+    ],
+  },
+  {
+    title: 'Case studies',
+    rows: [
+      ['Previous or next case outside demos', 'Left', 'Right'],
+      ['Close case study', 'Esc'],
+    ],
+  },
+  {
+    title: 'GitHub contributions grid',
+    rows: [
+      ['Move by day or week', 'Arrow keys'],
+      ['First or last week', 'Home', 'End'],
+      ['First or last day', 'Ctrl + Home', 'Ctrl + End'],
+    ],
+  },
+];
+
+function ShortcutReference() {
+  return (
+    <section className="cmd-list cmd-shortcuts" tabIndex={0} aria-labelledby="cmd-shortcuts-title">
+      {shortcutGroups.map(({ title, rows }) => (
+        <div key={title}>
+          <h3 className="cmd-group-label">{title}</h3>
+          <dl>
+            {rows.map(([label, key, alternative]) => (
+              <div className="cmd-shortcut-row" key={label}>
+                <dt>{label}</dt>
+                <dd>
+                  <Kbd size="sm">{key}</Kbd>
+                  {alternative && <> or <Kbd size="sm">{alternative}</Kbd></>}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ))}
+    </section>
+  );
+}
 
 export default function CommandPalette({ open, ...props }) {
   return (
@@ -25,7 +82,7 @@ function PaletteDialog({
 }) {
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
-  const [gardenOpen, setGardenOpen] = useState(false);
+  const [view, setView] = useState('search');
   const inputRef = useRef(null);
   const panelRef = useRef(null);
   const optionRefs = useRef(new Map());
@@ -121,6 +178,15 @@ function PaletteDialog({
         restoreFocus: true,
         run: () => window.open(profile.resumePdf, '_blank', 'noopener,noreferrer'),
       },
+      {
+        id: 'action-shortcuts',
+        group: 'Actions',
+        label: 'Keyboard shortcuts',
+        meta: 'Help',
+        keywords: 'help keys hotkeys keyboard shortcuts ?',
+        keepOpen: true,
+        run: () => setView('shortcuts'),
+      },
     ];
 
     return [...sections, ...caseItems, ...actions];
@@ -142,7 +208,7 @@ function PaletteDialog({
         label: 'Open pixel garden',
         meta: 'Grow',
         keepOpen: true,
-        run: () => setGardenOpen(true),
+        run: () => setView('garden'),
       });
     }
     return matches;
@@ -187,7 +253,7 @@ function PaletteDialog({
     previousFocusRef.current ??= document.activeElement;
     setQuery('');
     setActiveIndex(0);
-    setGardenOpen(false);
+    setView('search');
     const prevOverflow = document.documentElement.style.overflow;
     document.documentElement.style.overflow = 'hidden';
     return () => {
@@ -197,9 +263,11 @@ function PaletteDialog({
 
   useLayoutEffect(() => {
     if (!open) return;
-    const target = gardenOpen ? panelRef.current.querySelector('.pixel-plot') : inputRef.current;
+    const target = view === 'search'
+      ? inputRef.current
+      : panelRef.current.querySelector(view === 'garden' ? '.pixel-plot' : '.cmd-shortcuts');
     target.focus({ preventScroll: true });
-  }, [gardenOpen, open]);
+  }, [view, open]);
 
   useLayoutEffect(() => {
     const viewport = window.visualViewport;
@@ -280,10 +348,10 @@ function PaletteDialog({
   }, [query]);
 
   useEffect(() => {
-    if (!open || !activeItem) return;
+    if (!open || view !== 'search' || !activeItem) return;
     const el = optionRefs.current.get(activeItem.id);
     el?.scrollIntoView({ block: 'nearest' });
-  }, [activeItem, open]);
+  }, [activeItem, open, view]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -297,7 +365,7 @@ function PaletteDialog({
 
       if (event.key === 'Tab') {
         event.preventDefault();
-        const controls = Array.from(panelRef.current.querySelectorAll('input, button:not([tabindex="-1"])'));
+        const controls = Array.from(panelRef.current.querySelectorAll('input, button:not([tabindex="-1"]), [tabindex="0"]'));
         const index = controls.indexOf(document.activeElement);
         const next = event.shiftKey
           ? (index <= 0 ? controls.length - 1 : index - 1)
@@ -306,7 +374,7 @@ function PaletteDialog({
         return;
       }
 
-      if (gardenOpen || event.isComposing) return;
+      if (view !== 'search' || event.isComposing) return;
       if (event.key === 'ArrowDown') {
         event.preventDefault();
         setActiveIndex((cur) => (filtered.length ? (cur + 1) % filtered.length : 0));
@@ -321,14 +389,14 @@ function PaletteDialog({
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activate, activeItem, filtered.length, gardenOpen, onClose, open]);
+  }, [activate, activeItem, filtered.length, onClose, open, view]);
 
   return (
     <div
       className="cmd-backdrop"
       role="dialog"
       aria-modal="true"
-      aria-label={gardenOpen ? 'Pixel garden' : 'Command palette'}
+      aria-label={view === 'garden' ? 'Pixel garden' : 'Command palette'}
       inert={!open}
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
@@ -338,8 +406,20 @@ function PaletteDialog({
       <div ref={panelRef} className="cmd-panel-shell">
         <div className="cmd-panel">
           <div className="cmd-input-row">
-            {gardenOpen ? (
+            {view === 'garden' ? (
               <h2 className="pixel-title">Pixel garden</h2>
+            ) : view === 'shortcuts' ? (
+              <>
+                <button
+                  type="button"
+                  className="cmd-back-btn"
+                  aria-label="Back to command search"
+                  onClick={() => setView('search')}
+                >
+                  <ArrowLeftIcon />
+                </button>
+                <h2 id="cmd-shortcuts-title">Keyboard shortcuts</h2>
+              </>
             ) : (
               <>
                 <SearchIcon />
@@ -357,6 +437,13 @@ function PaletteDialog({
                   placeholder="Search or jump to…"
                   aria-label="Search commands"
                 />
+                <button
+                  type="button"
+                  className="cmd-shortcuts-btn"
+                  onClick={() => setView('shortcuts')}
+                >
+                  Shortcuts
+                </button>
               </>
             )}
             <button
@@ -369,11 +456,13 @@ function PaletteDialog({
               <CloseIcon />
             </button>
           </div>
-          {gardenOpen ? (
+          {view === 'garden' ? (
             <PixelGarden onBack={() => {
               setQuery('');
-              setGardenOpen(false);
+              setView('search');
             }} />
+          ) : view === 'shortcuts' ? (
+            <ShortcutReference />
           ) : (
             <>
               <div id="cmd-listbox" className="cmd-list" role="listbox" aria-label="Commands">
