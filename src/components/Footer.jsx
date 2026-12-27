@@ -107,7 +107,7 @@ function FooterHalftone({ theme }) {
       offCtx.font = `700 ${fontSize}px "Bricolage Grotesque", "Space Grotesk", system-ui, sans-serif`;
       offCtx.textAlign = 'center';
       offCtx.textBaseline = 'middle';
-      offCtx.fillText('valensco', cols / 2, rows * 0.4);
+      offCtx.fillText('valvalrel', cols / 2, rows * 0.4);
 
       const pixels = offCtx.getImageData(0, 0, cols, rows).data;
       const totalCells = cols * rows;
@@ -596,7 +596,7 @@ export default function Footer({
         <div className="footer-row">
           <div className="footer-brand">
             <a className="footer-sig" href="#top" aria-label="Back to top">
-              <span>valensco</span>
+              <span>valvalrel</span>
               <svg className="footer-sig-line" viewBox="0 0 88 10" fill="none" aria-hidden="true">
                 <path
                   d="M2 7.5C26 2.5 58 2 86 5.5"

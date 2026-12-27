@@ -1,4 +1,4 @@
-# valensco.me
+# valvalrel.com
 
 Personal portfolio of ValValRel, built with React 19 and Vite.
 The static site uses public GitHub data and the [Last.fm Last Played](https://github.com/biancarosa/lastfm-last-played)
