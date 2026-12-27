@@ -1,11 +1,11 @@
 const openKodoLogo = new URL('../assets/openkodo.svg', import.meta.url).href;
 
 export const profile = {
-  name: 'Valensco Aurelius',
+  name: 'ValValRel',
   wordmark: 'valensco.me',
-  initials: 'VA',
+  initials: 'VV',
   lead: 'I build desktop apps, developer tools, and local-first AI software. Right now I’m exploring Rust and native macOS development.',
-  email: 'hello@valensco.me',
+  email: 'hello@valvalrel.com',
   github: 'https://github.com/ValenscoA',
   linkedin: 'https://www.linkedin.com/in/valenscoa/',
   x: 'https://x.com/valvalrel',

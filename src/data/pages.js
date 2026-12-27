@@ -8,7 +8,7 @@ const home = {
   path: '/',
   route: 'home',
   title: `${profile.name} — Community Manager & Developer`,
-  description: 'Portfolio of Valensco Aurelius, Community Manager at OpenKodo and a Computer Science student at Sunway University building full-stack applications, AI tooling, and developer infrastructure.',
+  description: 'Portfolio of ValValRel, Community Manager at OpenKodo and a Computer Science student at Sunway University building full-stack applications, AI tooling, and developer infrastructure.',
 };
 
 export const pages = [

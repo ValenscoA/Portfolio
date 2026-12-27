@@ -1,6 +1,6 @@
 # valensco.me
 
-Personal portfolio of Valensco Aurelius, built with React 19 and Vite.
+Personal portfolio of ValValRel, built with React 19 and Vite.
 The static site uses public GitHub data and the [Last.fm Last Played](https://github.com/biancarosa/lastfm-last-played)
 feed. When no track is public, the contact section links to the Last.fm profile.
 
