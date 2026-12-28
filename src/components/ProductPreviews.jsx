@@ -4,8 +4,9 @@ import carbonPanel from '../assets/carbon-panel.webp';
 import koveCollapsed from '../assets/kove-collapsed.webp';
 import kovePlayback from '../assets/kove-playback.svg';
 import koveUsage from '../assets/kove-usage.webp';
+import sigilnestInstances from '../assets/sigilnest-instances.webp';
 import './ProductPreviews.css';
-import { CarbonExplorer, KovePlayer, NoteEditor, RelayComparison } from './CaseDemos.jsx';
+import { CarbonExplorer, KovePlayer, NoteEditor, RelayComparison, SigilNestDemo } from './CaseDemos.jsx';
 
 // Text changes in discrete steps. Stop the clock completely at the final frame.
 function useDemoTime({ playing, tier }, duration) {
@@ -230,6 +231,39 @@ function Response({ response, time }) {
         <span>{latency}s</span>
       </div>
     </div>
+  );
+}
+
+export function SigilNestPreview(props) {
+  if (props.demo) return <SigilNestDemo />;
+  return <SigilNestCard {...props} />;
+}
+
+function SigilNestCard(props) {
+  const panel = useImageLoad();
+  const time = useDemoTime(props, 2600);
+  if (panel.failed) {
+    return <span className="preview-summary">SigilNest · Minecraft launcher<br />Rune + Rust + Slint</span>;
+  }
+  const verified = Math.min(5474, Math.round(5474 * Math.min(1, time / 1800) ** 2));
+  return (
+    <>
+      <img
+        className="sn-panel"
+        src={sigilnestInstances}
+        width="1280"
+        height="800"
+        decoding="async"
+        {...panel.imageProps}
+        alt="SigilNest launcher instance view with Minecraft 1.21.1 instances and the selected Forge instance panel."
+      />
+      {panel.ready && props.playing && (
+        <div className="sn-verify" aria-hidden="true">
+          <span className="sn-verify-dot" />
+          <span>Verified {verified.toLocaleString('en-US')} / 5,474 files</span>
+        </div>
+      )}
+    </>
   );
 }
 

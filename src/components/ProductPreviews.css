@@ -1,3 +1,39 @@
+.sn-panel {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+  background: #13161b;
+}
+
+.sn-verify {
+  position: absolute;
+  left: 3.2cqw;
+  bottom: 3.2cqw;
+  display: inline-flex;
+  align-items: center;
+  gap: 1.6cqw;
+  padding: 1.4cqw 2.4cqw;
+  border-radius: 999px;
+  border: 1px solid rgb(163 230 53 / 45%);
+  background: rgb(12 16 12 / 88%);
+  color: #d9f99d;
+  font-size: 2.7cqw;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  backdrop-filter: blur(4px);
+}
+
+.sn-verify-dot {
+  width: 1.5cqw;
+  height: 1.5cqw;
+  min-width: 6px;
+  min-height: 6px;
+  border-radius: 999px;
+  background: #a3e635;
+}
+
 .preview-summary {
   display: grid;
   place-content: center;

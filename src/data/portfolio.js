@@ -53,6 +53,20 @@ export const projectCategories = [
 
 export const projects = [
   {
+    id: 'sigilnest',
+    title: 'SigilNest',
+    year: '2026',
+    category: 'desktop',
+    badge: 'Rune · Rust · Slint',
+    preview: 'sigilnest',
+    description: 'Open-source Minecraft launcher with workflows written in Rune and a native Slint desktop UI.',
+    stack: ['Rune', 'Rust', 'Slint'],
+    links: [
+      { label: 'Website', href: 'https://sigilnest.com' },
+      { label: 'GitHub', href: 'https://github.com/ValenscoA/sigilnest' },
+    ],
+  },
+  {
     id: 'kove',
     title: 'Kove',
     year: '2026',
@@ -110,6 +124,25 @@ export const projects = [
 ];
 
 export const cases = {
+  sigilnest: {
+    kicker: 'Case study · 2026',
+    title: 'SigilNest',
+    problem: 'Minecraft launcher logic — metadata, mod loaders, Java runtimes, and credentials — is hard to audit and script when it is tangled into UI code.',
+    solution: 'I built an open-source launcher inspired by PrismLauncher whose workflows run as Rune scripts inside a minimal Rust host, paired with a native Slint desktop UI and credentials kept in the OS keyring.',
+    result: 'Verified on Linux x86_64 through M4.2.1: 58 Rust unit tests, 24 CLI integration tests, and 178 self-test checks pass, and live Temurin Java 8/17/21/25 plus Fabric, Quilt, Forge, and NeoForge installs passed checksum and dry-run launch checks. Pre-built binaries and real Microsoft-authenticated launches are not published yet; the official site is live at sigilnest.com.',
+    points: [
+      'Put ~64% of production source (10,417 non-comment lines) in Rune workflows and ~36% (5,820 lines) in Rust for VM hosting, the Slint bridge, and native OS/keyring primitives.',
+      'Built a worker Rune VM bridge behind a Slint GUI with instance CRUD/import/export, quick play, redacted launch logs, appearance presets, and headless UI smoke coverage.',
+      'Added SHA-256-verified managed Temurin Java downloads and loader installers with instance locking and processor rollback, storing tokens in Secret Service, Keychain, or Credential Manager.',
+      'Deployed the Astro static site on OCI ARM64 behind Caddy with Let’s Encrypt TLS, atomic release symlinks with rollback, and manual GitHub Actions SSH deploys.',
+    ],
+    stack: ['Rune', 'Rust', 'Slint'],
+    links: [
+      { label: 'Website (sigilnest.com)', href: 'https://sigilnest.com' },
+      { label: 'Documentation', href: 'https://sigilnest.com/docs' },
+      { label: 'GitHub', href: 'https://github.com/ValenscoA/sigilnest' },
+    ],
+  },
   'dsh-carbon': {
     kicker: 'Case study · 2026',
     title: 'dsh-carbon',

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowIcon, GitHubIcon } from './Icons.jsx';
 import ProjectFacts from './ProjectFacts.jsx';
 import { projectPath } from '../data/pages.js';
-import { CarbonPreview, KovePreview, NotesPreview, RelayPreview } from './ProductPreviews.jsx';
+import { CarbonPreview, KovePreview, NotesPreview, RelayPreview, SigilNestPreview } from './ProductPreviews.jsx';
 import { useMotionPrefs } from './ui/motion-prefs.js';
 
 const previews = {
@@ -10,6 +10,7 @@ const previews = {
   carbon: CarbonPreview,
   relay: RelayPreview,
   notes: NotesPreview,
+  sigilnest: SigilNestPreview,
 };
 
 function formatLinkLabel(label) {

@@ -283,3 +283,8 @@
   from { clip-path: inset(0 20% 83% round 0 0 2cqw 2cqw); }
   to { clip-path: inset(0 -15% -35% round 0 0 5cqw 5cqw); }
 }
+
+.sn-demo { display: grid; gap: var(--demo-gap, 12px); }
+.sn-demo-bar { justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.sn-demo-bar .demo-label { font-size: clamp(11px, 1.8cqw, 13px); }
+.sn-demo-shot { display: block; width: 100%; height: auto; border-radius: 10px; background: #13161b; }

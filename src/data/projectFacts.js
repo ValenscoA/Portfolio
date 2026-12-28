@@ -4,6 +4,7 @@ const snapshot = {
   'dsh-carbon': { stars: 3, updated: '2026-11-06T17:12:25Z', release: 'v0.3.1' },
   'relay-ai': { stars: 1, updated: '2026-10-27T13:58:22Z', release: 'Release' },
   notemanager: { stars: 0, updated: '2026-08-09T13:09:14Z', release: null },
+  sigilnest: { stars: 0, updated: '2026-12-28T10:31:02Z', release: null },
 };
 
 const cacheKey = 'va-gh-projects:ValenscoA';

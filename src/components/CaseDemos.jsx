@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import artwork from '../assets/the-art-of-loving.jpg';
+import sigilnestInstances from '../assets/sigilnest-instances.webp';
+import sigilnestLoaders from '../assets/sigilnest-loaders.webp';
+import sigilnestSettings from '../assets/sigilnest-settings.webp';
 import { useImageLoad } from './useImageLoad.js';
 import './CaseDemos.css';
 
@@ -79,6 +82,41 @@ const limits = [
   { label: 'Session', used: '4.35', total: 14, reset: '3h 29m' },
   { label: 'Week', used: '12.60', total: 35, reset: '3d 23h' },
 ];
+
+const sigilnestViews = [
+  {
+    label: 'Instances',
+    caption: 'Real Linux build (M4.2.1) · instance manager with five Release instances',
+    src: sigilnestInstances,
+    alt: 'SigilNest instance manager showing legacy and live Fabric, Forge, and NeoForge Minecraft 1.21.1 instances.',
+  },
+  {
+    label: 'Mod loaders',
+    caption: 'Fabric, Quilt, Forge, and NeoForge loaders with legacy Forge support',
+    src: sigilnestLoaders,
+    alt: 'SigilNest instance editor open on the mod loader selection view.',
+  },
+  {
+    label: 'Appearance',
+    caption: 'Dark, light, and system themes, accent presets, and managed Java settings',
+    src: sigilnestSettings,
+    alt: 'SigilNest global settings window with appearance options.',
+  },
+];
+
+export function SigilNestDemo() {
+  const [tab, setTab] = useState(0);
+  const view = sigilnestViews[tab];
+  return (
+    <div className="sn-demo">
+      <div className="demo-row sn-demo-bar">
+        <span className="demo-label">{view.caption}</span>
+        <Choices label="SigilNest screenshot view" options={sigilnestViews.map((v) => v.label)} value={tab} onChange={setTab} />
+      </div>
+      <img className="sn-demo-shot" src={view.src} width="1280" height="800" decoding="async" alt={view.alt} />
+    </div>
+  );
+}
 
 export function KovePlayer() {
   const [tab, setTab] = useState(0);
