@@ -214,7 +214,6 @@ function Response({ response, time }) {
   return (
     <div className="mk-relay-col">
       <div className="mk-relay-top">
-        <span className="mk-dot mk-dot--pulse" />
         <span>{model}</span>
         <span className={`mk-state${response.highlighted ? ' is-live' : ''}`}>{rate} tok/s</span>
       </div>
@@ -259,7 +258,6 @@ function SigilNestCard(props) {
       />
       {panel.ready && props.playing && (
         <div className="sn-verify" aria-hidden="true">
-          <span className="sn-verify-dot" />
           <span>Verified {verified.toLocaleString('en-US')} / 5,474 files</span>
         </div>
       )}
@@ -321,7 +319,6 @@ function NotesCard(props) {
       <div className="mk-head">
         <span>Note Manager &middot; workspace</span>
         <span className="mk-pill mk-save" data-status={status}>
-          <span className="mk-pill-dot" />
           SQLite &middot; {status}
         </span>
       </div>

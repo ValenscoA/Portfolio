@@ -25,15 +25,6 @@
   backdrop-filter: blur(4px);
 }
 
-.sn-verify-dot {
-  width: 1.5cqw;
-  height: 1.5cqw;
-  min-width: 6px;
-  min-height: 6px;
-  border-radius: 999px;
-  background: #a3e635;
-}
-
 .preview-summary {
   display: grid;
   place-content: center;
@@ -165,13 +156,9 @@
 }
 
 .mk-save {
-  /* Reserve the width of "SQLite · editing", including tracking and the dot. */
-  min-width: calc(16ch + 1em + 3cqw + 10px);
+  /* Reserve the width of "SQLite · editing". */
+  min-width: 16ch;
   text-align: center;
-}
-
-.mk-save:not([data-status="saved"]) .mk-pill-dot {
-  background: currentColor;
 }
 
 .mk-note-list .mk-note-row.is-active {

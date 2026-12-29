@@ -95,14 +95,6 @@
   color: var(--ink);
 }
 
-.dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--ok);
-  flex: none;
-}
-
 .hero-sub {
   display: flex;
   flex-wrap: wrap;
@@ -383,18 +375,6 @@
 }
 
 .mk-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex: none; }
-.mk-dot--pulse {
-  background: var(--ok);
-}
-.mk-pill-dot {
-  display: inline-block;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--ok);
-  margin-right: 5px;
-  vertical-align: middle;
-}
 .mk-caret {
   width: 2px;
   height: 8px;

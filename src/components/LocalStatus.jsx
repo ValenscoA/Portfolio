@@ -53,7 +53,6 @@ export default function LocalStatus() {
   return (
     <>
       <p className="contact-loc">
-        <span className="dot dot-pulse" aria-hidden="true" />
         {profile.location} · <time>{time}</time>
       </p>
       <a ref={link} className="lastfm" href={lastFM} target="_blank" rel="noreferrer noopener">

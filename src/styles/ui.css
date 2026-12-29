@@ -1,24 +1,5 @@
-/* Modular UI components (ThemeSwitch, CommandPalette, dot-pulse). */
+/* Modular UI components (ThemeSwitch, CommandPalette). */
 
-/* Radar pulse on live status dots */
-.dot-pulse {
-  position: relative;
-}
-
-.dot-pulse::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: var(--ok);
-  opacity: .55;
-  animation: ui-dot-pulse 2.2s cubic-bezier(0, 0, .2, 1) infinite;
-}
-
-@keyframes ui-dot-pulse {
-  0% { transform: scale(1); opacity: .6; }
-  75%, 100% { transform: scale(2.6); opacity: 0; }
-}
 
 /* Theme switch — physical sliding toggle replacing the circular icon button */
 .theme-switch {

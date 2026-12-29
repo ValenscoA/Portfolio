@@ -92,7 +92,6 @@ export default function HeroProfile({ theme, copied, onCopyEmail, onJumpSection,
             <span>{profile.email}</span>
           </button>
           <a className="hero-collab" href="#contact" onClick={jump('contact')}>
-            <span className="dot" aria-hidden="true" />
             Open to collaboration
           </a>
         </div>
