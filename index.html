@@ -1,39 +1,64 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
-  <title>Valensco Aurelius</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
-  <style>
-    html, body {
-      margin: 0;
-      padding: 0;
-      background: #ffffff;
-      color: #000000;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      font-size: 16px;
-      font-weight: 400;
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<!-- page-metadata -->
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:site_name" content="valvalrel.com">
+<!-- Default paint before JS/CSS arrive; light theme overrides immediately via
+     data-theme set in the inline boot script below so reloads never flash. -->
+<style>html { background: #080808; } html[data-theme="light"] { background: #FAF7F0; }</style>
+<link rel="preload" href="/src/assets/fonts/spacegrotesk-latin.woff2?no-inline" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/src/assets/fonts/bricolagegrotesque-latin.woff2?no-inline" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/src/styles/fonts.css">
+<script>
+(function () {
+  var root = document.documentElement;
+
+  var stored = null;
+  try { stored = localStorage.getItem('va-theme'); } catch (e) {}
+  var theme = (stored === 'light' || stored === 'dark')
+    ? stored
+    : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  root.setAttribute('data-theme', theme);
+
+  // Rendering tier, resolved before the first paint so nothing flashes: the
+  // animated canvases and motion effects are worth their cost on a capable
+  // GPU, and are the first thing to step down on one that struggles.
+  // `quality.js` refines this from measured frame time once running.
+  var tier = 'high';
+  try {
+    var override = new URLSearchParams(location.search).get('quality');
+    var saved = JSON.parse(localStorage.getItem('va-quality') || 'null');
+    if (override === 'high' || override === 'medium' || override === 'low') {
+      // An explicit choice in the URL wins for this visit only. It is
+      // deliberately not remembered: a link carrying ?quality=low would then
+      // silently pin a visitor's page to the cheap look for a week.
+      tier = override;
+    } else if (saved && Date.now() - saved.at < 3 * 864e5 && saved.tier) {
+      tier = saved.tier;
+    } else {
+      var cores = navigator.hardwareConcurrency || 4;
+      // deviceMemory is Chromium-only. Treating "unknown" as "4GB" put every
+      // Firefox and Safari visitor on the middle tier for no reason, so the
+      // memory test only applies where the browser actually reports it.
+      var memory = navigator.deviceMemory || 0;
+      var mobile = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+      var highDpi = (window.devicePixelRatio || 1) >= 3;
+      var thrifty = !!(navigator.connection && navigator.connection.saveData);
+      if (cores <= 2 || (memory && memory <= 2) || thrifty) tier = 'low';
+      else if ((memory && memory <= 4) || (cores <= 4 && (mobile || highDpi))) tier = 'medium';
     }
-    main {
-      padding: 24px;
-    }
-    p {
-      margin: 0;
-    }
-  </style>
+  } catch (e) {}
+  root.setAttribute('data-quality', tier);
+})();
+</script>
 </head>
-<body>
-  <main>
-    <p>valensco aurelius, 19</p>
-    <p>computer science student</p>
-    <p>community manager at OpenKodo</p>
-  </main>
+<body id="top">
+<div id="root"></div>
+<script type="module" src="/src/main.jsx"></script>
 </body>
 </html>
