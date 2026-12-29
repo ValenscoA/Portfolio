@@ -703,9 +703,8 @@
   flex: none;
 }
 .tl-node.is-live {
-  background: var(--ok);
-  border-color: var(--ok);
-  box-shadow: 0 0 0 3px var(--ok-ring);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 .tl-body h3 {
   display: flex;
