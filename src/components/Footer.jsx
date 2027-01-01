@@ -606,7 +606,7 @@ export default function Footer({
                 />
               </svg>
             </a>
-            <span className="footer-copy">&copy; 2026 {profile.name}</span>
+            <span className="footer-copy">&copy; 2027 {profile.name}</span>
           </div>
           <button
             type="button"
